@@ -1517,6 +1517,20 @@ html,body,#main{scroll-behavior:auto !important}
 .tb-go:active,.tb-sec:active{transform:scale(.97)}
 .tm-sw{display:block;margin:0 auto 14px;background:none;border:none;color:var(--ink-soft);font:600 12.5px var(--font-body);text-decoration:underline;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.tb-st i{animation:none}}
+
+/* ===== Home v2: calmer, more professional ===== */
+#deadlineFabBtn{display:none !important}
+#view-home .hm-cds{gap:0;background:var(--paper-2);border-radius:20px;overflow:hidden;margin:14px 0 12px}
+#view-home .hm-cdi.a,#view-home .hm-cdi.b{background:transparent !important;color:var(--ink) !important;border-radius:0;padding:16px 18px;text-shadow:none !important}
+#view-home .hm-cdi+.hm-cdi{border-left:1px solid var(--line)}
+#view-home .hm-cdi>span{opacity:1;color:var(--ink-soft);font-size:11.5px}
+#view-home .hm-cdi b{color:var(--accent-ink);font-size:30px;margin-top:6px;display:flex;align-items:baseline;gap:6px}
+#view-home .hm-cdi b span{display:inline;opacity:1;color:var(--ink-soft);margin:0;font-size:11px}
+#view-home .hm-cdi em{opacity:1;color:var(--ink-soft);margin-top:6px}
+#view-home .qa-grid{grid-template-columns:repeat(4,1fr) !important;gap:8px}
+#view-home .qa-tile{aspect-ratio:auto !important;background:var(--paper-2) !important;color:var(--ink) !important;border:1px solid var(--line) !important;border-radius:16px !important;padding:13px 4px 11px !important;gap:7px !important;font-size:11.5px !important;font-weight:600 !important;line-height:1.2;text-shadow:none !important;box-shadow:none !important}
+#view-home .qa-tile svg{width:22px !important;height:22px !important;color:var(--accent) !important}
+#view-home{padding-bottom:120px}
 </style>
 </head>
 <body>
@@ -4201,6 +4215,7 @@ function renderHome(){
     <div class="hm-cdi a"><span>JEE Main</span><b id="cd-main">${mDays}<span> days left</span></b><em>${esc(fmtDate(s.jeeMainDate)||'')}</em></div>
     <div class="hm-cdi b"><span>JEE Advanced</span><b id="cd-adv">${aDays}<span> days left</span></b><em>${esc(fmtDate(s.jeeAdvancedDate)||'')}</em></div>
   </div>
+  ${homeDeadlinesCard()}
   <div class="hm-sec">Today</div>
   ${dailyRoutineHtml()}
   <div class="hm-sec">Progress</div>
@@ -4208,10 +4223,9 @@ function renderHome(){
     <div class="hd-head"><div class="hx-h" style="margin:0">Syllabus</div><span class="hd-more">${overall}% done</span></div>
     <div class="hm-sjs" style="margin-top:12px">${sj('Physics',phy,ACC.fill,'Physics')}${sj('Chemistry',chem,'#2F9E63','Chemistry')}${sj('Maths',math,'#DD9A2E','Mathematics')}</div>
   </div>
-  <div class="hm-sec" style="display:flex;justify-content:space-between;align-items:center">Shortcuts</div>
+  <div class="hm-sec" style="display:flex;justify-content:space-between;align-items:center">Quick actions</div>
   <div class="hd-head" style="display:none"><div class="hx-h" style="margin:0">Quick tiles</div><button class="pf-edit" id="qaCustom">Customise</button></div>
   <div class="qa-grid" id="qaGrid" style="margin-bottom:12px"></div>
-  ${homeDeadlinesCard()}
   ${homeLatestMockCard(lt)}
   `;
   view('home').innerHTML = html;
@@ -4241,7 +4255,7 @@ function handleQuickAction(type){
   else if(type==='practice') openPracticeModal();
   else if(type==='test') openTestModal();
 }
-const FAB_ACTIONS = {home:'block', timetable:'block', chapters:'chapter', practice:'practice', tests:'test', revision:'revision-add'};
+const FAB_ACTIONS = {timetable:'block', chapters:'chapter', practice:'practice', tests:'test', revision:'revision-add'};
 function updateFab(){
   const on = !!FAB_ACTIONS[CURRENT_VIEW];
   const b = $('#fabBtn'); if(b) b.style.display = on ? '' : 'none';
@@ -7060,7 +7074,7 @@ function qaCols(){
 function renderQuickGrid(){
   const g=$('#qaGrid'); if(!g) return;
   const cols=qaCols(), pool=qaPool();
-  const items=qaIds().map(id=>pool.find(x=>x.id===id)).slice(0,cols*2);
+  const items=qaIds().map(id=>pool.find(x=>x.id===id)).filter(Boolean).slice(0,4);
   g.style.setProperty('--cols',cols);
   g.innerHTML=items.map(x=>`<button class="qa-tile" data-qid="${x.id}">${x.ic}<span>${x.label}</span></button>`).join('');
   $all('.qa-tile',g).forEach(b=>b.addEventListener('click',()=>pool.find(x=>x.id===b.dataset.qid).run()));
@@ -7078,7 +7092,7 @@ function openQaCustomise(){
     $all('[data-d]',$('#qaList')).forEach(b=>b.addEventListener('click',()=>{ const i=+b.dataset.d; if(i<list.length-1){ [list[i+1],list[i]]=[list[i],list[i+1]]; draw(); } }));
   };
   openModal(`<div class="modal-head"><h3>Quick actions</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
-    <p class="muted" style="margin-bottom:12px">Tick the ones you want and set the order. Each screen shows as many as fit in 2 rows, from the top.</p>
+    <p class="muted" style="margin-bottom:12px">Tick the ones you want and set the order. The first 4 show on the home screen.</p>
     <div id="qaList"></div>
     <div class="modal-actions"><button class="btn secondary" id="qaReset" type="button">Reset</button><button class="btn" id="qaSave" type="button">Save</button></div>`);
   draw();
