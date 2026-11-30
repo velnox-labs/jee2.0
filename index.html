@@ -832,11 +832,6 @@ img, canvas{max-width:100%}
 .hd-n span{display:block;font:400 12px var(--font-body);color:var(--ink-soft)}
 .hd-row b{font:700 12px var(--font-body);white-space:nowrap}
 .hd-sub{font-size:14px;color:var(--ink-soft)}
-.tb-coin{display:flex;align-items:center;gap:5px;height:32px;padding:0 10px 0 7px;border-radius:999px;border:none;background:var(--card);color:var(--ink);cursor:pointer;margin-right:2px}
-.tb-coin[hidden]{display:none}
-.tb-coin-ic{display:flex;width:18px;height:18px;color:#D9822B}
-.tb-coin-ic svg{width:18px;height:18px}
-.tb-coin b{font:700 14px var(--font-body)}
 .avatar-btn.back-mode{background:var(--card);color:var(--ink);border:none}
 .avatar-btn.back-mode svg{width:24px;height:24px}
 /* ===== Login page: readable colours in light and dark ===== */
@@ -849,27 +844,6 @@ img, canvas{max-width:100%}
 .pw-toggle{color:var(--au-accent)}
 :root:not([data-theme="dark"]) .auth-msg.error{color:#B42318}
 :root:not([data-theme="dark"]) .auth-msg.ok{color:#14673A}
-/* ===== Coin popup, chip bump, confetti ===== */
-.coin-pop{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;z-index:250;display:flex;align-items:center;gap:10px;padding:10px 18px 10px 12px;border-radius:999px;background:var(--ink);color:var(--paper);box-shadow:0 10px 30px rgba(0,0,0,.28);transform:translate(-50%,-140%) scale(.9);opacity:0;transition:transform .45s cubic-bezier(.2,1.3,.4,1),opacity .25s;pointer-events:none;max-width:calc(100vw - 32px)}
-.coin-pop.in{transform:translate(-50%,0) scale(1);opacity:1}
-.coin-pop.out{transform:translate(-50%,-140%) scale(.9);opacity:0}
-:root[data-theme="dark"] .coin-pop{background:#F7EEEA;color:#150D0B}
-.coin-pop-ic{display:flex;flex:0 0 30px;width:30px;height:30px;color:#D9822B;animation:coinspin .8s ease-out}
-.coin-pop-ic svg{width:30px;height:30px}
-.coin-pop b{display:block;font:800 16px var(--font-body)}
-.coin-pop-sub{display:block;font-size:12px;opacity:.75;margin-top:1px}
-@keyframes coinspin{0%{transform:rotateY(0) scale(.6)}100%{transform:rotateY(720deg) scale(1)}}
-@media (max-width:639px){
-.tb-coin{display:none !important}}
-/* phones: balance lives in the Home card instead */
-@media (min-width:640px){.hx-coin-card{display:none}}
-/* tablet + laptop: balance lives next to the bell */
-.tb-coin.bump{animation:coinbump .6s ease}
-@keyframes coinbump{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
-.confetti-host{position:fixed;inset:0;pointer-events:none;z-index:260;overflow:hidden}
-.confetti-host i{position:absolute;display:block;border-radius:2px}
-@media (prefers-reduced-motion:reduce){
-.coin-pop-ic, .tb-coin.bump{animation:none}}
 /* ===== Notifications ===== */
 .nt-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 12px}
 .nt-head b{font:700 16px var(--font-head)}
@@ -985,7 +959,7 @@ body:has(#view-home.active) .topbar{background:var(--hero) !important;margin:-8p
 @media (min-width:900px){body:has(#view-home.active) .topbar{margin-top:-20px !important}}
 body:has(#view-home.active) .avatar-btn{box-shadow:none}
 body:has(#view-home.active) #viewTitle{display:none}
-body:has(#view-home.active) .tb-ic,body:has(#view-home.active) .tb-coin{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
+body:has(#view-home.active) .tb-ic{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
 body:has(#view-home.active) .tb-dot{border-color:var(--hero)}
 .home-hero{margin:0 calc(-1*var(--mpx)) 16px;padding:8px calc(var(--mpx) + 4px) 20px;border-radius:0 0 30px 30px;color:#fff;
   background:radial-gradient(110% 70% at 88% 55%,var(--hero-glow) 0%,rgba(43,21,17,0) 70%),var(--hero)}
@@ -1043,7 +1017,7 @@ body.nofab .fab-alert{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 @media (min-width:900px){.topbar{margin-top:-20px !important}}
 .topbar h1,.topbar h1 b{color:#fff}
 .avatar-btn.back-mode{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
-.tb-ic,.tb-coin{background:rgba(255,255,255,.12) !important;color:#fff !important;box-shadow:none !important}
+.tb-ic{background:rgba(255,255,255,.12) !important;color:#fff !important;box-shadow:none !important}
 .tb-dot{border-color:var(--hero) !important}
 body:has(#view-home.active) .topbar{margin-bottom:0 !important;padding-bottom:6px !important;border-radius:0}
 body:has(#view-home.active) #viewTitle{display:none}
@@ -1316,19 +1290,17 @@ body.nofab .fab.fab-alert{bottom:28px}
 .auth-loading{max-width:none !important}
 .sk-card{max-width:none}
 
-/* ===== Home + Rewards redesign (only theme variables, no new colours) ===== */
+/* ===== Home redesign (only theme variables, no new colours) ===== */
 .wk{display:flex;justify-content:space-between;gap:6px}
 .wk-d{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
 .wk-d i{width:100%;max-width:38px;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--line);color:transparent}
 .wk-d i svg{width:55%;height:55%}
 .wk-d small{font:600 11px var(--font-body);color:var(--ink-soft)}
 .wk-d.on i{background:var(--accent);color:#fff}
-.wk-d.fz i{background:var(--accent-tint);color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
 .wk-d.today i{box-shadow:inset 0 0 0 2px var(--accent)}
 .hm-hero .wk-d i{background:rgba(255,255,255,.12)}
 .hm-hero .wk-d.on i{background:var(--accent)}
 .hm-hero .wk-d small{color:rgba(255,255,255,.6)}
-.hm-hero .wk-d.fz i{background:rgba(var(--accent-rgb),.3);color:var(--hero-acc);box-shadow:inset 0 0 0 2px var(--hero-acc)}
 .hm-hero .wk-d.today i{box-shadow:inset 0 0 0 2px var(--hero-acc)}
 .hm-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .hm-top small{font:500 13px var(--font-body);color:rgba(255,255,255,.62)}
@@ -1348,17 +1320,6 @@ body.nofab .fab.fab-alert{bottom:28px}
 .hm-st b i{font:500 13px var(--font-body);font-style:normal;color:rgba(255,255,255,.5);margin-left:4px}
 .hm-st .hh-bar{margin:6px 0 0;height:5px}
 .hm-od{font-size:12px;color:var(--hero-acc);cursor:pointer}
-.hx-card.hm-rescue{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--accent-tint);box-shadow:inset 0 0 0 1.5px var(--accent)}
-.hm-rescue b{display:block;font:700 15px var(--font-head)}.hm-rescue span{font-size:13px;color:var(--ink-soft)}
-.cc{display:flex;align-items:center;gap:14px}
-.cc-ic{width:48px;height:48px;flex:0 0 48px;border-radius:16px;background:var(--tile);color:#D9822B;display:flex;align-items:center;justify-content:center}
-.cc-ic svg{width:28px;height:28px}
-.cc-m{flex:1;min-width:0}
-.cc-m .hx-sn{font:700 26px/1 var(--font-head)}
-.cc-m em{font:600 13px var(--font-body);font-style:normal;color:var(--ink-soft);margin-left:6px}
-.cc-m .cc-sub{display:block;font-size:12.5px;color:var(--ink-soft);margin-top:4px}
-.rw-meter{height:6px;border-radius:4px;background:var(--line);overflow:hidden}
-.rw-meter>div{height:100%;border-radius:4px;background:var(--accent)}
 .hx-card.hm-cd{display:grid;grid-template-columns:1fr 1fr;padding:0;overflow:hidden}
 .hm-cdi{padding:16px;min-width:0}
 .hm-cdi+.hm-cdi{border-left:1px solid var(--line)}
@@ -1371,40 +1332,6 @@ body.nofab .fab.fab-alert{bottom:28px}
 .hm-sj svg{width:76px;height:76px}
 .hm-sj b{position:absolute;top:0;left:0;right:0;height:76px;display:flex;align-items:center;justify-content:center;font:700 15px var(--font-head)}
 .hm-sj span{font:600 12px var(--font-body);color:var(--ink-soft)}
-.rw-hero{margin:0 0 12px;padding:20px;border-radius:26px;color:#fff;background:radial-gradient(110% 90% at 90% 0,var(--hero-glow),rgba(0,0,0,0) 70%),var(--hero)}
-.rw-hl{font:600 13px var(--font-body);color:rgba(255,255,255,.62)}
-.rw-bal{display:flex;align-items:center;gap:10px;font:700 46px/1.1 var(--font-head);margin:6px 0 14px}
-.rw-coin{width:40px;height:40px;color:#E8912F;display:flex}.rw-coin svg{width:100%;height:100%}
-.rw-hero .rw-meter{background:rgba(255,255,255,.16)}
-.rw-hero .rw-meter>div{background:linear-gradient(90deg,var(--accent-light),var(--accent))}
-.rw-nx{font-size:13px;color:rgba(255,255,255,.7);margin-top:8px}
-.rw-chips{display:flex;gap:8px;margin-top:14px}
-.rw-chips span{background:rgba(255,255,255,.1);border-radius:999px;padding:6px 12px;font-size:12px;color:rgba(255,255,255,.7)}
-.rw-chips b{color:#fff;margin-left:4px}
-.rw-sh{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.rw-fire{width:46px;height:46px;flex:0 0 46px;border-radius:16px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center}
-.rw-fire svg{width:24px;height:24px}
-.rw-sh>div:nth-child(2){flex:1;min-width:0}
-.rw-sh b{display:block;font:700 17px var(--font-head)}.rw-sh span{font-size:13px;color:var(--ink-soft)}
-.rw-shield{display:flex;align-items:center;gap:6px;background:var(--accent-tint);color:var(--accent-ink);border-radius:999px;padding:7px 12px;font:700 15px var(--font-head)}
-.rw-shield svg{width:18px;height:18px}
-.rw-hint{font-size:13px;color:var(--ink-soft);margin:12px 0}
-.rw-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-@media (min-width:900px){.rw-grid{grid-template-columns:repeat(3,1fr)}}
-.rw-it{background:var(--card);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(30,21,18,.04),0 8px 24px rgba(30,21,18,.05)}
-:root[data-theme="dark"] .rw-it{box-shadow:none}
-.rw-it.fz{background:var(--accent-tint)}
-.rw-it-h{display:flex;align-items:center;justify-content:space-between}
-.rw-cost{display:inline-flex;align-items:center;gap:5px;font:700 16px var(--font-head)}
-.rw-cost svg{width:18px;height:18px;color:#D9822B}
-.rw-acts{display:flex;gap:2px}.rw-acts .icon-btn{width:30px;height:30px}
-.rw-it-n{font:600 14px/1.3 var(--font-body);flex:1;overflow-wrap:anywhere}
-.rw-it .btn{width:100%}.rw-off{opacity:.55}
-.rw-earn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.rw-e{background:var(--tile);border-radius:18px;padding:12px}
-.rw-e span{font-size:12px;color:var(--ink-soft);display:block}
-.rw-e b{font:700 20px var(--font-head);color:var(--accent-ink)}
-.rw-e small{display:block;font-size:11px;color:var(--ink-soft);margin-top:2px}
 
 /* ===== Home polish ===== */
 .hm-cdi+.hm-cdi{border-left:none}.hm-cdi>span,.hm-cdi b span,.hm-cdi em{color:inherit}
@@ -1430,7 +1357,6 @@ body.nofab .fab.fab-alert{bottom:28px}
 .hm-cdi b span{display:block;font:600 11px var(--font-body);text-transform:uppercase;letter-spacing:.04em;opacity:.75;margin:4px 0 0}
 .hm-cdi em{display:block;font-style:normal;font-size:12px;opacity:.8;margin-top:10px}
 .hm-sj small{font-size:11px;color:var(--ink-soft);margin-top:-3px}
-.hx-card.hm-rescue{border-radius:22px}
 @keyframes hmIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 #view-home.enter.active>*{animation:hmIn .3s cubic-bezier(.2,.8,.2,1) both}
 #view-home.enter.active>*:nth-child(2){animation-delay:.03s}#view-home.enter.active>*:nth-child(3){animation-delay:.06s}
@@ -1495,17 +1421,12 @@ body.nofab .fab.fab-alert{bottom:28px}
 .cd-hero .pill-select{background:rgba(255,255,255,.12) !important;color:#fff !important;border-color:transparent !important}
 .cd-hero .pill-select option{color:#1E1512;background:#fff}
 
-/* ===== Toast, coin popup and pickers in the app theme ===== */
+/* ===== Toast and pickers in the app theme ===== */
 .toast{background:radial-gradient(120% 170% at 100% 0,var(--hero-glow),rgba(0,0,0,0) 65%),var(--hero) !important;color:#fff !important;padding:10px 16px 10px 10px;border-radius:20px;border:1px solid rgba(255,255,255,.1);max-width:min(92vw,440px);white-space:normal;box-shadow:0 14px 34px rgba(0,0,0,.32)}
 .toast-i{width:28px;height:28px;flex:0 0 28px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font:800 15px var(--font-body)}
 .toast-i svg{width:16px;height:16px}
 .toast-i.bad{background:#C0302D}
 .toast-action{background:rgba(255,255,255,.14) !important;color:var(--hero-acc) !important;padding:6px 12px !important;border-radius:999px;font-weight:700}
-.coin-pop{background:radial-gradient(120% 170% at 100% 0,var(--hero-glow),rgba(0,0,0,0) 65%),var(--hero) !important;color:#fff !important;border-radius:22px;border:1px solid rgba(255,255,255,.1);padding:10px 22px 10px 10px}
-.coin-pop-ic{width:42px;height:42px;flex:0 0 42px;border-radius:50%;background:rgba(217,130,43,.2);align-items:center;justify-content:center;color:#E8912F;box-shadow:0 0 0 4px rgba(217,130,43,.12),0 0 22px rgba(217,130,43,.45)}
-.coin-pop-ic svg{width:25px;height:25px}
-.coin-pop b{color:#E8912F;font-size:18px}
-.coin-pop-sub{color:rgba(255,255,255,.72);opacity:1}
 .pill-select,.pg-body select{-webkit-appearance:none;appearance:none;border-radius:14px;padding-right:32px !important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;background-size:15px}
 .cd-hero .pill-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
 .pg-body input[type=date],.pg-body input[type=number],.pg-body input[type=text],.pg-body select{border-radius:14px}
@@ -1523,8 +1444,8 @@ body.nofab .fab.fab-alert{bottom:28px}
 /* ===== Smooth motion everywhere (transform + opacity only, so it stays on the GPU) ===== */
 :root{--ease:cubic-bezier(.22,.8,.2,1)}
 html,body,#main{scroll-behavior:auto !important}
-.btn,.icon-btn,.qa-tile,.hx-card,.rw-it,.row-item,.pl-chip,.bn-item,.hm-cta,.hm-fire{transition:transform .18s var(--ease),opacity .2s ease,background-color .2s ease}
-.btn:active,.qa-tile:active,.rw-it:active,.hm-cta:active,.hm-fire:active,.bn-item:active,.icon-btn:active,.pl-chip:active{transform:scale(.96)}
+.btn,.icon-btn,.qa-tile,.hx-card,.row-item,.pl-chip,.bn-item,.hm-cta,.hm-fire{transition:transform .18s var(--ease),opacity .2s ease,background-color .2s ease}
+.btn:active,.qa-tile:active,.hm-cta:active,.hm-fire:active,.bn-item:active,.icon-btn:active,.pl-chip:active{transform:scale(.96)}
 .hx-card[onclick]:active,.row-item:active{transform:scale(.985)}
 .hm-ring .rf,.pgb-ring circle{transition:stroke-dashoffset .8s var(--ease)}
 @keyframes rise{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
@@ -1535,7 +1456,6 @@ html,body,#main{scroll-behavior:auto !important}
 #view-home.active>*{animation:none}
 .modal-backdrop .modal{will-change:transform,opacity}
 .toast{transition:opacity .28s var(--ease),transform .28s var(--ease)}
-.coin-pop{transition:transform .45s var(--ease),opacity .3s ease}
 
 /* ===== Timer page ===== */
 .tm-hero{position:relative;margin:0 0 12px;padding:18px 16px 22px;border-radius:28px;color:#fff;background:radial-gradient(110% 80% at 90% 0,var(--hero-glow),rgba(0,0,0,0) 70%),var(--hero)}
@@ -1614,7 +1534,6 @@ html,body,#main{scroll-behavior:auto !important}
     <div class="topbar">
       <div class="tb-left"><button class="avatar-btn" id="moreMenuBtn" aria-label="Profile"></button><h1 id="viewTitle">Home</h1></div>
       <div class="tb-right">
-        <button class="tb-coin" id="tbCoin" aria-label="Coins" hidden><span class="tb-coin-ic"></span><b id="tbCoinNum">0</b></button>
         <button class="tb-ic" id="tbBell" aria-label="Deadlines"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></svg><span class="tb-dot" id="tbDot" hidden></span></button>
         <button class="tb-ic" id="tbGear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       </div>
@@ -1644,8 +1563,6 @@ html,body,#main{scroll-behavior:auto !important}
     <section class="view" id="view-profile"></section>
     <!-- NOTIFICATIONS -->
     <section class="view" id="view-notifications"></section>
-    <!-- REWARDS -->
-    <section class="view" id="view-rewards"></section>
     <!-- MORE -->
     <section class="view" id="view-more"></section>
     <!-- DEADLINES -->
@@ -1685,7 +1602,8 @@ html,body,#main{scroll-behavior:auto !important}
       <div class="auth-msg" id="authMsg" role="alert"></div>
       <form id="authForm" novalidate>
         <div class="field" id="nameField" hidden><label for="authName">Your name</label><input id="authName" type="text" autocomplete="name" maxlength="40" placeholder="e.g. Aarav"></div>
-        <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required></div>
+        <div class="field"><label for="authEmail" id="authIdLabel">Username or email</label><input id="authEmail" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Username or email" required></div>
+        <p class="muted" id="authHint" style="font-size:12px;margin:-4px 0 12px" hidden>Username: 3–20 letters, numbers, _ or . No email needed. Note: no password reset link for usernames. Remember your password or link Google later in Settings.</p>
         <div class="field">
           <label for="authPass">Password</label>
           <div class="pw-row">
@@ -1695,6 +1613,9 @@ html,body,#main{scroll-behavior:auto !important}
         </div>
         <button type="submit" class="btn block" id="authSubmit">Log in</button>
       </form>
+      <p class="muted" style="text-align:center;margin:14px 0 10px;">or</p>
+      <button type="button" class="btn secondary block" id="googleBtn">Continue with Google</button>
+      <p class="muted" id="googleHint" style="font-size:12px;text-align:center;margin:8px 0 0">Used Google before? Log in with your username first and link Google in Settings so the same data opens.</p>
       <div class="auth-foot" id="forgotRow"><button type="button" class="auth-link" id="forgotBtn">Forgot password?</button></div>
     </div>
   </div>
@@ -1762,39 +1683,166 @@ async function fbLoad(){
     return snap.exists ? snap.data() : null;
   }catch(e){ console.error('Firestore load failed', e); return undefined; }
 }
+/* ===== SAFE SYNC v2 =====
+   1. Each device remembers which cloud revision (SYNC_REV) it last saw.
+   2. A push NEVER overwrites a cloud copy this device has not seen: it reads the cloud inside a transaction and MERGES
+      (per item, newest edit wins; deletions are kept as tombstones), so two phones can no longer wipe each other.
+   3. Background housekeeping (streaks, auto revision slots, plan) never runs/saves before the cloud copy has been read.
+   4. A new device never opens (or saves) an empty default copy while the cloud cannot be read. */
+const COLLS = ['chapters','timeBlocks','practiceSessions','tests','revisions','studySessions'];
+let SYNC_REV = '', LOCAL_DIRTY = false, SNAP = null, DATA_VER = 0, FLUSHING = false;
+function revKey(){ return LS_KEY + '_rev'; }
+function dirtyKey(){ return LS_KEY + '_dirty'; }
+function loadSyncMeta(){ try{ SYNC_REV = localStorage.getItem(revKey())||''; LOCAL_DIRTY = localStorage.getItem(dirtyKey())==='1'; }catch(e){} }
+function saveSyncMeta(){ try{ localStorage.setItem(revKey(), SYNC_REV); if(LOCAL_DIRTY) localStorage.setItem(dirtyKey(),'1'); else localStorage.removeItem(dirtyKey()); }catch(e){} }
+function itemJson(x){ const c = Object.assign({}, x); delete c._u; return JSON.stringify(c); }
+function takeSnap(){
+  SNAP = {items:{}, settings:{}};
+  if(!DATA) return;
+  COLLS.forEach(k=>(DATA[k]||[]).forEach(x=>{ if(x && x.id) SNAP.items[k+':'+x.id] = itemJson(x); }));
+  Object.keys(DATA.settings||{}).forEach(k=>{ SNAP.settings[k] = JSON.stringify(DATA.settings[k]); });
+}
+/* Called by saveData(): stamps every item/setting that really changed and remembers what was deleted. */
+function stampChanges(){
+  if(!DATA) return;
+  if(!SNAP) takeSnap();
+  const now = Date.now(); let any = false;
+  DATA.deleted = DATA.deleted || {}; DATA.settingsU = DATA.settingsU || {};
+  const seen = {};
+  COLLS.forEach(k=>(DATA[k]||[]).forEach(x=>{
+    if(!x || !x.id) return;
+    const key = k+':'+x.id; seen[key] = 1;
+    const j = itemJson(x);
+    if(SNAP.items[key] !== j){ x._u = now; SNAP.items[key] = j; delete DATA.deleted[key]; any = true; }
+  }));
+  Object.keys(SNAP.items).forEach(key=>{ if(!seen[key]){ DATA.deleted[key] = now; delete SNAP.items[key]; any = true; } });
+  Object.keys(DATA.settings||{}).forEach(k=>{
+    const j = JSON.stringify(DATA.settings[k]);
+    if(SNAP.settings[k] !== j){ SNAP.settings[k] = j; DATA.settingsU[k] = now; any = true; }
+  });
+  if(any) delete DATA._pristine;
+  const cut = now - 90*864e5;
+  Object.keys(DATA.deleted).forEach(k=>{ if(DATA.deleted[k] < cut) delete DATA.deleted[k]; });
+}
+function hasUserContent(d){
+  if(!d) return false;
+  if((d.studySessions||[]).length || (d.practiceSessions||[]).length || (d.tests||[]).length) return true;
+  if((d.timeBlocks||[]).some(b=>!b.seed)) return true;
+  return (d.chapters||[]).some(c=>(c.status && c.status!=='Not Started') || c.notesDone || c.questionsDone || c.pyqsDone);
+}
+/* Merges this device's copy with the cloud copy. Nothing is lost: items from both sides are kept, the newest edit of an item wins. */
+function mergeDocs(local, cloud){
+  if(!local || local._pristine) return Object.assign({}, cloud);   // an untouched default copy must never be merged into real data
+  const out = Object.assign({}, cloud);
+  const lNewer = (Number(local.updatedAt)||0) > (Number(cloud.updatedAt)||0);
+  const del = Object.assign({}, cloud.deleted||{});
+  Object.keys(local.deleted||{}).forEach(k=>{ del[k] = Math.max(del[k]||0, local.deleted[k]); });
+  COLLS.forEach(k=>{
+    const map = new Map();
+    (cloud[k]||[]).forEach(x=>{ if(x && x.id) map.set(x.id, x); });
+    (local[k]||[]).forEach(x=>{
+      if(!x || !x.id) return;
+      const c = map.get(x.id), lu = Number(x._u)||0;
+      if(!c){ map.set(x.id, x); return; }
+      const cu = Number(c._u)||0;
+      if(lu > cu || (lu === cu && (lu > 0 || lNewer))) map.set(x.id, x);
+    });
+    out[k] = Array.from(map.values()).filter(x=>{ const t = del[k+':'+x.id]; return !(t && t >= (Number(x._u)||0)); });
+  });
+  const ls = local.settings||{}, cs = cloud.settings||{}, lU = local.settingsU||{}, cU = cloud.settingsU||{};
+  const st = Object.assign({}, cs), su = Object.assign({}, cU);
+  Object.keys(ls).forEach(k=>{
+    if(/V\d+$/.test(k) && typeof ls[k]==='boolean'){ st[k] = !!(cs[k] || ls[k]); return; }   // one-time migration flags: done anywhere = done everywhere
+    if(!(k in cs) || (Number(lU[k])||0) > (Number(cU[k])||0)){ st[k] = ls[k]; if(lU[k]) su[k] = lU[k]; }
+  });
+  out.settings = st; out.settingsU = su; out.deleted = del;
+  dedupeAuto(out);
+  delete out._pristine;
+  return out;
+}
+/* Auto-generated plan/revision slots get a new id on every device; keep just one of each. */
+function dedupeAuto(d){
+  const seen = new Set();
+  d.timeBlocks = (d.timeBlocks||[]).filter(b=>{
+    let key = null;
+    if(b.seed) key = 's:'+b.seed;
+    else if(b.link && b.link.type==='revision' && b.link.id && b.repeat==='once') key = 'r:'+b.link.id+':'+(b.date||'');
+    if(!key) return true;
+    if(seen.has(key)) return false;
+    seen.add(key); return true;
+  });
+}
+function modalIsOpen(){ const m = document.getElementById('modalBackdrop'); return !!(m && m.classList.contains('open')); }
+function fbRefreshUI(){ try{ jee27Run(); applyTheme(); if(!modalIsOpen()) renderAll(); updateNotifDot(); }catch(e){ console.error(e); } }
+
 function fbSave(){
-  if(!fbReady || !DATA) return;
+  if(!fbUid) return;
+  LOCAL_DIRTY = true; saveSyncMeta();
+  if(!fbReady || !DATA) return;   // edits made before the cloud was read stay local and are merged (never overwrite) once it is
   fbSave._pending = true;
   clearTimeout(fbSave._t);
   fbSave._t = setTimeout(fbFlush, 1200);   // batch quick edits into one write
 }
-function fbFlush(){
+async function fbFlush(){
   clearTimeout(fbSave._t);
-  if(!fbReady || !DATA || !fbSave._pending) return;
-  fbSave._pending = false;
-  fbDb.collection('users').doc(fbUid).set(DATA).then(()=>{
+  if(!fbReady || !DATA || !fbSave._pending || FLUSHING) return;
+  FLUSHING = true; fbSave._pending = false;
+  const ref = fbDb.collection('users').doc(fbUid), verAtStart = DATA_VER;
+  let merged = null, written = null;
+  try{
+    await fbDb.runTransaction(async tx=>{
+      merged = null;
+      const snap = await tx.get(ref);
+      let out = DATA;
+      if(snap.exists){
+        const cloud = snap.data();
+        if((cloud.rev||'') !== SYNC_REV){ out = mergeDocs(DATA, cloud); merged = out; }   // someone else wrote since we last looked: merge, never overwrite
+      }
+      out.updatedAt = Date.now();
+      out.rev = uid()+uid();
+      written = out;
+      tx.set(ref, out);
+    });
+    SYNC_REV = written.rev;
+    const editedMeanwhile = DATA_VER !== verAtStart;
+    if(merged){
+      DATA = editedMeanwhile ? mergeDocs(DATA, merged) : merged;
+      DATA.rev = SYNC_REV;
+      normalizeData(); takeSnap(); saveDataLocalOnly();
+    }
+    LOCAL_DIRTY = editedMeanwhile || fbSave._pending;
+    if(editedMeanwhile){ fbSave._pending = true; fbSave._t = setTimeout(fbFlush, 1200); }
+    saveSyncMeta();
     if(fbFlush._failed){ fbFlush._failed = false; toast('Synced'); }
-  }).catch(e=>{
+    if(merged) fbRefreshUI();
+  }catch(e){
     console.error('Firestore save failed', e);
     fbSave._pending = true;
     if(!fbFlush._failed){ fbFlush._failed = true; toast('Sync failed. Will retry'); }
     setTimeout(fbFlush, 15000);
-  });
+  }finally{ FLUSHING = false; }
 }
 function localStamp(){ return Number(DATA && DATA.updatedAt) || 0; }
-/* Decides whether the cloud copy or this device's copy is newer, and never lets an empty/stale copy overwrite real data. */
+/* Decides how the cloud copy and this device's copy come together. Never lets an empty/stale copy overwrite real data. */
 async function fbApplyCloud(cloud, hadLocal){
   if(cloud){
-    if(hadLocal && localStamp() > (Number(cloud.updatedAt)||0)){
-      saveDataLocalOnly(); fbReady = true; fbSave._pending = true; fbFlush();   // this device is newer: push it
-    } else {
-      mergeCloud(cloud); saveDataLocalOnly(); fbReady = true;
+    const legacyNewer = hadLocal && !SYNC_REV && !cloud.rev && localStamp() > (Number(cloud.updatedAt)||0);
+    const localReal = hadLocal && !DATA._pristine && (SYNC_REV || LOCAL_DIRTY || legacyNewer || hasUserContent(DATA));
+    if(localReal && cloud.rev && cloud.rev === SYNC_REV){            // already in sync
+      fbReady = true;
+      if(LOCAL_DIRTY){ fbSave._pending = true; fbFlush(); }
+    } else if(localReal && (LOCAL_DIRTY || legacyNewer || !SYNC_REV)){  // this device has changes the cloud has not seen (or never synced): merge both
+      DATA = mergeDocs(DATA, cloud); normalizeData(); takeSnap(); saveDataLocalOnly();
+      fbReady = true; LOCAL_DIRTY = true; saveSyncMeta(); fbSave._pending = true; fbFlush();
+    } else {                                                         // cloud is the truth
+      mergeCloud(cloud); SYNC_REV = cloud.rev||''; LOCAL_DIRTY = false; saveSyncMeta(); saveDataLocalOnly(); fbReady = true;
+      if(REWARDS_PURGED){ REWARDS_PURGED = false; saveData(); }
     }
-  } else {   // null: brand-new account
+  } else {   // null: brand-new account (the push below still reads the server first, so an existing copy is merged, not replaced)
     const legacy = !hadLocal ? localStorage.getItem(LEGACY_LS_KEY) : null;
     if(legacy){ try{ mergeCloud(JSON.parse(legacy)); localStorage.removeItem(LEGACY_LS_KEY); }catch(e){} }
-    if(pendingName) DATA.settings.studentName = pendingName;
-    saveDataLocalOnly(); fbReady = true; fbSave._pending = true; fbFlush();
+    { const nm = pendingName || (fbUser && fbUser.displayName) || ''; if(nm) DATA.settings.studentName = nm; }
+    saveDataLocalOnly(); fbReady = true; LOCAL_DIRTY = true; saveSyncMeta(); fbSave._pending = true; fbFlush();
   }
 }
 /* Cloud could not be read: do NOT sync (that could overwrite the cloud copy). Keep retrying until it can be read. */
@@ -1813,16 +1861,22 @@ function fbStartRetry(hadLocal){
   const iv = setInterval(attempt, 20000);
   window.addEventListener('online', attempt);
 }
-/* When the app comes back to the foreground, pick up changes made on another device. */
+/* Pick up changes made on another device (on return to the app, on reconnect, and every 45 s while open). */
 async function fbPullIfNewer(){
-  if(!fbReady || !fbUid || fbSave._pending) return;
-  if(document.getElementById('modalBackdrop').classList.contains('open')) return;
+  if(!fbReady || !fbUid || fbSave._pending || FLUSHING || modalIsOpen()) return;
+  const ver = DATA_VER;
   const cloud = await fbLoad();
-  if(!cloud || fbSave._pending) return;
-  if((Number(cloud.updatedAt)||0) > localStamp()){ mergeCloud(cloud); saveDataLocalOnly(); jee27Run(); renderAll(); }
+  if(!cloud || fbSave._pending || FLUSHING || ver !== DATA_VER) return;
+  if((cloud.rev||'') === SYNC_REV) return;
+  if(LOCAL_DIRTY){ fbSave._pending = true; fbFlush(); return; }   // our push merges with the cloud copy
+  mergeCloud(cloud); SYNC_REV = cloud.rev||''; saveSyncMeta(); saveDataLocalOnly();
+  if(REWARDS_PURGED){ REWARDS_PURGED = false; saveData(); }
+  fbRefreshUI();
 }
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) fbFlush(); else fbPullIfNewer(); });
 window.addEventListener('pagehide', fbFlush);
+window.addEventListener('online', ()=>{ if(fbSave._pending) fbFlush(); fbPullIfNewer(); });
+setInterval(()=>{ if(!document.hidden) fbPullIfNewer(); }, 45000);
 
 /* ---------------- Auth (email + password) ---------------- */
 let authMode = 'login';   // 'login' | 'signup'
@@ -1832,16 +1886,20 @@ const AUTH_ERRORS = {
   'auth/invalid-email': 'That email address doesn’t look right. Check it and try again.',
   'auth/missing-email': 'Enter your email address.',
   'auth/missing-password': 'Enter your password.',
-  'auth/user-not-found': 'No account found with this email. Sign up to create one.',
+  'auth/user-not-found': 'No account found. Check the username or email, or sign up.',
   'auth/wrong-password': 'Wrong password. Try again or reset it.',
-  'auth/invalid-credential': 'Email or password is incorrect.',
-  'auth/invalid-login-credentials': 'Email or password is incorrect.',
-  'auth/email-already-in-use': 'This email already has an account. Log in instead.',
+  'auth/invalid-credential': 'Username/email or password is incorrect.',
+  'auth/invalid-login-credentials': 'Username/email or password is incorrect.',
+  'auth/email-already-in-use': 'This username or email is already taken. Log in, or pick another.',
+  'auth/account-exists-with-different-credential': 'This email already has an account with a password. Log in with it, then link Google in Settings.',
+  'auth/credential-already-in-use': 'This Google account already has its own data. Log out and use “Continue with Google”, or link a different Google account.',
+  'auth/provider-already-linked': 'Google is already linked to this account.',
+  'auth/requires-recent-login': 'For safety, log out, log in again, then retry.',
   'auth/weak-password': 'Password is too short. Use at least 6 characters.',
   'auth/too-many-requests': 'Too many attempts. Wait a few minutes, or reset your password.',
   'auth/network-request-failed': 'No internet connection. Check your network and try again.',
   'auth/user-disabled': 'This account has been disabled.',
-  'auth/operation-not-allowed': 'Email sign-in is turned off. Enable Email/Password under Authentication → Sign-in method in the Firebase console.',
+  'auth/operation-not-allowed': 'This sign-in method is turned off. Enable Email/Password and Google under Authentication → Sign-in method in the Firebase console.',
   'auth/unauthorized-domain': 'This site’s domain isn’t authorised. Add it under Authentication → Settings → Authorized domains in the Firebase console.',
   'auth/operation-not-supported-in-this-environment': 'Login needs the app to be opened from a website (http/https), not as a local file.'
 };
@@ -1863,6 +1921,10 @@ function setAuthMode(mode){
   document.getElementById('forgotRow').hidden = signup;
   document.getElementById('authSubmit').textContent = signup ? 'Create account' : 'Log in';
   document.getElementById('authPass').setAttribute('autocomplete', signup ? 'new-password' : 'current-password');
+  document.getElementById('authIdLabel').textContent = signup ? 'Choose a username (or use your email)' : 'Username or email';
+  document.getElementById('authEmail').placeholder = signup ? 'e.g. aarav_07' : 'Username or email';
+  document.getElementById('authHint').hidden = !signup;
+  document.getElementById('googleHint').hidden = signup;
   authMsg('');
 }
 function showAuthScreen(){
@@ -1880,6 +1942,106 @@ function showAuthLoading(msg){
   l.hidden = false;
   l.querySelector('span:last-child').textContent = msg || 'Loading…';
 }
+/* ---------------- Username / email / Google accounts ----------------
+   A username account is a normal Firebase email account whose email is <username>@USER_DOMAIN (never shown to the user).
+   Google is optional: link it in Settings. After that the same data opens with Google, with username + password, or with that email + password. */
+const USER_DOMAIN = 'users.jeetracker.app';
+const USERNAME_RE = /^[a-z0-9_.]{3,20}$/;
+function isSyntheticEmail(e){ return String(e||'').toLowerCase().endsWith('@'+USER_DOMAIN); }
+function accountLabel(){ if(!fbUser) return ''; const e = fbUser.email||''; return isSyntheticEmail(e) ? '@'+e.split('@')[0] : e; }
+function hasProvider(id){ return !!(fbUser && (fbUser.providerData||[]).some(p=>p && p.providerId===id)); }
+function googleEmail(){ const g = fbUser && (fbUser.providerData||[]).find(p=>p && p.providerId==='google.com'); return g ? (g.email||'') : ''; }
+async function emailKey(e){
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(e).trim().toLowerCase()));
+  return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+/* Real email (from Google link) -> the account's password login. Only a hash of the email is stored. */
+async function lookupEmailLogin(email){
+  try{ const snap = await fbDb.collection('emails').doc(await emailKey(email)).get(); return snap.exists ? (snap.data().login||null) : null; }
+  catch(e){ return null; }
+}
+async function loginWithIdentifier(id, pass){
+  if(!id.includes('@')) return fbAuth.signInWithEmailAndPassword(id+'@'+USER_DOMAIN, pass);
+  try{ return await fbAuth.signInWithEmailAndPassword(id, pass); }
+  catch(err){
+    if(!['auth/user-not-found','auth/invalid-credential','auth/invalid-login-credentials','auth/wrong-password'].includes(err.code)) throw err;
+    const login = await lookupEmailLogin(id);   // maybe a username account that added this email through Google
+    if(!login) throw err;
+    return fbAuth.signInWithEmailAndPassword(login, pass);
+  }
+}
+async function googleLogin(){
+  authMsg('');
+  const provider = new firebase.auth.GoogleAuthProvider();
+  try{
+    const res = await fbAuth.signInWithPopup(provider);
+    if(res && res.user && res.user.displayName) pendingName = res.user.displayName;
+  }catch(err){
+    if(err.code==='auth/popup-closed-by-user' || err.code==='auth/cancelled-popup-request') return;
+    if(err.code==='auth/popup-blocked'){ try{ await fbAuth.signInWithRedirect(provider); return; }catch(e){} }
+    authMsg(AUTH_ERRORS[err.code] || 'Google login failed. Please try again.');
+  }
+}
+async function afterGoogleLinked(user){
+  const g = (user.providerData||[]).find(p=>p && p.providerId==='google.com');
+  if(g && g.email && isSyntheticEmail(user.email)){   // lets "that email + password" find this account
+    try{ await fbDb.collection('emails').doc(await emailKey(g.email)).set({uid:user.uid, login:user.email}); }
+    catch(e){ console.error(e); toast('Google linked. Email + password login could not be set up.'); }
+  }
+  toast('Google linked'); try{ renderAll(); }catch(e){}
+}
+async function linkGoogle(){
+  const u = fbAuth && fbAuth.currentUser; if(!u) return;
+  const provider = new firebase.auth.GoogleAuthProvider();
+  try{ const res = await u.linkWithPopup(provider); await afterGoogleLinked(res.user); }
+  catch(err){
+    if(err.code==='auth/popup-closed-by-user' || err.code==='auth/cancelled-popup-request') return;
+    if(err.code==='auth/popup-blocked'){ try{ await u.linkWithRedirect(provider); return; }catch(e){} }
+    toast(AUTH_ERRORS[err.code] || 'Could not link Google. Please try again.');
+  }
+}
+function openPasswordModal(){
+  const hasPw = hasProvider('password');
+  openModal(`
+    <div class="modal-head"><h3>${hasPw ? 'Change password' : 'Set a password'}</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    ${hasPw ? '<div class="field"><label for="pw-cur">Current password</label><input id="pw-cur" type="password" autocomplete="current-password"></div>' : `<p class="muted" style="margin-bottom:12px;">You will be able to log in with <b>${esc(googleEmail())}</b> and this password, or with Google.</p>`}
+    <div class="field"><label for="pw-new">New password</label><input id="pw-new" type="password" autocomplete="new-password" placeholder="At least 6 characters"></div>
+    <p class="muted" id="pw-msg" style="margin-bottom:10px;"></p>
+    <div class="modal-actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button type="button" class="btn" onclick="savePassword()">Save</button></div>`);
+}
+async function savePassword(){
+  const u = fbAuth.currentUser, np = $('#pw-new').value, msg = $('#pw-msg'), curEl = $('#pw-cur');
+  if(np.length < 6){ msg.textContent = AUTH_ERRORS['auth/weak-password']; return; }
+  try{
+    if(hasProvider('password')){
+      if(!curEl.value){ msg.textContent = 'Enter your current password.'; return; }
+      await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, curEl.value));
+      await u.updatePassword(np);
+    } else {
+      const ge = googleEmail(); if(!ge){ msg.textContent = 'Link Google first.'; return; }
+      await u.linkWithCredential(firebase.auth.EmailAuthProvider.credential(ge, np));
+    }
+    closeModal(); toast('Password saved');
+  }catch(err){
+    msg.textContent = ['auth/wrong-password','auth/invalid-credential','auth/invalid-login-credentials'].includes(err.code) ? 'Current password is wrong.' : (AUTH_ERRORS[err.code] || 'Could not save the password. Please try again.');
+  }
+}
+function accountCardHtml(){
+  const ge = googleEmail();
+  return `
+    <div class="section-title" style="margin-top:0;">Account</div>
+    <div class="card" style="margin-bottom:16px;">
+      <p class="muted" style="margin-bottom:6px;">Logged in as</p>
+      <div class="account-email">${esc(accountLabel())}</div>
+      <p style="margin:14px 0 4px;font-weight:600;">Google email <span class="muted" style="font-weight:400;">(optional)</span></p>
+      ${ge
+        ? `<div class="account-email" style="margin-bottom:4px;">${esc(ge)} · linked</div><p class="muted" style="margin-bottom:12px;">Log in with Google, or with this email and your password. The same data opens everywhere.</p>`
+        : `<p class="muted" style="margin-bottom:10px;">Link Google to log in with one tap, or with that email and password. Your data stays the same.</p><button type="button" class="btn secondary block" style="margin-bottom:8px;" onclick="linkGoogle()">Link Google account</button>`}
+      ${isSyntheticEmail(fbUser && fbUser.email) ? '<p class="muted" style="margin-bottom:12px;padding:10px 12px;border-radius:10px;background:var(--a2);font-size:12.5px;"><b>Note:</b> Username accounts do not get a password reset link. If you forget your password, you cannot recover this account. Link Google above, or remember your password.</p>' : ''}
+      <button type="button" class="btn secondary block" style="margin-bottom:8px;" onclick="openPasswordModal()">${hasProvider('password') ? 'Change password' : 'Set a password'}</button>
+      <button class="btn secondary block" onclick="logout()">Log out</button>
+    </div>`;
+}
 async function submitAuth(e){
   e.preventDefault();
   const email = document.getElementById('authEmail').value.trim();
@@ -1887,6 +2049,8 @@ async function submitAuth(e){
   if(authMode==='signup' && !document.getElementById('authName').value.trim()){ authMsg('Enter your name.'); return; }
   if(!email){ authMsg(AUTH_ERRORS['auth/missing-email']); return; }
   if(!pass){ authMsg(AUTH_ERRORS['auth/missing-password']); return; }
+  const idv = email.toLowerCase();
+  if(authMode==='signup' && !idv.includes('@') && !USERNAME_RE.test(idv)){ authMsg('Username: 3–20 letters, numbers, _ or . only.'); return; }
   const btn = document.getElementById('authSubmit');
   const label = btn.textContent;
   btn.disabled = true; btn.textContent = authMode==='signup' ? 'Creating account…' : 'Logging in…';
@@ -1894,30 +2058,35 @@ async function submitAuth(e){
   try{
     if(authMode==='signup'){
       pendingName = document.getElementById('authName').value.trim();
-      const cred = await fbAuth.createUserWithEmailAndPassword(email, pass);
+      const cred = await fbAuth.createUserWithEmailAndPassword(idv.includes('@') ? idv : idv+'@'+USER_DOMAIN, pass);
       try{ if(cred && cred.user && cred.user.updateProfile) await cred.user.updateProfile({displayName: pendingName}); }catch(e){}
     } else {
-      await fbAuth.signInWithEmailAndPassword(email, pass);
+      await loginWithIdentifier(idv, pass);
     }
     // onAuthStateChanged takes it from here
   }catch(err){
     console.error('Auth error', err);
-    authMsg(AUTH_ERRORS[err.code] || 'Something went wrong. Please try again.');
+    authMsg((err.code==='auth/email-already-in-use' && !idv.includes('@')) ? 'That username is taken. Try another.' : (AUTH_ERRORS[err.code] || 'Something went wrong. Please try again.'));
     btn.disabled = false; btn.textContent = label;
   }
 }
 async function forgotPassword(){
-  const email = document.getElementById('authEmail').value.trim();
-  if(!email){ authMsg('Enter your email above first, then tap “Forgot password?”.'); return; }
+  const email = document.getElementById('authEmail').value.trim().toLowerCase();
+  if(!email){ authMsg('Enter your username or email above first, then tap “Forgot password?”.'); return; }
+  if(!email.includes('@')){ authMsg('Username accounts have no reset email. If you linked Google in Settings, tap “Continue with Google”.'); return; }
   try{
     await fbAuth.sendPasswordResetEmail(email);
-    authMsg('Reset link sent to ' + email + '. Check your inbox and spam folder.', 'ok');
+    authMsg('If an account uses this email, a reset link was sent to ' + email + '. Check spam too. If you added this email through Google, tap “Continue with Google” instead.', 'ok');
   }catch(err){
     authMsg(AUTH_ERRORS[err.code] || 'Could not send the reset email. Please try again.');
   }
 }
-function logout(){
+async function logout(){
   if(!fbAuth){ return; }
+  try{   // push unsaved changes before leaving
+    if(LOCAL_DIRTY) fbSave._pending = true;
+    for(let i=0;i<20 && (FLUSHING || fbSave._pending);i++){ await fbFlush(); await new Promise(r=>setTimeout(r,250)); }
+  }catch(e){}
   fbAuth.signOut().then(()=>location.reload());
 }
 function initAuthUI(){
@@ -1925,6 +2094,7 @@ function initAuthUI(){
   document.getElementById('tabSignup').addEventListener('click', ()=>setAuthMode('signup'));
   document.getElementById('authForm').addEventListener('submit', submitAuth);
   document.getElementById('forgotBtn').addEventListener('click', forgotPassword);
+  document.getElementById('googleBtn').addEventListener('click', googleLogin);
   document.getElementById('pwToggle').addEventListener('click', ()=>{
     const inp = document.getElementById('authPass');
     const show = inp.type==='password';
@@ -2174,6 +2344,7 @@ function jee27Apply(){
 }
 /* Run after the cloud copy has been read, so a stale device can never overwrite newer cloud data with the plan. */
 function jee27Run(){
+  if(fbUid && !fbReady) return;
   try{ const ch=jee27Apply(); if(ch||MERGE_DIRTY){ MERGE_DIRTY=false; saveData(); } }catch(e){ console.error('JEE27 deadline update failed', e); }
 }
 /* Display helpers (string based, so no timezone shift). */
@@ -2268,14 +2439,15 @@ function loadData(){
       DATA.chapters.forEach(c=>{ if(c.weightage) c.weightage = normalizeWeightage(c.weightage); });
       normalizeData();
     } else {
-      DATA = defaultData();
-      saveDataLocalOnly();   // a fresh default copy must never look "newer" than the cloud copy
+      DATA = defaultData(); DATA._pristine = true;
+      if(!fbUid) saveDataLocalOnly();   // logged-in: an empty default copy is never stored, only the real cloud copy is
     }
   }catch(e){
     console.error('Load failed, resetting', e);
-    DATA = defaultData();
-    saveDataLocalOnly();
+    DATA = defaultData(); DATA._pristine = true; SYNC_REV = ''; LOCAL_DIRTY = false;
+    if(!fbUid) saveDataLocalOnly();
   }
+  takeSnap();
   return DATA;
 }
 /* One place that brings any saved/cloud data into the current shape. Safe to run many times. */
@@ -2316,7 +2488,11 @@ function mergeAtomsNuclei(){
     if(x.link && ids.has(x.link.id)) x.link.id=keep.id;
   }));
 }
+/* Coins/rewards were removed. Old saved data (local or cloud) still carries a `rewards` field; drop it here.
+   REWARDS_PURGED tells the loader to write the cleaned copy back so Firestore loses the field too. */
+let REWARDS_PURGED=false;
 function normalizeData(){
+  if(Object.prototype.hasOwnProperty.call(DATA,'rewards')){ delete DATA.rewards; REWARDS_PURGED=true; }
   DATA.streaks = {study: Object.assign({current:0,longest:0,lastDate:null,startDate:null,bestStart:null,bestEnd:null}, (DATA.streaks&&DATA.streaks.study)||{})};
   delete DATA.settings.minQuestionsForStreak; delete DATA.settings.minRevisionsForStreak;
   ['timeBlocks','practiceSessions','tests','revisions','studySessions'].forEach(k=>{ if(!Array.isArray(DATA[k])) DATA[k]=[]; });
@@ -2359,7 +2535,9 @@ function normalizeData(){
   }
 }
 function saveData(){
-  DATA.updatedAt = Date.now();   // used to tell which copy (this device or cloud) is newer
+  DATA_VER++;
+  try{ stampChanges(); }catch(e){ console.error('stamp failed', e); }
+  DATA.updatedAt = Date.now();
   try{
     localStorage.setItem(LS_KEY, JSON.stringify(DATA));
   }catch(e){
@@ -2367,7 +2545,6 @@ function saveData(){
     toast('Storage full — could not save.');
   }
   fbSave(); // no-op automatically if Firebase isn't configured
-  setTimeout(coinCheck, 0);   // pops up "+N coins" if this save earned any
 }
 function updateData(mutatorFn){
   mutatorFn(DATA);
@@ -2381,7 +2558,6 @@ function deleteData(collection, id){
   return {item, idx};
 }
 function resetAllData(){
-  COIN_PREV = null;
   DATA = defaultData();
   saveData();
   applyTheme();
@@ -2559,8 +2735,8 @@ function streakActiveDates(){
   const mins = {};
   allStudy().forEach(x=>{ if(x.date) mins[x.date] = (mins[x.date]||0) + Number(x.minutes||0); });
   const active = Object.keys(mins).filter(d=> min<=0 ? mins[d]>0 : mins[d]>=min);
-  // streak freezes count as active days; days in the future never count
-  return [...new Set(active.concat(ensureRewards().frozenDates))].filter(d=>d<=today);
+  // days in the future never count
+  return active.filter(d=>d<=today);
 }
 function calcStreak(dates){   // dates: sorted, unique
   let longest=0,bestStart=null,bestEnd=null,runStart=null,prev=null,len=0;
@@ -2576,30 +2752,18 @@ function rebuildStreak(){
   const s=DATA.streaks.study, c=calcStreak(streakActiveDates().sort());
   s.lastDate=c.last; s.longest=c.longest; s.bestStart=c.bestStart; s.bestEnd=c.bestEnd; s.current=c.current; s.startDate=c.startDate;
 }
-/* Missed days (last 14) where a freeze would actually help: only days touching a study day, with the streak you would get. */
-function freezeOptions(){
-  const t=todayStr(), base=streakActiveDates(), set=new Set(base), cur=calcStreak(base.slice().sort()).current, out=[];
-  for(let i=1;i<=14;i++){
-    const d=addDays(t,-i); if(set.has(d)) continue;
-    if(!set.has(addDays(d,-1)) && !set.has(addDays(d,1))) continue;
-    const n=calcStreak(base.concat(d).sort()).current;
-    out.push({date:d, streak:n, gain:n-cur});
-  }
-  return out.sort((a,b)=>b.gain-a.gain || b.date.localeCompare(a.date));
-}
-function streakRescue(){ return freezeOptions().find(x=>x.gain>0)||null; }
-const SHIELD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg>';
-/* Last 7 days: studied, frozen, missed, today */
+/* Last 7 days: studied, missed, today */
 function weekStripHtml(){
-  const t=todayStr(), act=new Set(streakActiveDates()), fz=new Set(ensureRewards().frozenDates), L='SMTWTFS';
+  const t=todayStr(), act=new Set(streakActiveDates()), L='SMTWTFS';
   let h='';
   for(let i=6;i>=0;i--){
-    const d=addDays(t,-i), cl=fz.has(d)?'fz':act.has(d)?'on':d===t?'today':'off';
-    h+=`<span class="wk-d ${cl}"><i>${cl==='fz'?SHIELD:cl==='on'?ICONS.flame:''}</i><small>${L[new Date(d+'T00:00:00').getDay()]}</small></span>`;
+    const d=addDays(t,-i), cl=act.has(d)?'on':d===t?'today':'off';
+    h+=`<span class="wk-d ${cl}"><i>${cl==='on'?ICONS.flame:''}</i><small>${L[new Date(d+'T00:00:00').getDay()]}</small></span>`;
   }
   return `<div class="wk">${h}</div>`;
 }
 function recomputeStreaks(){
+  if(fbUid && !fbReady) return;   // wait until the cloud copy has been read
   const before = JSON.stringify(DATA.streaks);
   rebuildStreak();
   if(JSON.stringify(DATA.streaks)!==before) saveData();   // only write when something really changed
@@ -2962,8 +3126,6 @@ const ICONS = {
 };
 
 ICONS.more = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>`;
-ICONS.reward = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8M7.5 8a2.5 2.5 0 1 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 1 1 0 5"/></svg>`;
-ICONS.coin = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a3 3 0 1 0 0 5M12 6.5v2M12 15.5v2"/></svg>`;
 const NAV_ITEMS = [
   {id:'home', label:'Home', icon:'home'},
   {id:'timetable', label:'Timetable', icon:'planner'},
@@ -2976,7 +3138,6 @@ const NAV_ITEMS = [
   {id:'analytics', label:'Progress', icon:'analytics'},
   {id:'profile', label:'Profile', icon:'user'},
   {id:'settings', label:'Settings', icon:'settings'},
-  {id:'rewards', label:'Rewards', icon:'reward'},
   {id:'more', label:'More', icon:'more'},
 ];
 const BOTTOM_NAV_IDS = ['home','timetable','chapters','tests','more'];
@@ -3163,7 +3324,6 @@ function renderView(viewId){
   if(carried) setTimeout(()=>toast(carried+' unfinished slot'+(carried===1?'':'s')+' carried to the next day'),0);
   updateAvatarBtn();
   updateNotifDot();
-  updateCoinChip(viewId);
   if(viewId==='notifications') renderNotifications();
   else if(viewId==='home') renderHome();
   else if(viewId==='timetable') renderTimetable();
@@ -3177,12 +3337,10 @@ function renderView(viewId){
   else if(viewId==='profile') renderProfile();
   else if(viewId==='more') renderMore();
   else if(viewId==='deadlines') renderDeadlinesPage();
-  else if(viewId==='rewards') renderRewards();
   else if(viewId==='timer') renderTimer();
 }
 function renderAll(){
   try{ ensureRevisionBlocks(); }catch(e){ console.error(e); }
-  syncBonusDays();
   recomputeStreaks();
   updateDeadlineFab();
   updateAvatarBtn();
@@ -3201,12 +3359,12 @@ function updateTopDate(){
 }
 
 /* ---------------- Modal helpers ---------------- */
-/* Forms and detail views open as full pages; short confirmations ("Are you sure?", "Redeem?", freeze, reschedule) stay small popups. */
+/* Forms and detail views open as full pages; short confirmations ("Are you sure?", reschedule) stay small popups. */
 let MODAL_TM = null, MODAL_Y = 0, MODAL_V = null;
 function openModal(html){
   const w = document.createElement('div'); w.innerHTML = html;
   const h = w.querySelector('.modal-head'), t = h && h.querySelector('h3');
-  const small = !!t && (/\?\s*$/.test(t.textContent) || /streak freeze|reschedule/i.test(t.textContent));
+  const small = !!t && (/\?\s*$/.test(t.textContent) || /reschedule/i.test(t.textContent));
   const bd = $('#modalBackdrop'); clearTimeout(MODAL_TM);
   if(!bd.classList.contains('open')){ const se = document.scrollingElement||document.documentElement; MODAL_Y = se.scrollTop; MODAL_V = CURRENT_VIEW; }
   bd.classList.remove('closing');
@@ -3238,12 +3396,12 @@ $('#modalBackdrop').addEventListener('click', e=>{
 let APP_STARTED = false;
 
 function mergeCloud(cloud){
-  COIN_PREV = null;   // data replaced: don't pop up its old coins as "new"
   DATA = Object.assign(defaultData(), cloud);
   DATA.settings = Object.assign(defaultData().settings, cloud.settings||{});
   DATA.streaks = Object.assign(defaultData().streaks, cloud.streaks||{});
   if(!DATA.chapters || DATA.chapters.length===0) DATA.chapters = defaultData().chapters;
   normalizeData();
+  takeSnap();
 }
 
 /* Runs once a user is logged in (or immediately if Firebase isn't configured). */
@@ -3256,14 +3414,22 @@ async function startSession(user){
     LS_KEY = LEGACY_LS_KEY + '_' + user.uid;   // each account gets its own local cache
   }
 
+  loadSyncMeta();
   const hadLocal = !!localStorage.getItem(LS_KEY);
   loadData();                                   // instant local load
+  if(REWARDS_PURGED) saveDataLocalOnly();         // keep the cleaned copy (flag stays until the cloud copy is cleaned too)
 
   let cloudP = null;
   if(user){
     cloudP = (async()=>{
-      // never wait forever: a slow cloud read falls back to the local copy and keeps retrying
-      const cloud = await Promise.race([fbLoad(), new Promise(r=>setTimeout(()=>r(undefined), hadLocal?3500:8000))]);
+      // a slow cloud read falls back to the local copy and keeps retrying
+      const tmo = ms=>new Promise(r=>setTimeout(()=>r(undefined), ms));
+      let cloud = await Promise.race([fbLoad(), tmo(hadLocal?3500:8000)]);
+      while(!hadLocal && cloud === undefined){   // brand-new device: never open an empty app, wait until the real data can be read
+        showAuthLoading('Can’t reach the server. Check your internet. Retrying…');
+        await tmo(3000);
+        cloud = await Promise.race([fbLoad(), tmo(8000)]);
+      }
       if(cloud === undefined){
         fbStartRetry(hadLocal);
         setTimeout(()=>toast('Offline. Your changes stay on this device until you are back online'), 800);
@@ -3281,8 +3447,6 @@ async function startSession(user){
   buildSidebar();
   buildBottomNav();
   updateTopDate();
-  syncBonusDays();
-  COIN_PREV = null; coinCheck();   // silent starting point for the coin popup
   initPhoneBack();
   switchView('home');
   restoreTimer();
@@ -3296,7 +3460,6 @@ async function startSession(user){
   $('#moreMenuBtn').addEventListener('click', ()=>{ if(CURRENT_VIEW==='home') switchView('profile'); else goBack(); });
   $('#tbGear').addEventListener('click', ()=>switchView('settings'));
   $('#tbBell').addEventListener('click', ()=>switchView('notifications'));
-  $('#tbCoin').addEventListener('click', ()=>switchView('rewards'));
   if(fastStart) cloudP.then(()=>{ if(fbReady){ jee27Run(); applyTheme(); renderAll(); updateNotifDot(); } });
 }
 function saveDataLocalOnly(){
@@ -3309,12 +3472,19 @@ function boot(){
   }catch(e){}
   initAuthUI();
 
+  if(FIREBASE_ENABLED && typeof firebase==='undefined'){   // login service blocked/offline: say so instead of silently opening an empty offline app
+    showAuthLoading('Can’t reach the login service. Check your internet, then retry.');
+    const l = document.getElementById('authLoading');
+    if(!l.querySelector('.retry-btn')){ const b = document.createElement('button'); b.type='button'; b.className='btn retry-btn'; b.style.cssText='position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:5;min-width:160px'; b.textContent='Retry'; b.onclick=()=>location.reload(); l.appendChild(b); }
+    return;
+  }
   if(!FIREBASE_ENABLED || !initFirebase()){
     // no Firebase → old offline-only behaviour, no login
     startSession(null);
     return;
   }
   showAuthLoading('Loading…');
+  fbAuth.getRedirectResult().then(r=>{ if(r && r.user && r.operationType==='link') afterGoogleLinked(r.user); }).catch(()=>{});
   fbAuth.onAuthStateChanged(user=>{
     if(user){
       showAuthLoading('Loading your data…');
@@ -3325,21 +3495,7 @@ function boot(){
     }
   });
 }
-function tickCountdowns(){ if(CURRENT_VIEW==='home') renderHomeCountdownOnly(); updateNotifDot(); updateCoinChip(); }
-/* Small coin balance chip next to the bell, shown on the Home screen only */
-function updateCoinChip(viewId){
-  const chip = $('#tbCoin');
-  if(!chip || !DATA) return;
-  const cn = document.querySelector('.hx-coin-card .hx-sn');   // the Home card shown on phones
-  if(cn){ const b = coinBalance(); cn.textContent = b; const cs = document.querySelector('.hx-coin-card .cc-sub'); if(cs) cs.textContent = coinSubText(b); }
-  const onHome = (viewId || CURRENT_VIEW)==='home';
-  chip.hidden = !onHome;
-  if(!onHome) return;
-  const ic = chip.querySelector('.tb-coin-ic');
-  if(ic && !ic.firstChild) ic.innerHTML = ICONS.coin;
-  $('#tbCoinNum').textContent = coinBalance();
-}
-
+function tickCountdowns(){ if(CURRENT_VIEW==='home') renderHomeCountdownOnly(); updateNotifDot(); }
 /* ============================================================
    NOTIFICATIONS (in-app, built from today's data)
    ============================================================ */
@@ -3383,9 +3539,6 @@ function buildNotifications(){
   if(hr >= NOTIF_STREAK_HOUR && st.current>0 && !todayHasStudyActivity()){
     add('streak-risk', 1, RED, `Your ${st.current}-day streak is at risk`, `Study at least ${s.minStudyMinutesForStreak||1} min today to keep it`, {view:'timer'});
   }
-
-  const rs = streakRescue();
-  if(rs && ensureRewards().freezes>0) add('streak-save', 1, RED, `Save your ${rs.streak}-day streak`, `Use a streak freeze on ${fmtDate(rs.date)}`, {fn:'freeze'});
 
   // 9. mock test
   if(s.goal){
@@ -3434,7 +3587,6 @@ function runNotifAction(go){
     openModal(`<div class="modal-head"><h3>Last week's recap</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>${weeklyRecapHtml()}<div class="modal-actions" style="margin-top:18px;"><button class="btn block" onclick="closeModal()">Close</button></div>`);
     return;
   }
-  if(go.fn==='freeze'){ openUseFreezeModal(); return; }
   if(go.today) TT_DATE = todayStr();
   switchView(go.view);
 }
@@ -3456,288 +3608,6 @@ function renderNotifications(){
   }));
   const clr = $('#ntClear');
   if(clr) clr.addEventListener('click', ()=>{ dismissNotifs(list.map(n=>n.id)); renderNotifications(); updateNotifDot(); });
-}
-
-/* ============================================================
-   COINS & REWARDS
-   Coins earned are worked out from your real data, so deleting a session,
-   test or revision also removes its coins. Spending is stored in rewards.history.
-   ============================================================ */
-function defaultRewardItems(){
-  return [
-    {id:uid(), name:'30 min reels / YouTube', cost:100, kind:'normal'},
-    {id:uid(), name:'1 hour reels / YouTube', cost:180, kind:'normal'},
-    {id:uid(), name:'One episode of a series', cost:200, kind:'normal'},
-    {id:uid(), name:'1 hour gaming', cost:250, kind:'normal'},
-    {id:uid(), name:'30 min guitar', cost:400, kind:'normal'},
-    {id:uid(), name:'1 hour guitar', cost:700, kind:'normal'},
-    {id:uid(), name:'Streak freeze (saves one missed day)', cost:400, kind:'freeze'}
-  ];
-}
-function ensureRewards(d){
-  d = d || DATA;
-  let created = false;
-  if(!d.rewards || typeof d.rewards!=='object') d.rewards = {};
-  const r = d.rewards;
-  if(!Array.isArray(r.items)){ r.items = defaultRewardItems(); created = true; }
-  if(!Array.isArray(r.history)) r.history = [];
-  if(!Array.isArray(r.frozenDates)) r.frozenDates = [];
-  if(!Array.isArray(r.bonusDays)) r.bonusDays = [];
-  if(!Number.isFinite(r.freezes)) r.freezes = 0;
-  if(!Number.isFinite(r.taskCount)) r.taskCount = 0;
-  if(created && d===DATA) saveData();
-  return r;
-}
-/* Locks in the 30-coin bonus for every day the study-hours or question target was hit. */
-function syncBonusDays(){
-  if(!DATA) return;
-  const r = ensureRewards(), s = DATA.settings, t = todayStr();
-  const mins = {}, qs = {};
-  allStudy().forEach(x=>{ if(x.date) mins[x.date] = (mins[x.date]||0) + Number(x.minutes||0); });
-  DATA.practiceSessions.forEach(p=>{ if(p.date) qs[p.date] = (qs[p.date]||0) + Number(p.attempted||0); });
-  const hrTarget = Number(s.dailyStudyHours)||0, qTarget = Number(s.dailyQuestionTarget)||0;
-  let changed = false;
-  new Set(Object.keys(mins).concat(Object.keys(qs))).forEach(d=>{
-    if(d>t || r.bonusDays.includes(d)) return;
-    if((hrTarget>0 && (mins[d]||0)/60 >= hrTarget) || (qTarget>0 && (qs[d]||0) >= qTarget)){ r.bonusDays.push(d); changed = true; }
-  });
-  if(changed) saveData();
-}
-function coinsBreakdown(){
-  const r = ensureRewards();
-  const study = Math.floor(allStudy().reduce((a,x)=>a+Number(x.minutes||0),0));
-  const questions = DATA.practiceSessions.reduce((a,p)=>a+Number(p.attempted||0)+Number(p.correct||0),0);
-  const chapters = DATA.chapters.filter(c=>c.status==='Completed'||c.status==='Revised').length*50;
-  const revisions = DATA.revisions.filter(x=>x.completed).length*20;
-  const tasks = Math.max(0, r.taskCount)*10;
-  const tests = DATA.tests.length*100;
-  const bonus = r.bonusDays.length*30;
-  return {study, questions, chapters, revisions, tasks, tests, bonus, total: study+questions+chapters+revisions+tasks+tests+bonus};
-}
-function coinsSpent(){ return ensureRewards().history.reduce((a,h)=>a+Number(h.cost||0),0); }
-function coinBalance(){ return Math.max(0, coinsBreakdown().total - coinsSpent()); }
-function coinCardHtml(){
-  const bal = coinBalance(), items = ensureRewards().items.slice().sort((a,b)=>a.cost-b.cost), next = items.find(i=>i.cost>bal);
-  const p = next ? Math.min(100,Math.round(bal/next.cost*100)) : 100;
-  return `<div class="hx-card hx-streak hx-coin-card" onclick="switchView('rewards')">
-    <div class="cc"><span class="cc-ic">${ICONS.coin}</span>
-      <div class="cc-m"><div><span class="hx-sn">${bal}</span><em>coins</em></div><span class="cc-sub">${esc(coinSubText(bal))}</span></div>
-    </div>
-    <div class="rw-meter" style="margin-top:12px"><div style="width:${p}%"></div></div>
-  </div>`;
-}
-function coinSubText(bal){
-  const items = ensureRewards().items.slice().sort((a,b)=>a.cost-b.cost);
-  const next = items.find(i=>i.cost>bal);
-  return !items.length ? 'Add a reward to spend them on' : next ? `${next.cost-bal} more for ${next.name}` : 'You can afford every reward';
-}
-function renderRewards(){
-  const r = ensureRewards(), b = coinsBreakdown(), spent = coinsSpent(), bal = Math.max(0, b.total-spent);
-  const items = r.items.slice().sort((a,c)=>a.cost-c.cost), next = items.find(i=>i.cost>bal);
-  const prog = next ? Math.min(100,Math.round(bal/next.cost*100)) : 100;
-  const st = DATA.streaks.study, rs = streakRescue(), fzItem = items.find(i=>i.kind==='freeze'), min = DATA.settings.minStudyMinutesForStreak||1;
-  let cta = '';
-  if(rs && r.freezes>0) cta = `<button type="button" class="btn block" id="rwFreeze">Save my ${rs.streak}-day streak</button>`;
-  else if(r.freezes>0 && freezeOptions().length) cta = `<button type="button" class="btn secondary block" id="rwFreeze">Use a freeze</button>`;
-  else if(r.freezes<=0 && fzItem) cta = `<button type="button" class="btn block" data-buy="${fzItem.id}">Get a freeze · ${fzItem.cost} coins</button>`;
-  const hint = rs ? `You missed ${fmtDateShort(rs.date)}. A freeze keeps ${rs.streak} days alive.`
-    : st.current>0 ? (todayHasStudyActivity() ? 'Today is done. Your streak is safe.' : 'Study today to keep it going.')
-    : `Study ${min} min today to start a streak.`;
-  const earn = [['Study time','1 per minute',b.study],['Questions','1 each, 2 if correct',b.questions],['Chapters completed','50 each',b.chapters],
-    ['Revisions done','20 each',b.revisions],['Mock tests','100 each',b.tests],['Daily target hit','30 per day',b.bonus]];
-  view('rewards').innerHTML = `
-    <div class="rw-hero">
-      <div class="rw-hl">Coin balance</div>
-      <div class="rw-bal"><span class="rw-coin">${ICONS.coin}</span>${bal}</div>
-      <div class="rw-meter"><div style="width:${prog}%"></div></div>
-      <div class="rw-nx">${esc(coinSubText(bal))}</div>
-      <div class="rw-chips"><span>Earned <b>${b.total}</b></span><span>Spent <b>${spent}</b></span></div>
-    </div>
-    <div class="hx-card rw-streak">
-      <div class="rw-sh">
-        <div class="rw-fire">${ICONS.flame}</div>
-        <div><b>${st.current}-day streak</b><span>Best ${st.longest} days</span></div>
-        <div class="rw-shield" title="Streak freezes">${SHIELD}${r.freezes}</div>
-      </div>
-      ${weekStripHtml()}
-      <p class="rw-hint">${esc(hint)}</p>
-      ${cta}
-    </div>
-    <div class="dl-grp"><span>Reward shop</span></div>
-    ${items.length ? `<div class="rw-grid">${items.map(i=>{
-      const ok = bal >= i.cost, pc = Math.min(100,Math.round(bal/i.cost*100));
-      return `<div class="rw-it ${i.kind==='freeze'?'fz':''}" data-id="${i.id}">
-        <div class="rw-it-h"><span class="rw-cost">${ICONS.coin}${i.cost}</span>
-          <span class="rw-acts"><button type="button" class="icon-btn" data-rw="edit" aria-label="Edit">${ICONS.edit}</button><button type="button" class="icon-btn" data-rw="delete" aria-label="Delete">${ICONS.trash}</button></span></div>
-        <div class="rw-it-n">${esc(i.name)}${i.kind==='freeze' ? ' <span class="badge studying">Streak</span>' : ''}</div>
-        <div class="rw-meter"><div style="width:${pc}%"></div></div>
-        <button type="button" class="btn sm ${ok?'':'rw-off'}" data-rw="redeem">${ok?'Redeem':`Need ${i.cost-bal} more`}</button>
-      </div>`;
-    }).join('')}</div>` : '<div class="hx-card" style="text-align:center;color:var(--ink-soft)">No rewards yet. Tap the + button to add one.</div>'}
-    <div class="dl-grp" style="margin-top:20px"><span>How you earn</span></div>
-    <div class="rw-earn">${earn.map(x=>`<div class="rw-e"><span>${x[0]}</span><b>+${x[2]}</b><small>${x[1]}</small></div>`).join('')}</div>
-    ${r.history.length ? `
-    <div class="dl-grp" style="margin-top:20px"><span>Redeemed</span><em>${r.history.length}</em></div>
-    <div class="list">${r.history.slice(0,15).map(h=>`<div class="row-item"><div class="ri-main"><div class="ri-title">${esc(h.name)}</div><div class="ri-sub">${fmtDateShort(h.date)} · -${h.cost} coins</div></div></div>`).join('')}</div>` : ''}
-  `;
-  $all('[data-rw]', view('rewards')).forEach(btn=>btn.addEventListener('click', ()=>{
-    const id = btn.closest('[data-id]').dataset.id, act = btn.dataset.rw;
-    if(act==='redeem') openRedeemModal(id);
-    else if(act==='edit') openRewardModal(id);
-    else if(act==='delete') openDeleteRewardModal(id);
-  }));
-  const fz = $('#rwFreeze'); if(fz) fz.addEventListener('click', openUseFreezeModal);
-  $all('[data-buy]', view('rewards')).forEach(b=>b.addEventListener('click', ()=>openRedeemModal(b.dataset.buy)));
-}
-function openRedeemModal(id){
-  const it = ensureRewards().items.find(x=>x.id===id); if(!it) return;
-  const bal = coinBalance();
-  if(bal < it.cost){ toast(`You need ${it.cost-bal} more coins`); return; }
-  openModal(`
-    <div class="modal-head"><h3>Redeem reward?</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
-    <p style="font-weight:600;margin-bottom:6px">${esc(it.name)}</p>
-    <p class="muted" style="font-size:14px;margin-bottom:16px">${it.cost} coins will be spent. You will have ${bal-it.cost} left.${it.kind==='freeze' ? ' You get 1 streak freeze to use on a missed day.' : ''}</p>
-    <div class="modal-actions">
-      <button class="btn secondary" onclick="closeModal()">Cancel</button>
-      <button class="btn" onclick="confirmRedeem('${id}')">Redeem</button>
-    </div>`);
-}
-function confirmRedeem(id){
-  const it = ensureRewards().items.find(x=>x.id===id); if(!it) return;
-  if(coinBalance() < it.cost){ closeModal(); toast('Not enough coins'); return; }
-  updateData(d=>{
-    const r = ensureRewards(d);
-    r.history.unshift({id:uid(), itemId:it.id, name:it.name, cost:it.cost, date:todayStr(), ts:Date.now()});
-    if(it.kind==='freeze') r.freezes += 1;
-  });
-  closeModal(); renderAll();
-  toast(it.kind==='freeze' ? 'Streak freeze added' : `Enjoy: ${it.name}!`);
-  confettiBurst();
-}
-function openRewardModal(id){
-  const it = id ? ensureRewards().items.find(x=>x.id===id) : null;
-  if(id && !it) return;
-  openModal(`
-    <div class="modal-head"><h3>${it?'Edit reward':'Add reward'}</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
-    <div class="field"><label>Reward</label><input id="rw-name" maxlength="50" value="${it?esc(it.name):''}" placeholder="e.g. 30 min guitar"></div>
-    <div class="field"><label>Cost (coins)</label><input type="number" id="rw-cost" min="1" inputmode="numeric" value="${it?it.cost:''}" placeholder="e.g. 400"></div>
-    <div class="modal-actions">
-      <button class="btn secondary" onclick="closeModal()">Cancel</button>
-      <button class="btn" onclick="saveReward('${it?it.id:''}')">${it?'Save':'Add'}</button>
-    </div>`);
-}
-function saveReward(id){
-  const name = $('#rw-name').value.trim(), cost = Math.round(Number($('#rw-cost').value));
-  if(!name){ toast('Enter a reward name'); return; }
-  if(!Number.isFinite(cost) || cost<1){ toast('Enter a cost of at least 1 coin'); return; }
-  updateData(d=>{
-    const r = ensureRewards(d);
-    if(id){ const it = r.items.find(x=>x.id===id); if(it){ it.name = name; it.cost = cost; } }
-    else r.items.push({id:uid(), name, cost, kind:'normal'});
-  });
-  closeModal(); renderAll();
-  toast(id ? 'Reward updated' : 'Reward added');
-}
-function openDeleteRewardModal(id){
-  const it = ensureRewards().items.find(x=>x.id===id); if(!it) return;
-  openModal(`
-    <div class="modal-head"><h3>Delete reward?</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
-    <p class="muted" style="font-size:14px;margin-bottom:16px">${esc(it.name)} will be removed from the shop. Your past redemptions stay in the history.</p>
-    <div class="modal-actions">
-      <button class="btn secondary" onclick="closeModal()">Cancel</button>
-      <button class="btn danger" onclick="performDeleteReward('${id}')">Delete</button>
-    </div>`);
-}
-function performDeleteReward(id){
-  updateData(d=>{ const r = ensureRewards(d); r.items = r.items.filter(x=>x.id!==id); });
-  closeModal(); renderAll(); toast('Reward deleted');
-}
-function openUseFreezeModal(){
-  const r=ensureRewards();
-  if(r.freezes<=0){ toast('You have no streak freezes'); return; }
-  const opts=freezeOptions();
-  if(!opts.length){ toast('No missed day needs a freeze right now'); return; }
-  openModal(`
-    <div class="modal-head"><h3>Use a streak freeze</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
-    <div class="field"><label>Which missed day should it cover?</label>
-      <select id="fz-date">${opts.map(o=>`<option value="${o.date}">${esc(fmtDate(o.date))} · ${o.gain>0?'streak becomes '+o.streak:'joins older study days'}</option>`).join('')}</select>
-    </div>
-    <p class="muted" style="font-size:14px;margin-bottom:12px">Only days next to a study day are listed, so a freeze is never wasted. That day will count as a study day.</p>
-    <div class="modal-actions">
-      <button class="btn secondary" onclick="closeModal()">Cancel</button>
-      <button class="btn" onclick="confirmUseFreeze()">Use freeze</button>
-    </div>`);
-}
-function confirmUseFreeze(){
-  const date=$('#fz-date').value; if(!date) return;
-  let ok=false;
-  updateData(d=>{
-    const r=ensureRewards(d);
-    if(r.freezes<=0 || r.frozenDates.includes(date)) return;
-    r.freezes-=1; r.frozenDates.push(date); ok=true;
-  });
-  closeModal(); renderAll();
-  toast(ok ? `Streak freeze used. Streak: ${DATA.streaks.study.current} days` : 'Could not use the freeze');
-}
-
-/* ---------- Coin popup: "+N coins" whenever something earns coins ---------- */
-let COIN_PREV = null, COIN_POP = null;
-const COIN_LABELS = {study:'Study', questions:'Questions', chapters:'Chapters', revisions:'Revisions', tasks:'Tasks', tests:'Mock test', bonus:'Daily target'};
-function coinCheck(){
-  if(!DATA || coinCheck._busy) return;
-  coinCheck._busy = true;
-  try{
-    const now = coinsBreakdown(), prev = COIN_PREV;
-    COIN_PREV = now;                       // first call (prev empty) only sets the starting point
-    if(prev && now.total > prev.total){
-      const parts = Object.keys(COIN_LABELS).map(k=>[COIN_LABELS[k], now[k]-prev[k]]).filter(x=>x[1]>0);
-      showCoinPop(now.total-prev.total, parts);
-    }
-    updateCoinChip();
-  } finally { coinCheck._busy = false; }
-}
-function showCoinPop(amount, parts){
-  let c = COIN_POP;
-  if(c && document.body.contains(c.el)){   // another earn while it's still showing: add up
-    clearTimeout(c.tm); clearTimeout(c.rm);
-    c.amount += amount;
-    parts.forEach(p=>{ const f = c.parts.find(x=>x[0]===p[0]); if(f) f[1]+=p[1]; else c.parts.push(p.slice()); });
-  } else {
-    const el = document.createElement('div'); el.className = 'coin-pop'; el.setAttribute('role','status');
-    document.body.appendChild(el);
-    c = COIN_POP = {el, amount, parts: parts.map(p=>p.slice()), tm:null, rm:null};
-  }
-  c.el.innerHTML = `<span class="coin-pop-ic">${ICONS.coin}</span><div><b>+${c.amount} coins</b><span class="coin-pop-sub">${esc(c.parts.map(p=>p[0]+' +'+p[1]).join(' · '))}</span></div>`;
-  c.el.classList.remove('out');
-  requestAnimationFrame(()=>requestAnimationFrame(()=>c.el.classList.add('in')));
-  c.tm = setTimeout(()=>{
-    c.el.classList.remove('in'); c.el.classList.add('out');
-    c.rm = setTimeout(()=>{ c.el.remove(); if(COIN_POP===c) COIN_POP = null; }, 450);
-  }, 2600);
-  const chip = $('#tbCoin');
-  if(chip){ chip.classList.remove('bump'); void chip.offsetWidth; chip.classList.add('bump'); }
-  try{ if(navigator.vibrate) navigator.vibrate(20); }catch(e){}
-}
-function confettiBurst(){
-  try{
-    if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const cols = ['#D9822B',ACC.fill,'#3DBE7E','#C0302D','#8B5CF6','#F5C84C'];
-    const host = document.createElement('div'); host.className = 'confetti-host'; document.body.appendChild(host);
-    const cx = innerWidth/2, cy = innerHeight*0.42;
-    for(let i=0;i<48;i++){
-      const p = document.createElement('i'), w = 6+Math.random()*6;
-      p.style.cssText = `background:${cols[i%cols.length]};width:${w}px;height:${w*1.6}px;left:${cx}px;top:${cy}px`;
-      host.appendChild(p);
-      if(!p.animate) continue;
-      const a = Math.random()*Math.PI*2, d = 100+Math.random()*190;
-      p.animate([
-        {transform:'translate(0,0) rotate(0deg)', opacity:1},
-        {transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+240}px) rotate(${Math.random()*720-360}deg)`, opacity:0}
-      ], {duration:1100+Math.random()*500, easing:'cubic-bezier(.2,.7,.3,1)', fill:'forwards'});
-    }
-    setTimeout(()=>host.remove(), 1800);
-    if(navigator.vibrate) navigator.vibrate([30,40,30]);
-  }catch(e){}
 }
 
 /* ---------- Phone back button ----------
@@ -4251,11 +4121,6 @@ function homeHeroHtml(){
     <div class="hm-wkbox"><div class="hm-wkh"><span>This week</span><b>${DATA.streaks.study.longest} best</b></div>${weekStripHtml()}</div>
   </div>`;
 }
-function rescueBannerHtml(){
-  const rs=streakRescue(); if(!rs) return '';
-  const have=ensureRewards().freezes>0;
-  return `<div class="hx-card hm-rescue"><div><b>Save your ${rs.streak}-day streak</b><span>You missed ${esc(fmtDateShort(rs.date))}. ${have?'A streak freeze can cover it.':'Buy a streak freeze to cover it.'}</span></div><button type="button" class="btn sm" onclick="${have?'openUseFreezeModal()':"switchView('rewards')"}">${have?'Use freeze':'Get freeze'}</button></div>`;
-}
 function dailyRoutineHtml(){
   const t=todayStr(), now=nowMinutes(), ents=ttEntries(t);
   const nx=ents.find(e=>!e.done && hmToMin(e.end)>now);
@@ -4328,8 +4193,6 @@ function renderHome(){
   const sj=(n,v,c,sb)=>`<div class="hm-sj"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="${c}" stroke-opacity=".2" stroke-width="5"/><circle cx="22" cy="22" r="18" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="${113.1*(1-v/100)}" transform="rotate(-90 22 22)"/></svg><b>${v}%</b><span>${n}</span><small>${cnt(sb)}</small></div>`;
   const html = `
   ${homeHeroHtml()}
-  ${rescueBannerHtml()}
-  ${coinCardHtml()}
   <div class="hm-cds">
     <div class="hm-cdi a"><span>JEE Main</span><b id="cd-main">${mDays}<span> days left</span></b><em>${esc(fmtDate(s.jeeMainDate)||'')}</em></div>
     <div class="hm-cdi b"><span>JEE Advanced</span><b id="cd-adv">${aDays}<span> days left</span></b><em>${esc(fmtDate(s.jeeAdvancedDate)||'')}</em></div>
@@ -4374,7 +4237,7 @@ function handleQuickAction(type){
   else if(type==='practice') openPracticeModal();
   else if(type==='test') openTestModal();
 }
-const FAB_ACTIONS = {home:'block', timetable:'block', chapters:'chapter', practice:'practice', tests:'test', revision:'revision-add', rewards:'reward'};
+const FAB_ACTIONS = {home:'block', timetable:'block', chapters:'chapter', practice:'practice', tests:'test', revision:'revision-add'};
 function updateFab(){
   const on = !!FAB_ACTIONS[CURRENT_VIEW];
   const b = $('#fabBtn'); if(b) b.style.display = on ? '' : 'none';
@@ -4385,7 +4248,6 @@ function openQuickAddMenu(){
   if(!action) return;
   if(action==='chapter') openChapterModal();
   else if(action==='block') openBlockModal();
-  else if(action==='reward') openRewardModal();
   else if(action==='practice') openPracticeModal();
   else if(action==='test') openTestModal();
   else if(action==='revision-add') openCustomRevisionModal();
@@ -5800,13 +5662,7 @@ function last8WeeksRevisionRate(){
 function renderSettings(){
   const s = DATA.settings;
   const html = `
-    ${fbUser ? `
-    <div class="section-title" style="margin-top:0;">Account</div>
-    <div class="card" style="margin-bottom:16px;">
-      <p class="muted" style="margin-bottom:6px;">Logged in as</p>
-      <div class="account-email">${esc(fbUser.email||'')}</div>
-      <button class="btn secondary block" onclick="logout()">Log out</button>
-    </div>` : ''}
+    ${fbUser ? accountCardHtml() : ''}
     <div class="section-title"${fbUser ? '' : ' style="margin-top:0;"'}>Profile</div>
     <div class="card" style="margin-bottom:16px;">
       <div class="field"><label>Target exam</label>
@@ -5919,7 +5775,7 @@ function renderSettings(){
       const FLAG=SVGW('<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>');
       const PAL=SVGW('<path d="M12 3a9 9 0 1 0 0 18 2 2 0 0 0 2-2c0-1.2-.8-1.6-.8-2.6 0-.9.7-1.4 1.6-1.4H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>');
       const ICM={'Account':USR,'Profile':USR,'Goal':ICONS.goal,'Target college':CAP,'Daily targets':FLAG,'Revision schedule':ICONS.revision,'Study streak':ICONS.flame,'Study timer':ICONS.timer,'Appearance':PAL,'Danger zone':ICONS.trash};
-      const SUBM={'Account':(fbUser&&fbUser.email)||'','Profile':s.targetExam||'','Goal':s.goal?goalText(s.goal):'Not set','Target college':'Compare mocks with cutoffs','Daily targets':`${s.dailyStudyHours}h study · ${s.dailyQuestionTarget} questions`,'Revision schedule':(s.revisionIntervals||[1,3,7,15]).join(', ')+' days','Study streak':`${s.minStudyMinutesForStreak||0} min per day`,'Study timer':`${s.pomodoroMinutes} min focus · ${s.pomodoroBreak} min break`,'Appearance':((s.theme==='black'?'Black':s.theme==='dark'?'Dark':'Light')+' · '+((ACCENTS[s.accent||'coral']||{}).name||'Coral')),'Danger zone':'Reset all data'};
+      const SUBM={'Account':accountLabel(),'Profile':s.targetExam||'','Goal':s.goal?goalText(s.goal):'Not set','Target college':'Compare mocks with cutoffs','Daily targets':`${s.dailyStudyHours}h study · ${s.dailyQuestionTarget} questions`,'Revision schedule':(s.revisionIntervals||[1,3,7,15]).join(', ')+' days','Study streak':`${s.minStudyMinutesForStreak||0} min per day`,'Study timer':`${s.pomodoroMinutes} min focus · ${s.pomodoroBreak} min break`,'Appearance':((s.theme==='black'?'Black':s.theme==='dark'?'Dark':'Light')+' · '+((ACCENTS[s.accent||'coral']||{}).name||'Coral')),'Danger zone':'Reset all data'};
       h.innerHTML=`<span class="st-ico${danger?' dng':''}">${ICM[title]||''}</span><span class="st-t"><b>${esc(title)}</b><small>${esc(SUBM[title]||'')}</small></span><span class="st-chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>`;
       card.classList.remove('card'); card.classList.add('hx-card','st-acc'); card.style.removeProperty('border-color');
       const body=document.createElement('div'); body.className='st-body';
@@ -5927,7 +5783,7 @@ function renderSettings(){
       card.appendChild(h); card.appendChild(body); t.remove();
       h.addEventListener('click',()=>card.classList.toggle('open'));
     });
-    root.insertAdjacentHTML('afterbegin',`<div class="hx-card st-me" onclick="openProfileEdit()"><div class="pf-avatar" style="width:56px;height:56px;margin:0;font-size:24px">${avatarInner()}</div><div><div class="hx-h" style="margin:0">${esc(profileName())}</div><div class="muted">${esc((fbUser&&fbUser.email)||'Tap to edit profile')}</div></div></div>`);
+    root.insertAdjacentHTML('afterbegin',`<div class="hx-card st-me" onclick="openProfileEdit()"><div class="pf-avatar" style="width:56px;height:56px;margin:0;font-size:24px">${avatarInner()}</div><div><div class="hx-h" style="margin:0">${esc(profileName())}</div><div class="muted">${esc(accountLabel()||'Tap to edit profile')}</div></div></div>`);
   }
   $all('[data-theme]', view('settings')).forEach(b=>b.addEventListener('click', ()=>{
     $all('[data-theme]', view('settings')).forEach(x=>x.classList.remove('active'));
@@ -6296,6 +6152,7 @@ function saveSlot(type,id){
 }
 /* Revisions put themselves in the timetable on their due date (1 hour each, from 8 AM, in free gaps). */
 function ensureRevisionBlocks(extraDate){
+  if(fbUid && !fbReady) return;   // wait until the cloud copy has been read
   const t=todayStr(); let horizon=addDays(t,30); if(extraDate && extraDate>horizon) horizon=extraDate;
   DATA.timeBlocks=DATA.timeBlocks||[]; let changed=false;
   const slotFor=(date,ignore)=>{
@@ -6331,6 +6188,7 @@ function removeSlot(bid){
 /* After midnight, unfinished one-day blocks of earlier days are copied to the new day automatically.
    The original stays behind as "Missed" history; the copy carries a "Carried from" tag. */
 function carryOverBlocks(){
+  if(fbUid && !fbReady) return 0;   // wait until the cloud copy has been read
   const t=todayStr(), now=nowMinutes(), kinds=['Study','Practice','Test'];
   let moved=0, changed=false;
   (DATA.timeBlocks||[]).slice().forEach(o=>{   // original finished later on -> its pending copy is no longer needed
@@ -7080,7 +6938,7 @@ function renderProfile(){
     <div class="home-hero pf-hero">
       <div class="pf-avwrap"><div class="pf-avatar pf-hav">${avatarInner()}</div></div>
       <div class="pf-hname">${esc(profileName())}</div>
-      <div class="pf-hsub">${esc((fbUser&&fbUser.email)||s.targetExam||'')}</div>
+      <div class="pf-hsub">${esc(accountLabel()||s.targetExam||'')}</div>
       <button class="pf-hedit" onclick="openProfileEdit()">Edit profile</button>
       <div class="pf-cds">
         <span>JEE Main <b>${m}</b> days</span><span>JEE Advanced <b>${a}</b> days</span>
@@ -7143,7 +7001,6 @@ function renderMore(){
       ['deadlines','Deadlines', od ? od+' chapter'+(od===1?'':'s')+' need attention' : 'Chapter due dates',ICO.deadline, od],
     ]],
     ['Extras', [
-      ['rewards','Rewards', coinBalance()+' coins',ICONS.reward],
       ['share','Share Progress',"Send today's summary",ICO.share],
     ]]
   ];
@@ -7183,7 +7040,6 @@ function qaPool(){
     {id:'practice',label:'Practice',ic:ICONS.practice,run:()=>switchView('practice')},
     {id:'revision',label:'Revision',ic:ICONS.revision,run:()=>switchView('revision')},
     {id:'deadlines',label:'Deadlines',ic:I.deadline,run:()=>openDeadlinePanel()},
-    {id:'rewards',label:'Rewards',ic:ICONS.reward,run:()=>switchView('rewards')},
     {id:'analytics',label:'Analytics',ic:ICONS.analytics,run:()=>switchView('analytics')},
     {id:'share',label:'Share',ic:I.share,run:()=>openShareCardModal()}
   ];
