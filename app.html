@@ -1533,6 +1533,20 @@ html,body,#main{scroll-behavior:auto !important}
 #view-home .qa-tile{aspect-ratio:auto !important;background:var(--paper-2) !important;color:var(--ink) !important;border:1px solid var(--line) !important;border-radius:16px !important;padding:13px 4px 11px !important;gap:7px !important;font-size:11.5px !important;font-weight:600 !important;line-height:1.2;text-shadow:none !important;box-shadow:none !important}
 #view-home .qa-tile svg{width:22px !important;height:22px !important;color:var(--accent) !important}
 #view-home{padding-bottom:120px}
+
+/* ===== Look presets: PW Blue and WhatsApp (only active when chosen in Settings > Appearance) ===== */
+html[data-look="pw"] body{font-feature-settings:"cv11","ss01"}
+html[data-look="pw"] h1,html[data-look="pw"] h2,html[data-look="pw"] .section-title{font-weight:800}
+html[data-look="pw"] .card,html[data-look="pw"] .mr-card{border-radius:14px !important}
+html[data-look="pw"] .btn:not(.secondary):not(.danger),html[data-look="pw"] .hm-cta{background:linear-gradient(135deg,#6A5CF0,#4838C0) !important;border-radius:12px !important;box-shadow:0 6px 16px rgba(90,75,218,.28)}
+html[data-look="wa"] .topbar{border-radius:0 !important;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+html[data-look="wa"] .hm-hero{border-radius:0 0 14px 14px}
+html[data-look="wa"] .card,html[data-look="wa"] .mr-card{border-radius:10px !important;box-shadow:none !important}
+html[data-look="wa"] .mr-card .mr-row{border-radius:0;padding:12px 16px}
+html[data-look="wa"] .mr-card .mr-row + .mr-row{border-top:1px solid var(--line)}
+html[data-look="wa"] .mr-ic{background:transparent !important;color:var(--accent) !important}
+html[data-look="wa"] .btn:not(.secondary):not(.danger),html[data-look="wa"] .hm-cta{background:#128C7E !important;border-radius:24px !important;box-shadow:none}
+html[data-look="wa"] .bottomnav{border-top:1px solid var(--line);box-shadow:none;border-radius:0}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -1575,6 +1589,8 @@ html,body,#main{scroll-behavior:auto !important}
     <section class="view" id="view-analytics"></section>
     <!-- GOAL -->
     <section class="view" id="view-goal"></section>
+    <!-- LEADERBOARD -->
+    <section class="view" id="view-board"></section>
     <!-- SETTINGS -->
     <section class="view" id="view-settings"></section>
     <!-- PROFILE -->
@@ -1635,6 +1651,7 @@ html,body,#main{scroll-behavior:auto !important}
       <button type="button" class="btn secondary block" id="googleBtn">Continue with Google</button>
       <p class="muted" id="googleHint" style="font-size:12px;text-align:center;margin:8px 0 0">Used Google before? Log in with your username first and link Google in Settings so the same data opens.</p>
       <div class="auth-foot" id="forgotRow"><button type="button" class="auth-link" id="forgotBtn">Forgot password?</button></div>
+      <p class="muted" style="font-size:12px;text-align:center;margin:12px 0 0">By continuing you agree to our <a href="legal.html#terms" target="_blank" rel="noopener">Terms</a> and <a href="legal.html#privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
     </div>
   </div>
 </div>
@@ -1696,12 +1713,17 @@ Object.assign(ACCENTS,{
  rose:{name:'Rose',fill:'#C2275B',deep:'#A11C49',text:'#A11C49',textDk:'#FF9CBC',light:'#E0568A',a2:'#D6457A',a3:'#A11C49',a4:'#721133',tint:'#F8D3E0',tile:'#F9DCE6',hero:'#2E0B18',glow:'#6E1A3A',heroAcc:'#FFA6C4',rgb:'194,39,91',dk:{paper:'#14090D',paper2:'#1F0F15',card:'#26131B',line:'#3A1E29',tile:'#2F1822',tint:'#3D1A28'}},
  gold:{name:'Gold',fill:'#A86B12',deep:'#8A560B',text:'#8A560B',textDk:'#F2C46A',light:'#D9A441',a2:'#C98A2B',a3:'#8A560B',a4:'#6B440A',tint:'#F6E6C6',tile:'#F8EBD0',hero:'#14110A',glow:'#4A3A12',heroAcc:'#F2C46A',rgb:'168,107,18',dk:{paper:'#0E0C08',paper2:'#17140D',card:'#1D1911',line:'#322B1A',tile:'#251F13',tint:'#33290F'}}
 });
+Object.assign(ACCENTS,{
+ pw:{name:'PW Blue',fill:'#5A4BDA',deep:'#4838C0',text:'#4838C0',textDk:'#B3AAFF',light:'#8479EE',a2:'#6E60E6',a3:'#4838C0',a4:'#352A94',tint:'#E1DEFA',tile:'#E8E6FB',hero:'#231B6B',glow:'#4A3DB8',heroAcc:'#C4BEFF',rgb:'90,75,218',dk:{paper:'#0D0B1C',paper2:'#141129',card:'#191536',line:'#2A2550',tile:'#201B42',tint:'#2A2360'}},
+ wa:{name:'WhatsApp',fill:'#128C7E',deep:'#075E54',text:'#075E54',textDk:'#5FD8B0',light:'#25D366',a2:'#1FA67A',a3:'#075E54',a4:'#054740',tint:'#D4F1E4',tile:'#DDF4E8',hero:'#075E54',glow:'#128C7E',heroAcc:'#A6F2CE',rgb:'18,140,126',dk:{paper:'#0B141A',paper2:'#111B21',card:'#1F2C34',line:'#2A3942',tile:'#202C33',tint:'#12372F'}}
+});
 let ACC=Object.assign({},ACCENTS.royal);
 function applyLooks(theme, accent){
   const A=ACCENTS[accent]||ACCENTS.royal; ACC=Object.assign({},A);
   const r=document.documentElement, st=r.style, dark = theme==='dark'||theme==='black';
   r.setAttribute('data-theme', dark?'dark':'light');
   if(theme==='black') r.setAttribute('data-oled','1'); else r.removeAttribute('data-oled');
+  r.setAttribute('data-look', accent==='wa'?'wa':accent==='pw'?'pw':'');
   const set=(k,v)=>st.setProperty(k,v);
   set('--accent',A.fill); set('--accent-ink', dark?A.textDk:A.text); set('--accent-deep',A.deep); set('--accent-text',A.text); set('--accent-text-dk',A.textDk);
   set('--accent-light',A.light); set('--a2',A.a2); set('--a3',A.a3); set('--a4',A.a4); set('--accent-rgb',A.rgb); set('--hero',A.hero); set('--hero-glow',A.glow); set('--hero-acc',A.heroAcc); set('--hero-tile',A.tile);
@@ -2617,6 +2639,7 @@ function saveData(){
     console.error('Save failed', e);
     toast('Storage full — could not save.');
   }
+  try{ lbSoon(); }catch(e){}
   fbSave(); // no-op automatically if Firebase isn't configured
 }
 function updateData(mutatorFn){
@@ -3208,6 +3231,7 @@ const NAV_ITEMS = [
   {id:'revision', label:'Revision', icon:'revision'},
   {id:'timer', label:'Study Timer', icon:'timer'},
   {id:'goal', label:'My Goal', icon:'goal'},
+  {id:'board', label:'Leaderboard', icon:'analytics'},
   {id:'analytics', label:'Progress', icon:'analytics'},
   {id:'profile', label:'Profile', icon:'user'},
   {id:'settings', label:'Settings', icon:'settings'},
@@ -3406,6 +3430,7 @@ function renderView(viewId){
   else if(viewId==='revision') renderRevision();
   else if(viewId==='analytics') renderAnalytics();
   else if(viewId==='goal') renderGoal();
+  else if(viewId==='board') renderBoard();
   else if(viewId==='settings') renderSettings();
   else if(viewId==='profile') renderProfile();
   else if(viewId==='more') renderMore();
@@ -7071,10 +7096,16 @@ function renderMore(){
     ['Track', [
       ['analytics','Progress','Hours, accuracy and trends',ICONS.analytics],
       ['goal','My Goal','Target and daily plan',ICONS.goal],
+      ['board','Leaderboard','This week\'s study time',ICONS.analytics],
       ['deadlines','Deadlines', od ? od+' chapter'+(od===1?'':'s')+' need attention' : 'Chapter due dates',ICO.deadline, od],
     ]],
     ['Extras', [
       ['share','Share Progress',"Send today's summary",ICO.share],
+    ]],
+    ['About', [
+      ['privacy','Privacy Policy','How your data is used',ICONS.practice],
+      ['terms','Terms of Use','Rules for using the app',ICONS.practice],
+      ['contact','Contact','jeettracker@gmail.com',ICONS.practice],
     ]]
   ];
   if(DEFERRED_INSTALL_PROMPT) groups[2][1].push(['install','Install App','Add to your home screen',ICO.install]);
@@ -7091,10 +7122,59 @@ function renderMore(){
   $all('[data-more]', $('#view-more')).forEach(b=>b.addEventListener('click', async ()=>{
     const k=b.dataset.more;
     if(k==='share') openShareCardModal();
+    else if(k==='privacy'||k==='terms') window.open('legal.html#'+k,'_blank','noopener');
+    else if(k==='contact') location.href='mailto:jeettracker@gmail.com?subject=JEE%20Tracker';
     else if(k==='deadlines') openDeadlinePanel();
     else if(k==='install'){ if(!DEFERRED_INSTALL_PROMPT) return; DEFERRED_INSTALL_PROMPT.prompt(); await DEFERRED_INSTALL_PROMPT.userChoice; DEFERRED_INSTALL_PROMPT=null; renderMore(); }
     else switchView(k);
   }));
+}
+
+/* ---------- Weekly leaderboard (opt-in) ---------- */
+function lbWeekStart(){ const d=new Date(); return addDays(todayStr(), -((d.getDay()+6)%7)); }
+function lbWeekMinutes(){
+  const a=lbWeekStart(), b=todayStr();
+  const m=allStudy().filter(x=>x.date>=a && x.date<=b).reduce((t,x)=>t+Number(x.minutes||0),0);
+  return Math.max(0, Math.min(10080, Math.round(m)));
+}
+function lbMyName(){ return String(profileName()||'Student').trim().slice(0,30) || 'Student'; }
+function lbFmt(m){ m=Math.round(m); const h=Math.floor(m/60), r=m%60; return h ? h+'h '+(r?r+'m':'') : r+'m'; }
+async function lbPush(){
+  if(!fbDb||!fbUid||!DATA.settings.lbOn) return;
+  try{ await fbDb.collection('leaderboard').doc(fbUid).set({name:lbMyName(), weekMinutes:lbWeekMinutes(), updated:Date.now()}); }
+  catch(e){ console.error('Leaderboard update failed', e); }
+}
+let _lbT=null;
+function lbSoon(){ if(!DATA.settings.lbOn||!fbDb||!fbUid) return; clearTimeout(_lbT); _lbT=setTimeout(lbPush, 45000); }
+async function lbToggle(){
+  if(!fbDb||!fbUid) return;
+  const turnOn=!DATA.settings.lbOn;
+  try{
+    if(turnOn){ DATA.settings.lbOn=true; saveData(); await lbPush(); }
+    else{ await fbDb.collection('leaderboard').doc(fbUid).delete(); DATA.settings.lbOn=false; saveData(); }
+  }catch(e){ console.error(e); toast('Could not update the leaderboard. Check your connection.'); }
+  renderBoard();
+}
+async function renderBoard(){
+  const root=view('board');
+  if(!fbDb||!fbUid){ root.innerHTML='<div class="card"><p>Log in to see the weekly leaderboard.</p></div>'; return; }
+  const on=!!DATA.settings.lbOn;
+  root.innerHTML=`
+    <div class="card" style="margin-bottom:16px;">
+      <p style="margin-bottom:6px;"><b>Weekly study leaderboard</b></p>
+      <p class="muted" style="margin-bottom:12px;">Ranked by study time from Monday. ${on?'Your display name and weekly study time are visible to other logged-in users.':'Join to appear on the board. Only your display name and weekly study time are shared, and you can leave any time.'}</p>
+      <button type="button" class="btn ${on?'secondary':''} block" onclick="lbToggle()">${on?'Leave leaderboard':'Join leaderboard'}</button>
+    </div>
+    <div class="card" id="lbList"><p class="muted">Loading…</p></div>`;
+  if(on) await lbPush();
+  const box=$('#lbList'); if(!box) return;
+  try{
+    const snap=await fbDb.collection('leaderboard').orderBy('weekMinutes','desc').limit(50).get();
+    const ws=new Date(lbWeekStart()+'T00:00:00').getTime(), rows=[];
+    snap.forEach(d=>{ const v=d.data(); if(Number(v.updated)>=ws) rows.push({id:d.id,name:v.name,m:Number(v.weekMinutes)||0}); });
+    if(!rows.length){ box.innerHTML='<p class="muted">No one has joined this week yet.</p>'; return; }
+    box.innerHTML=rows.map((r,i)=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;${i?'border-top:1px solid var(--line);':''}${r.id===fbUid?'font-weight:700;':''}"><span style="width:26px;text-align:center;color:var(--ink-soft)">${i+1}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.name||'Student')}${r.id===fbUid?' (you)':''}</span><span>${lbFmt(r.m)}</span></div>`).join('');
+  }catch(e){ console.error(e); box.innerHTML='<p class="muted">Could not load the leaderboard. Check your connection and Firestore rules.</p>'; }
 }
 
 var AN_TAB='week';
