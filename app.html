@@ -1585,6 +1585,18 @@ html[data-look="wa"] .bottomnav{border-top:1px solid var(--line);box-shadow:none
 .lb-lock{text-align:center;padding:14px 4px 4px}
 .lb-note{font-size:12px;color:var(--ink-soft);line-height:1.5;margin-top:10px}
 </style>
+<style id="edgeFix">
+/* Edge-to-edge: the safe-area padding used to sit on <html>, which showed a plain strip above the coloured header and below the page.
+   Now the coloured header itself reaches the top edge and carries the safe-area padding, so text and buttons keep their margin. */
+:root{padding-top:0 !important;padding-bottom:0 !important}
+html{scroll-padding-top:0}
+.topbar{padding-top:calc(12px + env(safe-area-inset-top,0px)) !important}
+body:has(#view-home.active) .topbar{padding-top:calc(12px + env(safe-area-inset-top,0px)) !important}
+@media (min-width:900px){
+.topbar,body:has(#view-home.active) .topbar{padding-top:12px !important}}
+@media (max-width:899px){
+.main{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px)) !important}}
+</style>
 </head>
 <body>
 <div class="app">
