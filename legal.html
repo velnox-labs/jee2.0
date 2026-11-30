@@ -1,53 +1,85 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Privacy Policy & Terms – JEE Tracker</title>
 <meta name="description" content="Privacy Policy and Terms of Use for JEE Tracker.">
+<meta name="theme-color" content="#E7EEFD" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B1630" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://jeettracker.vercel.app/legal.html">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#F5F7FB;--paper2:#ECF0F7;--ink:#0E1A36;--soft:#58627D;--line:#E1E6F0;--card:#fff;--accent:#2F55D4;--deep:#2443B0;--tint:#DCE5FB;--ink2:#2443B0;--hero:#0B1630;--glow:#1E3A8A;--hacc:#A9C0FF;--shadow:0 1px 2px rgba(14,26,54,.05),0 8px 24px rgba(14,26,54,.07)}
-@media(prefers-color-scheme:dark){:root{--paper:#090E1C;--paper2:#0F1630;--ink:#EAF0FF;--soft:#9AA8CC;--line:#232D52;--card:#131B38;--tint:#1B2A5C;--ink2:#9DB4FF;--shadow:0 1px 2px rgba(0,0,0,.2),0 8px 24px rgba(0,0,0,.35)}}
+:root{--paper:#F5F7FB;--paper2:#ECF0F7;--ink:#0E1A36;--soft:#58627D;--line:#E1E6F0;--card:#fff;--accent:#2F55D4;--deep:#2443B0;--tint:#DCE5FB;--ink2:#2443B0;--hero:#0B1630;--glow:#1E3A8A;--hacc:#A9C0FF;--shadow:0 1px 2px rgba(14,26,54,.05),0 10px 30px rgba(14,26,54,.08);--hbg:radial-gradient(70% 90% at 85% 0%,#CBD9FF,transparent 60%),#E7EEFD;--hink:#0E1A36;--hsoft:#44506E;--hchip:#ffffffb8;--hchipb:#C5D3F4}
+@media(prefers-color-scheme:dark){:root{--hbg:radial-gradient(70% 90% at 85% 0%,var(--glow),transparent 60%),var(--hero);--hink:#fff;--hsoft:#ffffffbf;--hchip:#ffffff14;--hchipb:#ffffff26;--paper:#090E1C;--paper2:#0F1630;--ink:#EAF0FF;--soft:#9AA8CC;--line:#232D52;--card:#131B38;--tint:#1B2A5C;--ink2:#9DB4FF;--shadow:0 1px 2px rgba(0,0,0,.2),0 10px 30px rgba(0,0,0,.35)}}
 *{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
-body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
-.hb{background:radial-gradient(70% 90% at 85% 0%,var(--glow),transparent 60%),var(--hero);color:#fff;border-radius:0 0 32px 32px}
-.logo{font-weight:800;display:flex;gap:10px;align-items:center;letter-spacing:-.01em;color:#fff;text-decoration:none}
-.logo i{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--deep),var(--accent));color:#fff;display:grid;place-items:center;font-style:normal;box-shadow:0 6px 16px rgba(47,85,212,.45)}
-.hb{padding:calc(18px + env(safe-area-inset-top,0)) 20px 56px}.hb div{max-width:720px;margin:auto}
-.doc{max-width:720px;margin:-24px auto 60px;padding:0 20px}
-section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:var(--shadow);margin-bottom:20px}
-h1{font-size:28px;letter-spacing:-.02em;line-height:1.2;scroll-margin-top:16px}h2{font-size:16px;margin:22px 0 4px}
-p{color:var(--soft);margin-bottom:6px}p b{color:var(--ink)}
+body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom,0px)}
+a{color:inherit}:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+.w{max-width:760px;margin:auto;padding:0 20px}
+.hb{background:var(--hbg);color:var(--hink);border-bottom:1px solid var(--hchipb);border-radius:0 0 36px 36px;padding-top:env(safe-area-inset-top,0px)}
+nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0}
+.logo{font-weight:800;display:flex;gap:10px;align-items:center;letter-spacing:-.01em;color:var(--hink);text-decoration:none}
+.logo i{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--deep),var(--accent));display:grid;place-items:center;font-style:normal;color:#fff;box-shadow:0 6px 16px rgba(47,85,212,.35)}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:600 14px Inter,system-ui,sans-serif;padding:10px 18px;border-radius:12px;text-decoration:none;background:var(--hchip);color:var(--hink);border:1px solid var(--hchipb)}
+.hd{padding:18px 0 54px}
+.hd h1{font-size:clamp(32px,7vw,48px);line-height:1.08;letter-spacing:-.035em;font-weight:800}
+.hd p{color:var(--hsoft);font-size:17px;max-width:520px;margin-top:12px}
+.pills{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.pills a{background:var(--hchip);border:1px solid var(--hchipb);color:var(--hink);text-decoration:none;font-weight:600;font-size:14px;padding:8px 18px;border-radius:99px}
+.pills a:hover{background:var(--card)}
+.doc{margin:-26px auto 0;padding-bottom:20px}
+section{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 26px;box-shadow:var(--shadow);margin-bottom:20px;scroll-margin-top:16px}
+h2.t{font-size:26px;letter-spacing:-.03em;line-height:1.2;font-weight:800}
+.upd{color:var(--soft);font-size:13px;margin-top:4px}
+h3{font-size:16px;margin:24px 0 4px;letter-spacing:-.01em}
+h2.t+h3,.upd+h3{margin-top:18px}
+p{color:var(--soft);margin-bottom:6px;max-width:64ch}p b{color:var(--ink)}
+.note{background:var(--tint);color:var(--ink2);border-radius:14px;padding:12px 16px;font-size:14.5px;margin-top:18px}.note b{color:inherit}
+footer{text-align:center;color:var(--soft);font-size:13px;padding:14px 20px 28px}footer a{margin:0 8px}
+@media(max-width:480px){section{padding:22px 18px}}
 </style></head>
 <body>
-<div class="hb"><div><a class="logo" href="./"><i>J</i>JEE Tracker</a></div></div>
-<main class="doc"><section>
-<h1 id="privacy">Privacy Policy</h1>
-<p>Last updated: 30 November 2026</p>
-<h2>What we collect</h2>
+<div class="hb"><div class="w">
+<nav><a class="logo" href="./"><i>J</i>JEE Tracker</a><a class="btn" href="app.html">Open app</a></nav>
+<header class="hd"><h1>Privacy and Terms</h1><p>Plain language on what we collect, how it is used and the rules for using JEE Tracker.</p>
+<div class="pills"><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Use</a></div></header>
+</div></div>
+<main class="w doc">
+<section id="privacy">
+<h2 class="t">Privacy Policy</h2><p class="upd">Last updated: 1 December 2026</p>
+<h3>What we collect</h3>
 <p>Your name, your email or username (and your Google account name and email if you sign in with Google), and the data you enter in the app: chapter progress, mock tests, goals, study sessions and settings.</p>
-<h2>How we use it</h2>
+<h3>How we use it</h3>
 <p>To run the app and sync your data across your devices. We do not sell your personal data.</p>
-<h2>Ads</h2>
+<h3>Weekly leaderboard</h3>
+<p>The leaderboard is optional. If you join, your display name and your study time for the current week are stored and shown to other logged-in users of the app. Only time recorded with the Study Timer is counted. When you leave the leaderboard, your entry is deleted. If you never join, none of this is shared.</p>
+<h3>Ads</h3>
 <p>We may show some ads to keep JEE Tracker free. Ad partners may use cookies or similar identifiers to show and measure ads.</p>
-<h2>Analytics</h2>
+<h3>Analytics</h3>
 <p>We use privacy-friendly analytics (Vercel Web Analytics) to count visits and understand how the app is used.</p>
-<h2>Where data is stored</h2>
-<p>Your account and study data are stored with Google Firebase (Authentication and Firestore). The website is hosted on Vercel. Each provider handles data under its own privacy policy.</p>
-<h2>Your choices</h2>
+<h3>Where data is stored</h3>
+<p>Your account and study data are stored with Google Firebase (Authentication and Firestore). The app also keeps a copy on your device so it works offline. The website is hosted on Vercel. Each provider handles data under its own privacy policy.</p>
+<h3>Your choices</h3>
 <p>You can reset your data in Settings. To delete your account and all of its data, email <b>jeettracker@gmail.com</b> and we will remove it within a reasonable time.</p>
-<h2>Children</h2>
+<h3>Children</h3>
 <p>JEE Tracker is built for students. If you are under 18, please use it with the knowledge of a parent or guardian.</p>
-<h2>Changes</h2>
+<h3>Changes</h3>
 <p>If this policy changes, this page will be updated.</p>
-</section><section>
-<h1 id="terms">Terms of Use</h1>
-<h2>The service</h2>
+</section>
+<section id="terms">
+<h2 class="t">Terms of Use</h2>
+<h3>The service</h3>
 <p>JEE Tracker is a study tracking tool. We do not guarantee that it will always be available or free of errors.</p>
-<h2>Estimates</h2>
+<h3>Estimates</h3>
 <p>Rank, percentile, cutoff and pace figures are estimates for guidance only, not official results. JEE Tracker is an independent tool and is not affiliated with NTA, the IITs or any government body.</p>
-<h2>Your responsibility</h2>
+<h3>Your responsibility</h3>
 <p>Keep your password safe. Username accounts cannot reset a password, so link Google in Settings or use an email. Do not misuse the app or try to access another person's account.</p>
-<h2>Backups</h2>
+<h3>Leaderboard fair play</h3>
+<p>Use a respectful display name and do not try to manipulate the rankings. We may remove entries that break these rules.</p>
+<h3>Backups</h3>
 <p>We work to keep your data safe, but please keep a separate note of anything important.</p>
-<h2>Contact</h2>
+<h3>Contact</h3>
 <p><b>jeettracker@gmail.com</b></p>
-</section></main></body></html>
+</section>
+</main>
+<footer>© 2026 JEE Tracker • <a href="./">Home</a><a href="app.html">Open app</a><br>Independent tool, not affiliated with NTA or the IITs.</footer>
+</body></html>

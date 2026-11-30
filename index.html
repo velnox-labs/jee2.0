@@ -8,8 +8,12 @@
 try{ if(localStorage.getItem('jt_auth')==='1' && !/[?&]landing\b/.test(location.search)){ document.documentElement.style.visibility='hidden'; location.replace('app.html'); } }catch(e){}
 </script>
 <title>JEE Tracker – Free JEE Main & Advanced Study Tracker App</title>
-<meta name="description" content="Track JEE syllabus chapter by chapter, log mock tests, schedule revisions and run a study timer. Free JEE preparation tracker for Class 11, 12 and droppers.">
-<meta name="theme-color" content="#0B1630">
+<meta name="description" content="Track JEE syllabus chapter by chapter, log mock tests, schedule revisions, run a study timer and compete on a weekly leaderboard. Free JEE preparation tracker for Class 11, 12 and droppers.">
+<meta name="theme-color" content="#E7EEFD" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B1630" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="canonical" href="https://jeettracker.vercel.app/">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -24,109 +28,249 @@ try{ if(localStorage.getItem('jt_auth')==='1' && !/[?&]landing\b/.test(location.
 {"@context":"https://schema.org","@type":"WebApplication","name":"JEE Tracker","applicationCategory":"EducationalApplication","operatingSystem":"Web, Android, iOS","url":"https://jeettracker.vercel.app/","description":"Study tracker for JEE Main and Advanced aspirants.","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
 </script>
 <style>
-:root{--paper:#F5F7FB;--paper2:#ECF0F7;--ink:#0E1A36;--soft:#58627D;--line:#E1E6F0;--card:#fff;--accent:#2F55D4;--deep:#2443B0;--tint:#DCE5FB;--ink2:#2443B0;--hero:#0B1630;--glow:#1E3A8A;--hacc:#A9C0FF;--shadow:0 1px 2px rgba(14,26,54,.05),0 8px 24px rgba(14,26,54,.07)}
-@media(prefers-color-scheme:dark){:root{--paper:#090E1C;--paper2:#0F1630;--ink:#EAF0FF;--soft:#9AA8CC;--line:#232D52;--card:#131B38;--tint:#1B2A5C;--ink2:#9DB4FF;--shadow:0 1px 2px rgba(0,0,0,.2),0 8px 24px rgba(0,0,0,.35)}}
+:root{--paper:#F5F7FB;--paper2:#ECF0F7;--ink:#0E1A36;--soft:#58627D;--line:#E1E6F0;--card:#fff;--accent:#2F55D4;--deep:#2443B0;--tint:#DCE5FB;--ink2:#2443B0;--hero:#0B1630;--glow:#1E3A8A;--hacc:#A9C0FF;--green:#2F9E63;--amber:#DD9A2E;--shadow:0 1px 2px rgba(14,26,54,.05),0 10px 30px rgba(14,26,54,.08);--hbg:radial-gradient(70% 90% at 85% 0%,#CBD9FF,transparent 60%),#E7EEFD;--hink:#0E1A36;--hsoft:#44506E;--hchip:#ffffffb8;--hchipb:#C5D3F4}
+@media(prefers-color-scheme:dark){:root{--hbg:radial-gradient(70% 90% at 85% 0%,var(--glow),transparent 60%),var(--hero);--hink:#fff;--hsoft:#ffffffbf;--hchip:#ffffff14;--hchipb:#ffffff26;--paper:#090E1C;--paper2:#0F1630;--ink:#EAF0FF;--soft:#9AA8CC;--line:#232D52;--card:#131B38;--tint:#1B2A5C;--ink2:#9DB4FF;--shadow:0 1px 2px rgba(0,0,0,.2),0 10px 30px rgba(0,0,0,.35)}}
 *{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
-body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
-.hb{background:radial-gradient(70% 90% at 85% 0%,var(--glow),transparent 60%),var(--hero);color:#fff;border-radius:0 0 32px 32px}
-.logo{font-weight:800;display:flex;gap:10px;align-items:center;letter-spacing:-.01em;color:#fff;text-decoration:none}
-.logo i{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--deep),var(--accent));color:#fff;display:grid;place-items:center;font-style:normal;box-shadow:0 6px 16px rgba(47,85,212,.45)}
-body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0))}
-.w{max-width:980px;margin:auto;padding:0 20px}
-.hb{padding-top:env(safe-area-inset-top,0)}
-nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,var(--accent),var(--deep));color:#fff;font-weight:600;padding:14px 24px;border-radius:12px;text-decoration:none;border:0;font-size:16px;cursor:pointer;box-shadow:0 1px 2px rgba(14,26,54,.2),inset 0 1px 0 rgba(255,255,255,.14)}
+body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+.w{max-width:1040px;margin:auto;padding:0 20px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,var(--accent),var(--deep));color:#fff;font:600 16px Inter,system-ui,sans-serif;padding:14px 24px;border-radius:12px;text-decoration:none;border:0;cursor:pointer;box-shadow:0 1px 2px rgba(14,26,54,.2),inset 0 1px 0 rgba(255,255,255,.14)}
 .btn.o{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
-.hb .btn.o,.fin .btn.o{background:transparent;color:#fff;border-color:#ffffff40}
-.hb .btn:not(.o),.fin .btn:not(.o){background:#fff;color:var(--hero)}
-.hero{padding:36px 0 68px;text-align:center}
-.tag{display:inline-block;background:#ffffff14;border:1px solid #ffffff24;padding:6px 14px;border-radius:99px;font-size:13px;color:var(--hacc)}
-h1{font-size:clamp(32px,7vw,56px);line-height:1.08;margin:18px 0;letter-spacing:-.03em}
-h1 span{color:var(--hacc)}
-.hero p{color:#ffffffb8;font-size:18px;max-width:560px;margin:0 auto 26px}
-.hero p.note{font-size:13px;color:#ffffff90;margin:14px 0 0}
-.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-h2{font-size:clamp(24px,5vw,34px);text-align:center;margin:60px 0 24px;letter-spacing:-.02em}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
-.c b{display:block;margin:12px 0 4px;font-size:16px}.c p{color:var(--soft);font-size:14.5px}
-.ic{width:40px;height:40px;border-radius:12px;background:var(--tint);color:var(--ink2);display:grid;place-items:center}
-.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.steps{counter-reset:s}.step{counter-increment:s}
-.step:before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--tint);color:var(--ink2);font-weight:800}
-details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px}
+.dk .btn.o{background:var(--hchip);color:var(--hink);border-color:var(--hchipb)}
+@media(prefers-color-scheme:dark){.dk .btn:not(.o){background:#fff;color:var(--hero)}}
+.dk{background:var(--hbg);color:var(--hink)}
+/* hero */
+.hb{border-radius:0 0 36px 36px;border-bottom:1px solid var(--hchipb);padding-top:env(safe-area-inset-top,0px);overflow:hidden}
+nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0}
+.logo{font-weight:800;display:flex;gap:10px;align-items:center;letter-spacing:-.01em;color:var(--hink);text-decoration:none}
+.logo i{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--deep),var(--accent));display:grid;place-items:center;font-style:normal;color:#fff;box-shadow:0 6px 16px rgba(47,85,212,.35)}
+.hero{padding:34px 0 64px;max-width:680px}
+.hero h1{font-size:clamp(34px,7.4vw,58px);line-height:1.06;letter-spacing:-.035em;font-weight:800}
+.hero .sub{color:var(--hsoft);font-size:18px;max-width:520px;margin:16px 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .note{font-size:13.5px;color:var(--hsoft);margin-top:14px}
+.cd{display:inline-flex;align-items:center;gap:10px;background:var(--hchip);border:1px solid var(--hchipb);border-radius:99px;padding:7px 16px 7px 8px;font-size:14px;color:var(--hsoft);margin-bottom:18px}
+.cd b{background:var(--accent);color:#fff;border-radius:99px;padding:3px 12px;font-weight:800;font-size:15px}
+.cd[hidden]{display:none}
+/* sections */
+section{padding:64px 0 0}
+h2{font-size:clamp(26px,5vw,38px);line-height:1.12;letter-spacing:-.03em;font-weight:800;max-width:640px}
+.lead{color:var(--soft);font-size:17px;max-width:560px;margin:12px 0 0}
+.fr{display:grid;gap:26px;align-items:center;margin-top:44px}
+.fr h3{font-size:22px;letter-spacing:-.02em;line-height:1.2}.fr p{color:var(--soft);margin-top:8px;max-width:440px}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.row:first-child{border-top:0;padding-top:0}.row:last-child{padding-bottom:0}
+.chip{font-size:12px;font-weight:700;border-radius:99px;padding:3px 11px;white-space:nowrap}
+.c-g{background:#E4F6EC;color:#1F7A4A}.c-a{background:#FBF0DC;color:#9A6212}.c-s{background:var(--paper2);color:var(--soft)}.c-b{background:var(--tint);color:var(--ink2)}
+@media(prefers-color-scheme:dark){.c-g{background:#12291E;color:#4FBE8A}.c-a{background:#332714;color:#E8AE4D}}
+.tm{text-align:center}.tm .t{font-size:46px;font-weight:800;letter-spacing:-.04em;line-height:1}.tm .l{color:var(--soft);font-size:13px;margin-top:4px}
+.wk{display:flex;justify-content:space-between;margin-top:16px}.wk div{text-align:center;font-size:12px;color:var(--soft);font-weight:600}
+.wk i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;margin-top:4px;background:var(--paper2);font-style:normal;font-size:14px}.wk .d i{background:var(--tint)}
+.bars{display:flex;gap:10px;align-items:flex-end;height:110px}.bars div{flex:1;background:var(--tint);border-radius:8px 8px 3px 3px;position:relative}.bars div:last-child{background:var(--accent)}
+.bars span{position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:12px;font-weight:700;color:var(--soft)}
+.gap{margin-top:14px;font-size:13px;color:var(--soft)}.gap b{color:var(--ink)}
+/* leaderboard */
+.lbs{margin-top:64px;border-radius:32px;padding:44px 0}
+.lbs .g2{display:grid;gap:30px;align-items:center}
+.lbs h2{color:var(--hink)}.lbs .lead{color:var(--hsoft)}
+.ul{list-style:none;padding:0;margin:20px 0 26px;display:grid;gap:10px}
+.ul li{display:flex;gap:10px;color:var(--hink);font-size:15px}.ul li:before{content:"✓";flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-size:12px;color:#fff}
+.lbm{background:#fff;color:#0E1A36;border-radius:22px;padding:16px 16px 12px;box-shadow:0 18px 44px rgba(36,67,176,.18)}
+.lbm .hd{display:flex;justify-content:space-between;font-weight:800;margin-bottom:6px}.lbm .hd span{font-weight:600;font-size:12px;color:#58627D}
+.lr{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #E1E6F0;font-size:14px}
+.lr:first-of-type{border-top:0}.lr .k{text-align:center;font-weight:700;color:#58627D}
+.lr .bar{grid-column:2/4;height:6px;border-radius:9px;background:#ECF0F7;overflow:hidden}.lr .bar i{display:block;height:100%;width:0;background:#2F55D4;border-radius:9px;transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.lr.me{background:#DCE5FB;margin:0 -8px;padding:9px 8px;border-radius:12px;border-color:transparent;font-weight:700}
+.lbm.in .bar i{width:var(--w)}
+.lbm .fn{font-size:11px;color:#58627D;margin-top:8px}
+/* install */
+.ins{display:grid;gap:18px;margin-top:30px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.st h3{font-size:17px}.st ol{margin:10px 0 0;padding-left:20px;color:var(--soft);font-size:15px;line-height:1.8}.st ol b{color:var(--ink)}
+.rec{display:flex;gap:14px;align-items:flex-start;background:var(--tint);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:22px;max-width:760px}.rec>span{font-size:26px;line-height:1.2}.rec p{color:var(--ink2);font-size:15px;line-height:1.55}.rec b{color:var(--ink)}
+.bn{display:grid;gap:10px;margin-top:26px}
+.bn div{display:flex;gap:12px;align-items:flex-start}.bn i{font-style:normal;font-size:22px;line-height:1.3}.bn b{display:block}.bn span{color:var(--soft);font-size:14.5px}
+.ex{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.ex span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 16px;font-size:14px;font-weight:600}
+/* steps / faq */
+.sp{display:grid;gap:14px;margin-top:28px;counter-reset:s}
+.sp div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px 18px 66px;position:relative;counter-increment:s}
+.sp div:before{content:counter(s);position:absolute;left:18px;top:18px;width:34px;height:34px;border-radius:10px;background:var(--tint);color:var(--ink2);font-weight:800;display:grid;place-items:center}
+.sp b{display:block}.sp span{color:var(--soft);font-size:14.5px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:10px;max-width:760px}
 summary{font-weight:600;cursor:pointer}details p{color:var(--soft);margin-top:8px;font-size:15px}
-.fin{text-align:center;background:radial-gradient(70% 120% at 85% 0%,var(--glow),transparent 60%),var(--hero);color:#fff;border-radius:24px;padding:44px 20px;margin:60px 0 28px}
-.fin h2{margin:0 0 10px}.fin p{opacity:.8;margin-bottom:20px}
-footer{text-align:center;color:var(--soft);font-size:13px;padding:12px 0 24px}footer a{color:var(--soft);margin:0 8px}
-.bar{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0));display:flex;justify-content:center;z-index:9}
-.bar .btn{padding:12px 20px;flex:1;max-width:280px}
-.shots{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory}.shots img{height:440px;width:auto;flex:none;border-radius:20px;border:1px solid var(--line);box-shadow:var(--shadow);scroll-snap-align:center}
+.fin{text-align:center;border-radius:28px;padding:52px 20px;margin:64px 0 28px}
+.fin h2{margin:0 auto 10px;color:var(--hink)}.fin p{color:var(--hsoft);margin-bottom:22px}.fin .cta{justify-content:center}
+footer{text-align:center;color:var(--soft);font-size:13px;padding:12px 0 24px}footer a{margin:0 8px}
+.bar2{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:center;z-index:9;transform:translateY(110%);transition:transform .25s}
+.bar2.show{transform:none}.bar2 .btn{padding:12px 18px;flex:1;max-width:240px}
+.shots{display:flex;gap:18px;overflow-x:auto;padding:6px 20px 16px;margin:26px -20px 0;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.shots figure{flex:none;scroll-snap-align:center;width:clamp(190px,50vw,236px)}
+.shots img{display:block;width:100%;height:auto;border-radius:26px;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--card)}
+.shots figcaption{margin-top:12px;font-size:13.5px;color:var(--soft);line-height:1.45}.shots figcaption b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+[hidden]{display:none!important}
+@media(min-width:860px){
+
+.fr{grid-template-columns:1fr 1fr;gap:56px}.fr.rev>:first-child{order:2}
+.lbs .g2{grid-template-columns:1fr 1fr;gap:56px}
+.ins{grid-template-columns:1fr 1fr}
+.sp{grid-template-columns:repeat(3,1fr)}.sp div{padding:70px 20px 18px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.lr .bar i{width:var(--w)}}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
-<div class="hb"><div class="w">
-<nav><div class="logo"><i>J</i>JEE Tracker</div><a class="btn o" href="app.html" style="padding:10px 18px;font-size:14px">Log in</a></nav>
-
+<div class="hb dk"><div class="w">
+<nav><a class="logo" href="./"><i>J</i>JEE Tracker</a><a class="btn o" href="app.html" style="padding:10px 18px;font-size:14px">Log in</a></nav>
 <header class="hero">
-<span class="tag">JEE Main & Advanced • Class 11, 12 & Droppers</span>
-<h1>Your entire JEE prep, <span>tracked in one app.</span></h1>
-<p>See what is left in the syllabus, where your mocks lose marks and when revisions are due. Know whether you are on track or behind pace.</p>
-<div class="cta"><a class="btn" href="app.html">Start free →</a><a class="btn o" href="#features">See features</a></div>
-<p class="note">Sign up in under a minute with email, a username or Google.</p>
+<div>
+<div class="cd" id="cd" hidden><b id="cdn">0</b><span>days to JEE Main</span></div>
+<h1>Stop guessing where you stand in JEE.</h1>
+<p class="sub">Syllabus, mock tests, revision and a study timer in one free app. Study every day, keep your streak alive and see how you rank against other aspirants each week.</p>
+<div class="cta"><a class="btn" href="app.html">Start free</a><button class="btn o" type="button" data-install>Install the app</button></div>
+<p class="note">Sign up in under a minute with email, a username or Google. Works best as an installed app on phones and tablets.</p>
+</div>
 </header>
 </div></div>
+
 <div class="w">
-
+<section id="shots"><h2>Take a look inside</h2><p class="lead">This is the real app. Swipe to see more. Names and numbers shown are sample data.</p><div class="shots" id="shotRow"><figure><img src="shot-1.png" width="780" height="1688" loading="lazy" alt="JEE Tracker Home screen"><figcaption><b>Home</b>Your day at a glance: streak, targets, countdown.</figcaption></figure><figure><img src="shot-2.png" width="780" height="1688" loading="lazy" alt="JEE Tracker Leaderboard screen"><figcaption><b>Leaderboard</b>Weekly rank and how much more to climb.</figcaption></figure><figure><img src="shot-3.png" width="780" height="1688" loading="lazy" alt="JEE Tracker Chapters screen"><figcaption><b>Chapters</b>Every chapter, with its status and progress.</figcaption></figure><figure><img src="shot-4.png" width="780" height="1688" loading="lazy" alt="JEE Tracker Study Timer screen"><figcaption><b>Study Timer</b>Start a session and the hours log themselves.</figcaption></figure><figure><img src="shot-5.png" width="780" height="1688" loading="lazy" alt="JEE Tracker Tests screen"><figcaption><b>Tests</b>Mock scores, average rank and your trend.</figcaption></figure></div></section>
 <section id="features">
-<h2>Plan like a topper, without the spreadsheet</h2>
-<div class="g">
-<div class="c"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5V5.5A2.5 2.5 0 0 1 6.5 3H20v14H6.5A2.5 2.5 0 0 0 4 19.5zM6.5 21H20"/></svg></span><b>Chapter-wise syllabus tracker</b><p>Status for every Physics, Chemistry and Maths chapter. See what is done and what is left.</p></div>
-<div class="c"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><b>Mock test log</b><p>Log marks or percentile and compare your gap against your target college cutoffs.</p></div>
-<div class="c"><span class="ic"><svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></span><b>Smart revision schedule</b><p>Get reminded to revise before you forget. Set chapter deadlines too.</p></div>
-<div class="c"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></span><b>Study timer (Pomodoro)</b><p>Run focus sessions and track your daily study hours automatically.</p></div>
-<div class="c"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><b>Pace check</b><p>See if you are on track or behind pace, and how many chapters a week you need.</p></div>
-<div class="c"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></span><b>Share progress card</b><p>Create a progress card and share it with friends on WhatsApp or Instagram.</p></div>
-<div class="c"><span class="ic"><svg viewBox="0 0 24 24"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.5 12 3.5 3.5 0 0 0 6 19z"/></svg></span><b>Sync across devices</b><p>On phone or laptop, your data follows you after login. Install it and use it like an app.</p></div>
-<div class="c"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></span><b>Light, Dark & colours</b><p>Easy on the eyes at night. Pick from 8 accent colours in Settings.</p></div>
+<h2>Everything you do for JEE, in one place</h2>
+<p class="lead">No more spreadsheets, notebooks and five different apps. Open it, see what is next, do it.</p>
+
+<div class="fr">
+<div><h3>See exactly what is left in the syllabus</h3><p>Every Physics, Chemistry and Maths chapter is already added. Mark its status, set a deadline and watch the percentage climb.</p></div>
+<div class="mini" aria-hidden="true">
+<div class="row"><span>Kinematics</span><span class="chip c-b">Revised</span></div>
+<div class="row"><span>Thermodynamics</span><span class="chip c-g">Completed</span></div>
+<div class="row"><span>Chemical Bonding</span><span class="chip c-a">In progress</span></div>
+<div class="row"><span>Definite Integrals</span><span class="chip c-s">Not started</span></div>
+</div></div>
+
+<div class="fr rev">
+<div><h3>Study with a timer, build a streak</h3><p>Start a focus session, and your hours are logged for you. Study at least 15 minutes a day to keep the flame going. We warn you at 6 PM if it is at risk.</p></div>
+<div class="mini tm" aria-hidden="true"><div class="t">24:18</div><div class="l">Focus session · Physics</div>
+<div class="wk"><div class="d">M<i>🔥</i></div><div class="d">T<i>🔥</i></div><div class="d">W<i>🔥</i></div><div class="d">T<i>🔥</i></div><div class="d">F<i>🔥</i></div><div>S<i></i></div><div>S<i></i></div></div></div></div>
+
+<div class="fr">
+<div><h3>Know where your mocks lose marks</h3><p>Log every mock test and see the trend. Compare your score with your target college and find out how many marks are still missing.</p></div>
+<div class="mini" aria-hidden="true"><div class="bars"><div style="height:42%"><span>118</span></div><div style="height:52%"><span>141</span></div><div style="height:50%"><span>135</span></div><div style="height:68%"><span>172</span></div><div style="height:78%"><span>189</span></div></div>
+<div class="gap">Gap to target college: <b>18 marks</b></div></div></div>
+
+<div class="fr rev">
+<div><h3>Revision that schedules itself</h3><p>Finish a chapter and it is queued for revision on day 1, 3, 7 and 15. You only have to open the app and tick it off.</p></div>
+<div class="mini" aria-hidden="true">
+<div class="row"><span>Thermodynamics · Day 3</span><span class="chip c-a">Due today</span></div>
+<div class="row"><span>Kinematics · Day 7</span><span class="chip c-s">In 4 days</span></div>
+<div class="row"><span>Organic Basics · Day 1</span><span class="chip c-g">Done</span></div>
+</div></div>
+
+<div class="ex"><span>Share progress card</span><span>Syncs across devices</span><span>Chapter deadlines</span><span>Light and dark</span><span>8 accent colours</span></div>
+</section>
+
+
+</div>
+
+<div class="w"><div class="lbs dk" id="leaderboard"><div class="w g2">
+<div>
+<h2>Compete with serious aspirants every week</h2>
+<p class="lead">Join the weekly leaderboard and see exactly how many minutes you need to move up a rank.</p>
+<ul class="ul">
+<li>Only time recorded with the Study Timer counts, so the board stays fair</li>
+<li>Resets every Monday. Everyone gets a fresh start</li>
+<li>Only your display name and weekly study time are shared</li>
+<li>Leave any time with one tap</li></ul>
+<a class="btn" href="app.html">Join the leaderboard</a>
+</div>
+<div class="lbm" id="lbm" aria-label="Sample leaderboard">
+<div class="hd">Weekly leaderboard<span>Sample</span></div>
+<div class="lr"><span class="k">🥇</span><span>Priya</span><b>31h 20m</b><span class="bar"><i style="--w:100%"></i></span></div>
+<div class="lr"><span class="k">🥈</span><span>Rohan</span><b>28h 45m</b><span class="bar"><i style="--w:91%"></i></span></div>
+<div class="lr"><span class="k">🥉</span><span>Sneha</span><b>26h 10m</b><span class="bar"><i style="--w:83%"></i></span></div>
+<div class="lr me"><span class="k">4</span><span>You</span><b>24h 05m</b><span class="bar"><i style="--w:77%"></i></span></div>
+<div class="fn">Study 2h 5m more to reach #3</div>
+</div></div></div></div>
+
+<div class="w">
+<section id="install">
+<h2>Put it on your home screen</h2>
+<p class="lead">Free, and no app store needed. It takes ten seconds.</p>
+<div class="rec"><span aria-hidden="true">📱</span><p><b>Best viewed on the installed app, on phones and tablets.</b> Installed, JEE Tracker opens full screen with more room for your timetable and charts, loads faster and works offline. Hold a tablet in landscape and you get the wide layout with a side menu.</p></div>
+<div class="bn">
+<div><i>⚡</i><p><b>One tap to open</b><span>Right next to your other apps. No searching for the link.</span></p></div>
+<div><i>📴</i><p><b>Works offline</b><span>Log your study even when the internet is bad.</span></p></div>
+<div><i>🔥</i><p><b>Easier to keep your streak</b><span>The shortcut on your screen is a daily reminder to study.</span></p></div>
+</div>
+<div class="ins">
+<div class="st"><h3>Android phones, tablets and Chrome</h3><ol><li>Tap <b>Install the app</b> below</li><li>Confirm <b>Install</b></li></ol><button class="btn" type="button" data-install style="margin-top:14px;width:100%">Install the app</button><p id="instNote" style="color:var(--soft);font-size:13px;margin-top:10px" hidden></p></div>
+<div class="st"><h3>iPhone, iPad and Safari</h3><ol><li>Tap the <b>Share</b> button in Safari</li><li>Choose <b>Add to Home Screen</b></li><li>Tap <b>Add</b></li></ol></div>
 </div>
 </section>
 
-<section id="shots" hidden><h2>See it in action</h2><div class="shots" id="shotRow"></div></section>
-
 <section>
-<h2>Get started in 3 steps</h2>
-<div class="g steps">
-<div class="c step"><b>Sign up</b><p>Use email, a username or Google.</p></div>
-<div class="c step"><b>Set your goal</b><p>Choose your target exam and rank or college.</p></div>
-<div class="c step"><b>Track daily</b><p>Tick off chapters, log mocks and run the timer.</p></div>
+<h2>Ready in about two minutes</h2>
+<div class="sp">
+<div><b>Sign up</b><span>Email, a username or Google.</span></div>
+<div><b>Take the quick tour</b><span>A short guide shows you every part of the app, then a checklist walks you through your first day.</span></div>
+<div><b>Study with the timer</b><span>Build a streak and check your rank on the weekly leaderboard.</span></div>
 </div>
 </section>
 
 <section>
-<h2>Frequently asked questions</h2>
+<h2>Questions students ask</h2>
 <details><summary>Is it free?</summary><p>Yes, it is free to use. We may show a few ads to keep it running.</p></details>
+<details><summary>How does the leaderboard stay fair?</summary><p>Only time recorded with the Study Timer counts, and each day is capped at 16 hours. Time you add manually does not count towards the rank.</p></details>
+<details><summary>What does the leaderboard share about me?</summary><p>Only your display name and your study time for the week. You can leave the leaderboard at any time and your entry is removed.</p></details>
+<details><summary>How do I install it on my phone or tablet?</summary><p>On Android phones and tablets, tap Install the app on this page. On iPhone and iPad, open this page in Safari, tap Share and choose Add to Home Screen. The installed app is the best way to use JEE Tracker, especially on a tablet.</p></details>
 <details><summary>Will my data sync across devices?</summary><p>Yes. Log in on any device and your data syncs from the cloud.</p></details>
-<details><summary>Can I install it on my phone?</summary><p>Yes. Choose "Add to Home screen" or "Install app" from your browser menu.</p></details>
 <details><summary>What if I forget my password?</summary><p>Email accounts can reset by link. Username accounts cannot, so link Google in Settings or sign up with an email.</p></details>
 <details><summary>Is this affiliated with NTA or the IITs?</summary><p>No. This is an independent study tool. Cutoff and rank estimates are only approximations.</p></details>
 <details><summary>Will NEET and Board exams be supported?</summary><p>JEE is the focus today. We plan to add NEET and Board exam support in the future.</p></details>
 </section>
 
-<div class="fin"><h2>Put your JEE prep on track today</h2><p>The sooner you track, the sooner you see the gaps.</p>
-<div class="cta"><a class="btn" href="app.html">Start free →</a><button class="btn o" id="sh">Share with a friend</button></div></div>
+<div class="fin dk"><h2>Your next mock is coming. Be ready for it.</h2><p>The sooner you track, the sooner you see the gaps.</p>
+<div class="cta"><a class="btn" href="app.html">Start free</a><button class="btn o" id="sh" type="button">Share with a friend</button></div></div>
 
 <footer>© 2026 JEE Tracker • <a href="legal.html#privacy">Privacy</a> <a href="legal.html#terms">Terms</a><br>Independent tool, not affiliated with NTA or the IITs.</footer>
 </div>
-<div class="bar"><a class="btn" href="app.html">Start free →</a></div>
+
+<div class="bar2" id="bar2"><a class="btn" href="app.html">Start free</a><button class="btn o" type="button" data-install>Install</button></div>
+
 <script>
+/* live countdown to JEE Main */
+(function(){
+ var d=Math.ceil((new Date('2027-01-20T00:00:00')-new Date())/864e5);
+ if(d>0){document.getElementById('cdn').textContent=d;document.getElementById('cd').hidden=false;
+  }
+})();
+/* install */
+var dip=null,standalone=false;
+try{standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}
+var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+var btns=[].slice.call(document.querySelectorAll('[data-install]'));
+if(standalone)btns.forEach(function(b){b.hidden=true});
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dip=e});
+window.addEventListener('appinstalled',function(){btns.forEach(function(b){b.hidden=true})});
+btns.forEach(function(b){b.addEventListener('click',async function(){
+ if(dip){var e=dip;dip=null;try{e.prompt();await e.userChoice}catch(x){}return}
+ var n=document.getElementById('instNote');
+ if(ios){location.hash='install'}
+ else{location.hash='install';if(n){n.hidden=false;n.textContent='Open your browser menu and choose Install app or Add to Home screen.'}}
+})});
+/* sticky bar after hero */
+var hb=document.querySelector('.hb'),bar=document.getElementById('bar2');
+if('IntersectionObserver' in window){new IntersectionObserver(function(en){bar.classList.toggle('show',!en[0].isIntersecting)},{threshold:0}).observe(hb)}else bar.classList.add('show');
+/* leaderboard bars grow once when seen */
+var lb=document.getElementById('lbm');
+if('IntersectionObserver' in window){var o=new IntersectionObserver(function(en){if(en[0].isIntersecting){lb.classList.add('in');o.disconnect()}},{threshold:.4});o.observe(lb)}else lb.classList.add('in');
 document.getElementById('sh').onclick=async()=>{
  const d={title:'JEE Tracker',text:'Track your JEE syllabus, mocks and revisions in one free app:',url:location.origin+'/'};
  try{if(navigator.share)await navigator.share(d);else location.href='https://wa.me/?text='+encodeURIComponent(d.text+' '+d.url)}catch(e){}
 };
-[1,2,3,4].forEach(i=>{const im=new Image();im.alt='JEE Tracker app screenshot '+i;im.loading='lazy';im.onload=()=>{document.getElementById('shots').hidden=false;document.getElementById('shotRow').appendChild(im)};im.src='shot-'+i+'.png'});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
