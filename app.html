@@ -3550,6 +3550,7 @@ async function startSession(user){
   restoreTimer();
   updateDeadlineFab();
   maybeShowDailyPopup();
+  scheduleInstallPopup();
   setInterval(()=>{ updateTopDate(); tickCountdowns(); checkDateRollover(); }, 30000);
   setInterval(()=>{ if(CURRENT_VIEW==='home') renderHomeCountdownOnly(); }, 1000);
 
@@ -3584,6 +3585,7 @@ function boot(){
   showAuthLoading('Loading…');
   fbAuth.getRedirectResult().then(r=>{ if(r && r.user && r.operationType==='link') afterGoogleLinked(r.user); }).catch(()=>{});
   fbAuth.onAuthStateChanged(user=>{
+    try{ if(user) localStorage.setItem('jt_auth','1'); else localStorage.removeItem('jt_auth'); }catch(e){}   // lets index.html send returning users straight to the app
     if(user){
       showAuthLoading('Loading your data…');
       startSession(user);
@@ -3850,8 +3852,103 @@ function initAutoFit(){
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', initAutoFit); else initAutoFit();
 
+/* ---------- Install App popup ---------- */
 let DEFERRED_INSTALL_PROMPT = null;
-window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); DEFERRED_INSTALL_PROMPT = e; });
+let INSTALL_READY = false, INSTALL_SHOWN = false, INSTALL_TRIES = 0;
+const INSTALL_SNOOZE_DAYS = 1;   // after "Not now", ask again after this many days
+function isStandalone(){
+  try{ return window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || window.navigator.standalone===true; }catch(e){ return false; }
+}
+function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1); }
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+if(isStandalone()) lsSet('jt_installed','1');
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault(); DEFERRED_INSTALL_PROMPT = e;
+  lsDel('jt_installed');   // the browser only offers install when the app is NOT installed
+  if(INSTALL_READY) tryInstallPopup();
+});
+window.addEventListener('appinstalled', ()=>{
+  DEFERRED_INSTALL_PROMPT = null; lsSet('jt_installed','1'); closeInstallPopup();
+  try{ toast('JEE Tracker installed'); }catch(e){}
+});
+function installPossible(){
+  if(isStandalone() || lsGet('jt_installed')==='1') return false;
+  return !!DEFERRED_INSTALL_PROMPT || isIOS();
+}
+function installSnoozed(){
+  const t = parseInt(lsGet('jt_inst_snooze')||'0',10);
+  return t && Date.now() - t < INSTALL_SNOOZE_DAYS*864e5;
+}
+function scheduleInstallPopup(){ INSTALL_READY = true; setTimeout(tryInstallPopup, 3000); }
+function tryInstallPopup(){
+  if(INSTALL_SHOWN || !installPossible() || installSnoozed()) return;
+  const bd = document.getElementById('modalBackdrop');
+  if(bd && bd.classList.contains('open')){   // another popup (e.g. the daily one) is open: wait for it to close
+    if(++INSTALL_TRIES < 40) setTimeout(tryInstallPopup, 1500);
+    return;
+  }
+  showInstallPopup();
+}
+function showInstallPopup(force){
+  if(document.getElementById('instPop')) return;
+  INSTALL_SHOWN = true;
+  const ios = !DEFERRED_INSTALL_PROMPT && isIOS();
+  if(!document.getElementById('instPopCss')){
+    const st = document.createElement('style'); st.id = 'instPopCss';
+    st.textContent = `
+#instPop{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;background:rgba(14,18,30,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:ipFade .2s ease both}
+#instPop .ip-card{background:var(--card);color:var(--ink);width:100%;max-width:440px;border-radius:26px 26px 0 0;padding:26px 22px calc(22px + env(safe-area-inset-bottom,0px));text-align:center;box-shadow:0 -12px 40px rgba(0,0,0,.25);animation:ipUp .28s cubic-bezier(.2,.8,.2,1) both}
+#instPop .ip-ic{width:68px;height:68px;border-radius:18px;margin:0 auto 14px;display:block;box-shadow:0 8px 22px rgba(47,85,212,.35)}
+#instPop h3{font-size:20px;margin:0 0 6px}
+#instPop p{color:var(--ink-soft);font-size:14.5px;line-height:1.5;margin:0 0 18px}
+#instPop .ip-steps{text-align:left;background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 18px;font-size:14px;line-height:1.7;color:var(--ink)}
+#instPop .ip-steps b{color:var(--ink)}
+#instPop .ip-act{display:flex;flex-direction:column;gap:8px}
+#instPop .ip-act .btn{width:100%;padding:14px 18px;font-size:16px;border-radius:999px}
+@media(min-width:640px){#instPop{align-items:center;padding:16px}#instPop .ip-card{border-radius:26px}}
+@keyframes ipFade{from{opacity:0}to{opacity:1}}
+@keyframes ipUp{from{transform:translateY(36px);opacity:.5}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#instPop,#instPop .ip-card{animation:none}}`;
+    document.head.appendChild(st);
+  }
+  const w = document.createElement('div'); w.id = 'instPop'; w.setAttribute('role','dialog'); w.setAttribute('aria-modal','true'); w.setAttribute('aria-label','Install JEE Tracker');
+  w.innerHTML = `<div class="ip-card">
+    <img class="ip-ic" src="icon-192.png" alt="">
+    <h3>Install JEE Tracker</h3>
+    ${ios
+      ? `<p>Add JEE Tracker to your home screen to open it like a real app.</p>
+         <div class="ip-steps">1. Tap the <b>Share</b> button in your browser<br>2. Choose <b>Add to Home Screen</b><br>3. Tap <b>Add</b></div>`
+      : `<p>Get the app on your device for one-tap access, a full-screen view and offline use.</p>`}
+    <div class="ip-act">
+      <button type="button" class="btn" id="ipGo">${ios ? 'Got it' : 'Install app'}</button>
+      ${ios && force ? '' : '<button type="button" class="btn secondary" id="ipNo">Not now</button>'}
+    </div></div>`;
+  document.body.appendChild(w);
+  const snooze = ()=>{ lsSet('jt_inst_snooze', String(Date.now())); closeInstallPopup(); };
+  w.addEventListener('click', e=>{ if(e.target===w) snooze(); });
+  const no = document.getElementById('ipNo'); if(no) no.onclick = snooze;
+  document.getElementById('ipGo').onclick = async ()=>{
+    if(ios){ snooze(); return; }
+    const ev = DEFERRED_INSTALL_PROMPT;
+    if(!ev){ closeInstallPopup(); return; }
+    closeInstallPopup();
+    try{
+      ev.prompt();
+      const r = await ev.userChoice;
+      DEFERRED_INSTALL_PROMPT = null;
+      if(r && r.outcome==='accepted') lsSet('jt_installed','1'); else lsSet('jt_inst_snooze', String(Date.now()));
+    }catch(e){}
+  };
+}
+function closeInstallPopup(){ const w = document.getElementById('instPop'); if(w) w.remove(); }
+async function installApp(){   // used by More → Install App
+  if(DEFERRED_INSTALL_PROMPT){
+    const ev = DEFERRED_INSTALL_PROMPT;
+    try{ ev.prompt(); const r = await ev.userChoice; DEFERRED_INSTALL_PROMPT = null; if(r && r.outcome==='accepted') lsSet('jt_installed','1'); }catch(e){}
+  } else if(isIOS()){ closeInstallPopup(); showInstallPopup(true); }
+}
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkDateRollover(); });
 window.addEventListener('focus', checkDateRollover);
 
@@ -7108,7 +7205,7 @@ function renderMore(){
       ['contact','Contact','jeettracker@gmail.com',ICONS.practice],
     ]]
   ];
-  if(DEFERRED_INSTALL_PROMPT) groups[2][1].push(['install','Install App','Add to your home screen',ICO.install]);
+  if(!isStandalone() && (DEFERRED_INSTALL_PROMPT || isIOS())) groups[2][1].push(['install','Install App','Add to your home screen',ICO.install]);
   $('#view-more').innerHTML = groups.map(g=>`
     <div class="mr-lbl">${g[0]}</div>
     <div class="mr-card">${g[1].map(i=>`
@@ -7125,7 +7222,7 @@ function renderMore(){
     else if(k==='privacy'||k==='terms') window.open('legal.html#'+k,'_blank','noopener');
     else if(k==='contact') location.href='mailto:jeettracker@gmail.com?subject=JEE%20Tracker';
     else if(k==='deadlines') openDeadlinePanel();
-    else if(k==='install'){ if(!DEFERRED_INSTALL_PROMPT) return; DEFERRED_INSTALL_PROMPT.prompt(); await DEFERRED_INSTALL_PROMPT.userChoice; DEFERRED_INSTALL_PROMPT=null; renderMore(); }
+    else if(k==='install'){ await installApp(); renderMore(); }
     else switchView(k);
   }));
 }

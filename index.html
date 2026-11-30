@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Returning logged-in users go straight to the app. Add ?landing to the URL to view this page anyway. */
+try{ if(localStorage.getItem('jt_auth')==='1' && !/[?&]landing\b/.test(location.search)){ document.documentElement.style.visibility='hidden'; location.replace('app.html'); } }catch(e){}
+</script>
 <title>JEE Tracker – Free JEE Main & Advanced Study Tracker App</title>
 <meta name="description" content="Track JEE syllabus chapter by chapter, log mock tests, schedule revisions and run a study timer. Free JEE preparation tracker for Class 11, 12 and droppers.">
 <meta name="theme-color" content="#0B1630">
