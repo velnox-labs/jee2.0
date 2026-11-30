@@ -3676,6 +3676,7 @@ function buildNotifications(){
     add('streak-risk', 1, RED, `Your ${st.current}-day streak is at risk`, `Study at least ${s.minStudyMinutesForStreak||1} min today to keep it`, {view:'timer'});
   }
 
+  if(installPossible()) add('install-app', 2, BLU, 'Install JEE Tracker', 'Open it like a real app from your home screen', {fn:'install'});
   { const ob=onbState(), dow=new Date().getDay();
     if(ob.done && !s.lbOn) add('lb-join', 3, BLU, 'Join the weekly leaderboard', 'Compete with serious aspirants. Free.', {view:'board'});
     if(s.lbOn && dow===0 && hr>=17) add('lb-end', 3, AMB, 'Leaderboard resets tonight', 'Study now to finish higher this week', {view:'timer'});
@@ -3723,6 +3724,7 @@ function updateNotifDot(){
 }
 function runNotifAction(go){
   if(!go) return;
+  if(go.fn==='install'){ installApp(); return; }
   if(go.fn==='recap'){
     openModal(`<div class="modal-head"><h3>Last week's recap</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>${weeklyRecapHtml()}<div class="modal-actions" style="margin-top:18px;"><button class="btn block" onclick="closeModal()">Close</button></div>`);
     return;
@@ -3911,7 +3913,7 @@ window.addEventListener('beforeinstallprompt', (e)=>{
 });
 window.addEventListener('appinstalled', ()=>{
   DEFERRED_INSTALL_PROMPT = null; lsSet('jt_installed','1'); closeInstallPopup();
-  try{ toast('JEE Tracker installed'); }catch(e){}
+  try{ toast('JEE Tracker installed'); renderAll(); }catch(e){}
 });
 function installPossible(){
   if(isStandalone() || lsGet('jt_installed')==='1') return false;
@@ -3925,6 +3927,7 @@ function scheduleInstallPopup(){ INSTALL_READY = true; setTimeout(tryInstallPopu
 function tryInstallPopup(){
   if(INSTALL_SHOWN || !installPossible() || installSnoozed()) return;
   const bd = document.getElementById('modalBackdrop');
+  if(document.getElementById('onbOv')){ if(++INSTALL_TRIES < 80) setTimeout(tryInstallPopup, 2000); return; }
   if(bd && bd.classList.contains('open')){   // another popup (e.g. the daily one) is open: wait for it to close
     if(++INSTALL_TRIES < 40) setTimeout(tryInstallPopup, 1500);
     return;
@@ -4428,7 +4431,7 @@ function renderHome(){
   const sj=(n,v,c,sb)=>`<div class="hm-sj"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="${c}" stroke-opacity=".2" stroke-width="5"/><circle cx="22" cy="22" r="18" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="${113.1*(1-v/100)}" transform="rotate(-90 22 22)"/></svg><b>${v}%</b><span>${n}</span><small>${cnt(sb)}</small></div>`;
   const html = `
   ${homeHeroHtml()}
-  ${onbChecklistHtml()}${lbHomeCardHtml()}
+  ${installHomeCardHtml()}${onbChecklistHtml()}${lbHomeCardHtml()}
   <div class="hm-cds">
     <div class="hm-cdi a"><span>JEE Main</span><b id="cd-main">${mDays}<span> days left</span></b><em>${esc(fmtDate(s.jeeMainDate)||'')}</em></div>
     <div class="hm-cdi b"><span>JEE Advanced</span><b id="cd-adv">${aDays}<span> days left</span></b><em>${esc(fmtDate(s.jeeAdvancedDate)||'')}</em></div>
@@ -7248,7 +7251,7 @@ function renderMore(){
       ['contact','Contact','jeettracker@gmail.com',ICONS.practice],
     ]]
   ];
-  if(!isStandalone() && (DEFERRED_INSTALL_PROMPT || isIOS())) groups[2][1].push(['install','Install App','Add to your home screen',ICO.install]);
+  if(!isStandalone() && (DEFERRED_INSTALL_PROMPT || isIOS())) groups.unshift(['Get the app',[['install','Install App','Full screen, faster, works offline',ICO.install]]]);
   $('#view-more').innerHTML = groups.map(g=>`
     <div class="mr-lbl">${g[0]}</div>
     <div class="mr-card">${g[1].map(i=>`
@@ -7311,8 +7314,14 @@ const ONB_STEPS=[
  {e:'🔥',t:'Build a streak',p:'Study at least 15 minutes with the timer every day to grow your streak. We warn you at 6 PM if it is at risk.'},
  {lb:true,e:'🏆',t:'Join the weekly leaderboard',p:'Study with serious aspirants across India. Rankings reset every Monday, so everyone gets a fresh start.',pts:[['⏱️','Fair play','Only timer-verified study time counts. Manual entries do not.'],['🔒','Private','Only your display name and weekly study time are shared. Leave any time.'],['📈','Stay consistent','See exactly how many minutes you need to pass the next rank.']]}
 ];
-var ONB_I=0;
-function onbStart(replay){ ONB_I=0; onbRender(!!replay); }
+var ONB_I=0, ONB_L=ONB_STEPS;
+function onbSteps(){
+  const a=ONB_STEPS.slice(0,-1), lbStep=ONB_STEPS[ONB_STEPS.length-1];
+  if(installPossible()) a.push({inst:true,e:'📲',t:'Install the app',p:'Add JEE Tracker to your home screen so it is always one tap away.',pts:[['⚡','One tap','Opens full screen like a real app.'],['📴','Works offline','Log your study even without internet.'],['🔥','Never miss a day','Easier to keep your streak when it is on your home screen.']]});
+  a.push(lbStep); return a;
+}
+function onbStart(replay){ ONB_I=0; ONB_L=onbSteps(); onbRender(!!replay); }
+async function onbInstallNow(){ await installApp(); onbNext(); }
 function onbClose(){ const o=document.getElementById('onbOv'); if(o) o.remove(); document.body.style.overflow=''; }
 function onbFinish(){
   onbSave({done:true}); onbClose();
@@ -7326,15 +7335,15 @@ function onbSaveName(){
   updateData(d=>{ d.settings.studentName=v; }); updateAvatarBtn&&updateAvatarBtn();
   return true;
 }
-function onbNext(){ if(ONB_STEPS[ONB_I].name && !onbSaveName()) return; if(ONB_I<ONB_STEPS.length-1){ ONB_I++; onbRender(); } else onbFinish(); }
+function onbNext(){ if(ONB_L[ONB_I].name && !onbSaveName()) return; if(ONB_I<ONB_L.length-1){ ONB_I++; onbRender(); } else onbFinish(); }
 function onbBack(){ if(ONB_I>0){ ONB_I--; onbRender(); } }
 async function onbJoin(){ onbClose(); onbSave({done:true}); await lbJoinFlow(true); if(CURRENT_VIEW!=='home') switchView('home'); else renderAll(); }
 function onbRender(replay){
   let o=document.getElementById('onbOv'); if(!o){ o=document.createElement('div'); o.id='onbOv'; o.className='onb-ov'; document.body.appendChild(o); document.body.style.overflow='hidden'; }
-  const st=ONB_STEPS[ONB_I], last=ONB_I===ONB_STEPS.length-1;
+  const st=ONB_L[ONB_I], last=ONB_I===ONB_L.length-1;
   const nm=(DATA.settings.studentName||(fbUser&&fbUser.displayName)||'').split(/\s+/)[0]||'';
   o.innerHTML=`
-   <div class="onb-top"><div class="onb-dots">${ONB_STEPS.map((_,i)=>`<i class="${i===ONB_I?'on':''}"></i>`).join('')}</div>
+   <div class="onb-top"><div class="onb-dots">${ONB_L.map((_,i)=>`<i class="${i===ONB_I?'on':''}"></i>`).join('')}</div>
      ${last?'<span></span>':`<button class="onb-skip" onclick="${replay?'onbClose()':'onbSkip()'}">Skip</button>`}</div>
    <div class="onb-body"><div class="onb-ic">${st.e}</div><h2>${st.t}</h2><p>${st.p}</p>
      ${st.name?`<input id="onbName" class="onb-in" maxlength="24" placeholder="Your name" value="${esc(nm)}" autocomplete="given-name"><p style="font-size:12px;margin-top:8px">This name is shown on your profile and the leaderboard.</p>`:''}
@@ -7342,7 +7351,8 @@ function onbRender(replay){
    <div class="onb-foot">
      ${last?(replay?`<button class="btn" onclick="onbClose();switchView('board')">Open leaderboard</button><button class="onb-link" onclick="onbClose()">Close</button>`
         :`<button class="btn" onclick="onbJoin()">Join leaderboard</button><button class="onb-link" onclick="onbFinish()">Maybe later</button>`)
-       :`<button class="btn" onclick="onbNext()">${ONB_I===0?'Show me around':'Next'}</button>${ONB_I>0?'<button class="onb-link" onclick="onbBack()">Back</button>':''}`}
+       :(st.inst?`<button class="btn" onclick="onbInstallNow()">Install app</button><button class="onb-link" onclick="onbNext()">Not now</button>`
+       :`<button class="btn" onclick="onbNext()">${ONB_I===0?'Show me around':'Next'}</button>${ONB_I>0?'<button class="onb-link" onclick="onbBack()">Back</button>':''}`)}
    </div>`;
 }
 function onbSkip(){ onbSave({done:true}); onbClose(); renderAll(); toast('You can replay the guide from More → App Guide'); }
@@ -7352,6 +7362,7 @@ function onbTasks(){
   const s=DATA.settings, d=DATA;
   return [
    {t:'Set your name',ok:!!(s.studentName||'').trim(),go:"switchView('profile')"},
+   ...((installPossible()||isStandalone()||lsGet('jt_installed')==='1')?[{t:'Install the app on your phone',ok:isStandalone()||lsGet('jt_installed')==='1',go:'installApp()'}]:[]),
    {t:'Mark one chapter as In progress',ok:d.chapters.some(c=>c.status&&c.status!=='Not Started'),go:"switchView('chapters')"},
    {t:'Do your first timer session',ok:d.studySessions.some(x=>x.src==='timer'),go:"switchView('timer')"},
    {t:'Log some practice questions',ok:d.practiceSessions.length>0,go:"switchView('practice')"},
@@ -7415,6 +7426,12 @@ function lbToggle(){
   if(DATA.settings.lbOn){
     openModal(`<div class="modal-head"><h3>Leave the leaderboard?</h3></div><p class="muted" style="margin-bottom:14px">You will lose your rank for this week. Staying on only shares your name and weekly study time.</p><div class="modal-actions"><button class="btn" onclick="closeModal()">Stay on board</button><button class="btn secondary" onclick="closeModal();lbSet(false)">Leave</button></div>`);
   } else lbJoinFlow();
+}
+/* ---- Install card on Home ---- */
+function installHomeCardHtml(){
+  if(!installPossible()) return '';
+  const t=parseInt(lsGet('jt_inst_card')||'0',10); if(t && Date.now()-t<864e5) return '';
+  return `<div class="lb-card promo" style="display:flex;gap:12px;align-items:center"><img src="icon-192.png" alt="" style="width:46px;height:46px;border-radius:12px;flex-shrink:0"><div style="flex:1;min-width:0"><b style="font-size:15px">Install JEE Tracker</b><p style="margin:2px 0 0">Open it in one tap, full screen, even offline.</p></div><div style="display:grid;gap:4px"><button class="btn" style="margin:0;padding:9px 14px" onclick="installApp()">Install</button><button class="onb-link" style="color:#fff;opacity:.8;padding:2px;font-size:12px" onclick="lsSet('jt_inst_card',String(Date.now()));renderAll()">Later</button></div></div>`;
 }
 /* ---- Home card ---- */
 function lbHomeCardHtml(){
