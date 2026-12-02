@@ -2867,8 +2867,19 @@ function chapterProgress(c){
   if(c.notesDone && c.questionsDone) study = 1;
   return (study*55 + (c.notesDone?15:0) + (c.questionsDone?15:0) + (c.pyqsDone?15:0))/100;
 }
+const JEE_MAIN_DELETED = new Set([
+  'States of Matter','Hydrogen','s-Block Elements','Environmental Chemistry',
+  'Solid State','Surface Chemistry','General Principles of Isolation of Elements',
+  'Polymers','Chemistry in Everyday Life','Mathematical Reasoning'
+]);
+function activeChapters(){
+  if(DATA && DATA.settings && DATA.settings.targetExam==='JEE Main only'){
+    return DATA.chapters.filter(c=>!JEE_MAIN_DELETED.has(c.name));
+  }
+  return DATA ? DATA.chapters : [];
+}
 function chapterCompletionPct(subject){
-  const chs = DATA.chapters.filter(c=> !subject || c.subject===subject);
+  const chs = activeChapters().filter(c=> !subject || c.subject===subject);
   if(chs.length===0) return 0;
   return pct(chs.reduce((sum,c)=>sum+chapterProgress(c),0), chs.length);
 }
@@ -2876,7 +2887,7 @@ function overallSyllabusPct(){
   return chapterCompletionPct(null);
 }
 function importantSyllabusPct(){
-  const chs = DATA.chapters.filter(c=>c.important);
+  const chs = activeChapters().filter(c=>c.important);
   if(chs.length===0) return 0;
   return pct(chs.reduce((sum,c)=>sum+chapterProgress(c),0), chs.length);
 }
@@ -2933,7 +2944,7 @@ function computeRecords(){
   };
 }
 function subjectStats(subject){
-  const chs = DATA.chapters.filter(c=>c.subject===subject);
+  const chs = activeChapters().filter(c=>c.subject===subject);
   return {
     total: chs.length,
     completed: chs.filter(c=>c.status==='Completed'||c.status==='Revised').length,
@@ -3053,9 +3064,14 @@ const PLAN_COLORS = {Physics:ACC.fill, Chemistry:'var(--green)', Mathematics:'va
 // year with difficulty, seat count and category — treat this as a rough benchmark, not
 // a guarantee.
 const TARGET_COLLEGES = [
+  {id:'nitt',   name:'NIT Trichy (CSE)',        percentile:99.9, rankNote:'~1,500 (2026)'},
+  {id:'nitk',   name:'NIT Surathkal (CSE)',     percentile:99.85,rankNote:'~2,200 (2026)'},
+  {id:'nitw',   name:'NIT Warangal (CSE)',      percentile:99.8, rankNote:'~2,800 (2026)'},
   {id:'mnnit',  name:'MNNIT Allahabad (CSE)',   percentile:99.7, rankNote:'~5,000 (2026)'},
   {id:'iiita',  name:'IIIT Allahabad (CSE)',    percentile:99.5, rankNote:'~7,000-9,000 (2026)'},
   {id:'iiitl',  name:'IIIT Lucknow (CSE)',      percentile:99.5, rankNote:'~9,000 (2026)'},
+  {id:'dtu',    name:'DTU Delhi (CSE)',         percentile:99.5, rankNote:'~8,000-13,000 (2026)'},
+  {id:'nsut',   name:'NSUT Delhi (CSE)',        percentile:99.4, rankNote:'~10,000-14,000 (2026)'},
   {id:'hbtu',   name:'HBTU Kanpur (CSE)',       percentile:98.3, rankNote:'~29,000 (2026)'},
   {id:'ietl',   name:'IET Lucknow (CSE)',       percentile:97.5, rankNote:'~40,000-47,000 (2026)'},
   {id:'mmmut',  name:'MMMUT Gorakhpur (CSE)',   percentile:95.9, rankNote:'~70,000 (2025)'},
@@ -3085,7 +3101,7 @@ function goalText(g){
   return `Rank under ${v.toLocaleString('en-IN')} in JEE Advanced`;
 }
 function remainingChapterWork(subject){
-  return DATA.chapters
+  return activeChapters()
     .filter(c=>!subject || c.subject===subject)
     .reduce((sum,c)=> sum + (1-chapterProgress(c)), 0);
 }
@@ -3722,7 +3738,7 @@ async function startSession(user){
   }
   const fastStart = !!(cloudP && hadLocal);   // app opens instantly from the local copy; cloud is applied in the background
 
-  if(!user || (!fastStart && fbReady)){ jee27Run(); if(fbReady) lbPush(); }   // offline-with-account: wait until the cloud copy has been read
+  if(!user || (!fastStart && fbReady)){ jee27Run(); if(fbReady){ lbPush(); startReqListener(); } }   // offline-with-account: wait until the cloud copy has been read
   hideAuthScreen();
   applyTheme();
   buildSidebar();
@@ -3743,7 +3759,7 @@ async function startSession(user){
   $('#moreMenuBtn').addEventListener('click', ()=>{ if(CURRENT_VIEW==='home') switchView('profile'); else goBack(); });
   $('#tbGear').addEventListener('click', ()=>switchView('settings'));
   $('#tbBell').addEventListener('click', ()=>switchView('notifications'));
-  if(fastStart) cloudP.then(()=>{ if(fbReady){ jee27Run(); lbPush(); applyTheme(); renderAll(); updateNotifDot(); } });
+  if(fastStart) cloudP.then(()=>{ if(fbReady){ jee27Run(); lbPush(); startReqListener(); applyTheme(); renderAll(); updateNotifDot(); } });
 }
 function saveDataLocalOnly(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify(DATA)); }catch(e){ console.error('Save failed', e); }
@@ -3829,6 +3845,9 @@ function buildNotifications(){
     if(ob.done && !grpState()) add('grp-join', 4, BLU, 'Study with friends', 'Create a private group and invite your friends', {view:'board'});
     if(s.lbOn && dow===0 && hr>=17) add('lb-end', 3, AMB, 'Leaderboard resets tonight', 'Study now to finish higher this week', {view:'timer'});
     if(s.lbOn && dow===1 && hr>=6) add('lb-new', 4, BLU, 'New leaderboard week', 'Everyone starts from zero. Be first today', {view:'board'}); }
+  // 8b. unread admin reply/status update on requests
+  if(reqUnreadCount()>0) add('req-reply', 2, BLU, `${reqUnreadCount()} update${reqUnreadCount()===1?'':'s'} on your requests`, 'Admin replied or updated status', {view:'requests'});
+
   // 9. mock test
   if(s.goal){
     const p = buildDailyPlan();
@@ -4545,7 +4564,7 @@ function homeDeadlinesCard(){
 }
 function homeLatestMockCard(lt){
   if(!lt) return `<div class="hx-card"><div class="hx-h" style="margin-bottom:6px">Latest mock test</div><div class="hx-extra" style="margin:0 0 12px;text-align:left">No tests added yet.</div><button class="btn sm" onclick="handleQuickAction('test')">+ Add test</button></div>`;
-  const rk=estRank(lt.percentile);
+  const rk=estRank(lt.percentile,lt.type);
   const tile=(v,l,c)=>`<div class="dl-tile" style="background:${c}"><b>${v}</b><span>${l}</span></div>`;
   return `<div class="hx-card" onclick="switchView('tests')" style="cursor:pointer">
     <div class="hd-head"><div class="hx-h" style="margin:0">Latest mock test</div><span class="hd-more">All tests</span></div>
@@ -4836,7 +4855,7 @@ let CHAPTER_SUBJECT = 'Physics';
 let CHAPTER_FILTER = { status:'', confidence:'', weightage:'', important:false, pyqPending:false, search:'', deadline:'' };   // deadline: '' | 'overdue' | 'upcoming'
 let CHAPTER_SORT = 'order';   // 'order' | 'deadline'
 function chapterListFiltered(){
-  let chs = DATA.chapters.filter(c=>c.subject===CHAPTER_SUBJECT);
+  let chs = activeChapters().filter(c=>c.subject===CHAPTER_SUBJECT);
   if(CHAPTER_FILTER.status) chs = chs.filter(c=>c.status===CHAPTER_FILTER.status);
   if(CHAPTER_FILTER.confidence) chs = chs.filter(c=>c.confidence===CHAPTER_FILTER.confidence);
   if(CHAPTER_FILTER.weightage) chs = chs.filter(c=>(c.weightage||'Medium')===CHAPTER_FILTER.weightage);
@@ -5445,7 +5464,7 @@ function renderTests(){
   const avgAcc = tests.length ? Math.round(tests.reduce((s,t)=>s+testAccuracy(t),0)/tests.length) : 0;
   const avgScore = tests.length ? Math.round(tests.reduce((s,t)=>s+Number(t.total||0),0)/tests.length) : 0;
   const best = tests.length ? Math.max(...tests.map(t=>Number(t.total||0))) : 0;
-  const rkTests = tests.filter(t=>t.percentile!=null && t.percentile!=='' && !isNaN(Number(t.percentile)));
+  const rkTests = tests.filter(t=>t.type!=='JEE Advanced' && t.percentile!=null && t.percentile!=='' && !isNaN(Number(t.percentile)));
   const avgPct = rkTests.length ? rkTests.reduce((a,t)=>a+Number(t.percentile),0)/rkTests.length : null;
   const avgRank = avgPct==null ? null : estRank(avgPct);
   const avgRankCard = avgPct==null ? '' : `<div class="hx-card"><div class="hx-k">Average rank</div><div class="hx-big2">~${avgRank.toLocaleString('en-IN')}</div><div class="hx-extra" style="text-align:left;margin-top:6px;">Avg percentile ${avgPct.toFixed(2)} · out of 17,00,000 candidates · ${rkTests.length} test${rkTests.length>1?'s':''}</div></div>`;
@@ -5519,10 +5538,10 @@ function renderTests(){
     else if(act==='view') viewTestDetails(id);
   }));
 }
-function estRank(p){ return (p==null||p===''||isNaN(Number(p))) ? null : Math.max(1, Math.round((100-Number(p))/100*1700000)); }
+function estRank(p,type){ if(type==='JEE Advanced'||p==null||p===''||isNaN(Number(p))) return null; return Math.max(1, Math.round((100-Number(p))/100*1700000)); }
 function testRowHtml(t){
   const totalQ = t.totalQuestions ? ` · ${Number(t.correct||0)+Number(t.wrong||0)}/${t.totalQuestions} attempted` : '';
-  const rk = estRank(t.percentile);
+  const rk = estRank(t.percentile, t.type);
   const pctTxt = t.percentile!=null ? ` · ${t.percentile}%ile${t.percentileEstimated?' (est.)':''}${rk?' · Rank ~'+rk.toLocaleString('en-IN'):''}` : '';
   return `
   <div class="row-item tt-row" data-id="${t.id}" style="cursor:pointer;">
@@ -5543,7 +5562,7 @@ function viewTestDetails(id){
   const attempted = Number(t.correct||0)+Number(t.wrong||0);
   const totalQ = t.totalQuestions || null;
   const attemptRate = totalQ ? pct(attempted, totalQ) : null;
-  const rk = estRank(t.percentile);
+  const rk = estRank(t.percentile, t.type);
   const tile = (col,val,lbl)=>`<div class="dl-tile" style="background:${col}"><b>${val}</b><span>${lbl}</span></div>`;
   const hasSubj = t.physics!=null || t.chemistry!=null || t.maths!=null;
   openModal(`
@@ -7433,7 +7452,8 @@ function renderMore(){
       ['group','Study Group','Private leaderboard with friends',ICONS.analytics],
       ['invite','Invite Friends','Share the app on WhatsApp',ICO.share],
       ['share','Share Progress',"Send today's summary",ICO.share],
-      ['requests','Requests','Feature requests, issues & status chat',ICONS.add_task],
+      ['requests','Requests', reqUnreadCount()? reqUnreadCount()+' unread update'+(reqUnreadCount()===1?'':'s') : 'Feature requests, issues & status chat',ICONS.add_task, reqUnreadCount()],
+      ['admnotices','Admin Notices','View past notices & replies',ICONS.clock],
       ['reviews','Reviews','Rate each feature of the app',ICONS.star],
       ['guide','App Guide','Replay the quick walkthrough',ICONS.goal],
     ]],
@@ -7460,6 +7480,7 @@ function renderMore(){
     else if(k==='privacy'||k==='terms') window.open('legal.html#'+k,'_blank','noopener');
     else if(k==='contact') location.href='mailto:jeettracker@gmail.com?subject=JEE%20Tracker';
     else if(k==='deadlines') openDeadlinePanel();
+    else if(k==='admnotices') openAdminNoticesHistory();
     else if(k==='guide') onbStart(true);
     else if(k==='invite') shareInvite();
     else if(k==='group'){ BOARD_TAB='group'; switchView('board'); }
@@ -7743,7 +7764,10 @@ async function renderGroupBoard(root){
   fbDb.collection('groups').doc(g.code).get().then(gs=>{
     const ob=document.getElementById('gbOwnerBox'); if(!ob||!gs.exists) return;
     if(gs.data().owner===fbUid){
-      ob.innerHTML='<button type="button" class="btn secondary block" style="color:var(--red)" onclick="gbRequestDeleteModal()">Request group deletion</button>';
+      const pend=_reqList.find(r=>r.category==='Group Delete'&&r.groupCode===g.code&&r.status==='Pending');
+      ob.innerHTML = pend
+        ? '<div class="rq-st Pending" style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:12px"><span>Deletion requested · Pending admin approval</span><button type="button" class="btn ghost sm" onclick="switchView(\'requests\')" style="padding:2px 8px">View</button></div>'
+        : '<button type="button" class="btn secondary block" style="color:var(--red)" onclick="gbRequestDeleteModal()">Request group deletion</button>';
     }
   }).catch(()=>{});
   await gbPush();
@@ -7809,7 +7833,7 @@ function consentShow(done){
     <p style="color:var(--ink-soft);margin:10px 0 18px">JEE Tracker is made for students, and many of you are under 18. Please confirm both points to continue.</p>
     <label class="cns-row"><input type="checkbox" id="cns1"><span>I am 18 or older, or my parent or guardian knows about and agrees to my using JEE Tracker.</span></label>
     <label class="cns-row" style="margin-top:10px"><input type="checkbox" id="cns2"><span>I agree to the <a href="legal.html#terms" target="_blank" rel="noopener">Terms of Use</a> and I consent to my personal data being used as described in the <a href="legal.html#privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
-    <p class="cns-note">We save the version of the Terms, the date and time and your confirmation with your account. You can delete your account any time in Settings.</p>
+    <p class="cns-note">Your display name, weekly Study Timer time and “Studying now” status are shown on the weekly leaderboard (you can use a nickname in Profile). We save the version, date/time and your confirmation with your account. You can delete your account any time in Settings.</p>
   </div>
   <div class="onb-foot"><button type="button" class="btn block" id="cnsGo" disabled>Agree and continue</button><button type="button" class="onb-link" id="cnsOut">I do not agree, log out</button></div>`;
   document.body.appendChild(o); document.body.style.overflow='hidden';
@@ -8004,6 +8028,37 @@ const REVIEW_FEATURES=[
   ['design','Design & Speed']
 ];
 let _reqUnsub=null, _reqList=[];
+function reqUnreadCount(){ return _reqList.filter(r=>r.sRead===false).length; }
+function startReqListener(){
+  if(_reqUnsub||!fbDb||!fbUid) return;
+  _reqUnsub=fbDb.collection('requests').where('uid','==',fbUid).onSnapshot(sn=>{
+    _reqList=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.updated||0)-(a.updated||0));
+    updateNotifDot();
+    if(CURRENT_VIEW==='requests') drawRequestsList();
+    else if(CURRENT_VIEW==='more') renderMore();
+    else if(CURRENT_VIEW==='board' && BOARD_TAB==='group') renderBoard();
+  },()=>{});
+}
+async function openAdminNoticesHistory(){
+  if(!fbDb||!fbUid){ toast('Log in to view notices'); return; }
+  openModal('<div class="modal-head"><h3>Admin Notices</h3><button class="modal-close" onclick="closeModal()">&times;</button></div><p class="muted">Loading…</p>');
+  try{
+    const sn=await fbDb.collection('notices').where('uid','==',fbUid).get();
+    const list=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.updated||0)-(a.updated||0));
+    if(!list.length){ openModal('<div class="modal-head"><h3>Admin Notices</h3><button class="modal-close" onclick="closeModal()">&times;</button></div><p class="muted">No notices from admin yet.</p>'); return; }
+    openModal(`<div class="modal-head"><h3>Admin Notices</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+      ${list.map(n=>`<div class="rq-card"><b>${esc(n.title||'Notice')}</b><div class="muted" style="margin-bottom:6px">${new Date(n.updated||n.created||Date.now()).toLocaleString()}</div>
+        ${(n.thread||[]).map(m=>`<div class="rq-msg ${m.from==='student'?'me':''}">${esc(m.text)}<small>${m.from==='admin'?'Admin':'You'} · ${new Date(m.t).toLocaleString()}</small></div>`).join('')}
+        <div style="display:flex;gap:8px;margin-top:8px"><input data-nhi="${n.id}" placeholder="Write a reply…" style="flex:1;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper-2);color:var(--ink)"><button type="button" class="btn sm" data-nhs="${n.id}">Send</button></div>
+      </div>`).join('')}`);
+    $all('[data-nhs]', $('#modalBody')).forEach(b=>b.addEventListener('click', async ()=>{
+      const id=b.dataset.nhs, inp=$('#modalBody').querySelector(`[data-nhi="${id}"]`), txt=(inp?.value||'').trim();
+      if(!txt) return;
+      try{ await fbDb.collection('notices').doc(id).update({thread:firebase.firestore.FieldValue.arrayUnion({from:'student',text:txt,t:Date.now()}),updated:Date.now(),sRead:true,aRead:false}); toast('Reply sent'); openAdminNoticesHistory(); }
+      catch(e){ toast('Could not send reply'); }
+    }));
+  }catch(e){ openModal('<div class="modal-head"><h3>Admin Notices</h3><button class="modal-close" onclick="closeModal()">&times;</button></div><p class="muted">Could not load notices.</p>'); }
+}
 function reqStatusCls(s){ return String(s||'Pending').replace(/\s+/g,''); }
 function renderRequests(){
   const v=view('requests');
@@ -8014,12 +8069,8 @@ function renderRequests(){
       <button type="button" class="btn sm" onclick="openNewRequestModal()">+ New</button>
     </div>
     <div id="reqListBox"><div class="hx-card muted">Loading requests…</div></div>`;
-  if(!_reqUnsub){
-    _reqUnsub=fbDb.collection('requests').where('uid','==',fbUid).onSnapshot(sn=>{
-      _reqList=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.updated||0)-(a.updated||0));
-      if(CURRENT_VIEW==='requests') drawRequestsList();
-    },e=>{ const b=$('#reqListBox'); if(b) b.innerHTML='<div class="hx-card muted">Could not load requests. Check Firestore rules.</div>'; });
-  } else drawRequestsList();
+  startReqListener();
+  drawRequestsList();
 }
 function drawRequestsList(){
   const box=$('#reqListBox'); if(!box) return;
@@ -8216,7 +8267,7 @@ function pageHero(id){
       ${chips([chip(od,'overdue'),chip(all.filter(r=>!r.completed).length,'pending'),chip(all.filter(r=>r.completed).length,'done')])}`;
   } else {
     const o=overallSyllabusPct();
-    h=`<div class="pgb-top"><div class="pgb-l"><small>Syllabus done</small><div class="pgb-big">${o}%<i>${DATA.chapters.filter(c=>c.status==='Completed'||c.status==='Revised').length}/${DATA.chapters.length} chapters</i></div></div></div>
+    const ac=activeChapters(); h=`<div class="pgb-top"><div class="pgb-l"><small>Syllabus done</small><div class="pgb-big">${o}%<i>${ac.filter(c=>c.status==='Completed'||c.status==='Revised').length}/${ac.length} chapters</i></div></div></div>
       <div class="pgb-sj">${['Physics','Chemistry','Mathematics'].map(sb=>{const q=chapterCompletionPct(sb);return `<div><em>${sb}</em><u><i style="width:${q}%"></i></u><b>${q}%</b></div>`;}).join('')}</div>`;
   }
   v.insertAdjacentHTML('afterbegin',`<div class="pg-banner">${h}</div>`);
