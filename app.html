@@ -7016,9 +7016,10 @@ function autoSaveTimerSession(minutes, keepLink){
     if(lb.kind==='Revision') type='Revision'; else if(lb.kind==='Test') type='Mock'; else if(lb.kind==='Practice') type='Practice';
   }
   const segs = splitMinutesAcrossDays(minutes), ids = [];
+  let _cur = Date.now();
   updateData(d=>{
     segs.forEach((sg,i)=>{
-      const ses = {id:uid(), date:sg.date, minutes:sg.minutes, subject, chapter, type, src:'timer'};
+      const ses = {id:uid(), date:sg.date, minutes:sg.minutes, subject, chapter, type, src:'timer', end:_cur, start:_cur-sg.minutes*60000}; _cur -= sg.minutes*60000;
       d.studySessions.push(ses); ids.push(ses.id);
       if(i===0) sessionRevisionDone(d, ses);
     });
@@ -8068,6 +8069,39 @@ renderChapters=(f=>function(){ const r=f.apply(this,arguments); pageHero('chapte
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 window.addEventListener('error',e=>console.error('[app-error]',e.message,e.filename,e.lineno));
 window.addEventListener('unhandledrejection',e=>console.error('[app-promise]',e.reason));
+</script>
+
+<script>
+/* Admin notices: popup + reply. Waits for login, then listens to this student's notices. */
+(function(){
+  var started=false,box;
+  function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function show(n){
+    if(box) box.remove();
+    box=document.createElement('div');
+    box.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+    box.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#1E1512);border-radius:20px;padding:20px;width:100%;max-width:380px;max-height:85vh;overflow:auto;font:14px/1.45 Inter,system-ui,sans-serif"><b style="font-size:16px">'+esc(n.title)+'</b><div style="margin:10px 0">'+
+      n.thread.map(function(m){var a=m.from==='admin';return '<div style="margin:6px 0;padding:9px 12px;border-radius:14px;background:'+(a?'var(--accent-tint,#DCE5FB)':'var(--accent,#2F55D4)')+';color:'+(a?'var(--ink,#1E1512)':'#fff')+';margin-'+(a?'right':'left')+':24px">'+esc(m.text)+'</div>'}).join('')+
+      '</div><input id="adm-r" placeholder="Write a reply" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line,#E8E2DD);background:var(--paper-2,#F6F4F2);color:inherit;border-radius:12px;margin-bottom:12px"><div style="display:flex;gap:8px;justify-content:flex-end"><button id="adm-c" style="padding:9px 16px;border-radius:14px;border:1px solid var(--line,#E8E2DD);background:none;color:inherit;font-weight:600">Close</button><button id="adm-s" style="padding:9px 16px;border-radius:14px;border:0;background:var(--accent,#2F55D4);color:#fff;font-weight:600">Send reply</button></div></div>';
+    document.body.appendChild(box);
+    var ref=fbDb.collection('notices').doc(n.id);
+    ref.update({sRead:true}).catch(function(){});
+    box.querySelector('#adm-c').onclick=function(){box.remove();box=null};
+    box.querySelector('#adm-s').onclick=function(){
+      var t=box.querySelector('#adm-r').value.trim(); if(!t) return;
+      ref.update({thread:firebase.firestore.FieldValue.arrayUnion({from:'student',text:t,t:Date.now()}),updated:Date.now(),aRead:false}).then(function(){box.remove();box=null;try{toast('Reply sent')}catch(e){}}).catch(function(){try{toast('Could not send reply')}catch(e){}});
+    };
+  }
+  setInterval(function(){
+    if(started||typeof fbReady==='undefined'||!fbReady||!fbDb||!fbUid) return;
+    started=true;
+    fbDb.collection('notices').where('uid','==',fbUid).onSnapshot(function(s){
+      var list=s.docs.map(function(d){var x=d.data();x.id=d.id;return x}).filter(function(n){return !n.sRead}).sort(function(a,b){return a.updated-b.updated});
+      if(list.length) show(list[list.length-1]);
+      else if(box&&!box.querySelector('#adm-r').value){ /* keep open while typing */ }
+    },function(){});
+  },1500);
+})();
 </script>
 </body>
 </html>
