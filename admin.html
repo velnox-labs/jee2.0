@@ -199,6 +199,107 @@ const ADMINS=['jeettracker@gmail.com'];
 firebase.initializeApp(CFG);const auth=firebase.auth(),db=firebase.firestore();
 
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const S={users:{},lb:[],groups:[],notices:[],requests:[],reviews:[],tab:'overview',open:null,q:'',sort:'week',flt:'all',nflt:'all',rflt:'all',sel:new Set()};
+const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const dur=m=>{m=Math.round(+m||0);return Math.floor(m/60)+'h '+pad(m%60)+'m'};
+const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+const dayAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return ymd(d)};
+const gap=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
+const pct=(a,b)=>b>0?Math.round(a*100/b):0;
+const num=x=>x==null||x===''?'—':x;
+function weekStart(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+
+function ask(title,fields,ok='Save'){return new Promise(res=>{const f=$('#mf');
+ f.innerHTML=`<h3 style="margin:0 0 6px">${esc(title)}</none}
+details.card.sec>summary:hover{background:var(--paper-2)}
+details.card.sec>summary small{font-size:12px;font-weight:500;color:var(--ink-soft)}
+details.card.sec[open]>summary{border-bottom:1px solid var(--line)}
+details.card.sec>.sec-body{padding:14px 16px 16px}
+.st.sel{border-color:var(--accent);box-shadow:0 0 0 2px rgba(var(--accent-rgb),.22)}
+.st .chk{width:18px;height:18px;accent-color:var(--accent);cursor:pointer;flex:0 0 auto;margin:0}
+.pill-btn{border:1px solid var(--line);background:var(--paper-2);color:var(--ink-soft);border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer}
+.pill-btn.on{background:var(--green-tint);color:var(--green);border-color:transparent}
+.bulk{background:var(--accent-tint);border:1px solid var(--accent);border-radius:18px;padding:10px 14px;margin-bottom:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* notices */
+.msg{padding:9px 12px;border-radius:16px;margin:6px 0;max-width:85%;background:var(--paper-2)}
+.msg.a{background:var(--accent-tint);margin-left:auto}.msg small{display:block;color:var(--ink-soft);font-size:11px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:6px}
+
+/* modal, toast */
+#md{position:fixed;inset:0;background:rgba(8,14,34,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:60;padding:14px}
+#mf{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;width:100%;max-width:420px;max-height:90vh;overflow:auto;box-shadow:0 24px 60px rgba(8,14,34,.35)}
+#mf label{display:block;margin:10px 0 4px;color:var(--ink-soft);font-size:12px;font-weight:600}
+#mf select{width:100%}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.sw button{width:36px;height:36px;border-radius:50%;padding:0;border:3px solid transparent}.sw button.on{border-color:var(--ink)}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;display:none;z-index:70;font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+@media (max-width:520px){header h1{font-size:19px}.hero h2{font-size:19px}}
+</style></head><body>
+
+<div id="login"><div class="box"><div class="logo">J</div><h1>JEE <b>Tracker</b></h1><p>Admin sign in</p>
+<input id="em" type="email" placeholder="Admin email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+<button class="p" id="go" style="width:100%">Sign in</button><p id="le" style="color:var(--red);margin:10px 0 0"></p></div></div>
+
+<div id="app" hidden>
+<header><div class="hrow"><h1>JEE <b>Tracker</b><em>Admin</em></h1><span class="sp"></span><button class="ib" id="rf">Refresh</button><button class="ib" id="lk">Look</button><button class="ib" id="out">Sign out</button></div><nav id="nav"></nav></header>
+<main id="v"></main></div>
+<div id="md"><form id="mf"></form></div><div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+<script>
+/* ===== Same look system as the student app (accents + light / dark / black) ===== */
+const ACCENTS={
+ royal:{name:'Royal',fill:'#2F55D4',deep:'#2443B0',text:'#2443B0',textDk:'#9DB4FF',light:'#6C8CF0',a2:'#4A74E6',a3:'#2443B0',a4:'#1B3280',tint:'#DCE5FB',tile:'#E4EBFB',hero:'#0B1630',glow:'#1E3A8A',heroAcc:'#A9C0FF',rgb:'47,85,212',dk:{paper:'#090E1C',paper2:'#0F1630',card:'#131B38',line:'#232D52',tile:'#1A2448',tint:'#1B2A5C'}},
+ coral:{name:'Coral',fill:'#CC492B',deep:'#A83A20',text:'#B83C1B',textDk:'#F4896A',light:'#E8643F',a2:'#E26A3D',a3:'#A83A20',a4:'#7A3A2A',tint:'#F7DDD3',tile:'#F4D5CB',hero:'#2B1511',glow:'#5E2B1F',heroAcc:'#FF8F66',rgb:'204,73,43',dk:{paper:'#150D0B',paper2:'#1E1411',card:'#241816',line:'#35251F',tile:'#2E1D18',tint:'#3A1F18'}},
+ blue:{name:'Blue',fill:'#2F5FD0',deep:'#234EB5',text:'#234EB5',textDk:'#8FB0FF',light:'#6C93F0',a2:'#4C86E8',a3:'#234EB5',a4:'#1E3A80',tint:'#CBD9F5',tile:'#D6E1F7',hero:'#0F1B3D',glow:'#243E86',heroAcc:'#B8CCFF',rgb:'47,95,208',dk:{paper:'#0B1020',paper2:'#121830',card:'#161D38',line:'#26304F',tile:'#1C2646',tint:'#1B2A55'}},
+ green:{name:'Green',fill:'#1F7A50',deep:'#176B44',text:'#176B44',textDk:'#5FD29A',light:'#3FA876',a2:'#2E9B66',a3:'#176B44',a4:'#0F4D30',tint:'#C4E3D2',tile:'#CFE8DA',hero:'#0E2A1E',glow:'#1E5A3F',heroAcc:'#7FE0B2',rgb:'31,122,80',dk:{paper:'#08140F',paper2:'#0F1D16',card:'#13241B',line:'#1F3A2C',tile:'#183225',tint:'#173A2A'}},
+ purple:{name:'Purple',fill:'#7141C8',deep:'#5F32B0',text:'#5F32B0',textDk:'#C0A4FF',light:'#9B72E6',a2:'#8F63DC',a3:'#5F32B0',a4:'#43237F',tint:'#D9CCF3',tile:'#E0D5F6',hero:'#1E1236',glow:'#47288A',heroAcc:'#D0B8FF',rgb:'113,65,200',dk:{paper:'#100B1C',paper2:'#181128',card:'#1D1530',line:'#2F2548',tile:'#261C3F',tint:'#2C2050'}}
+};
+Object.assign(ACCENTS,{
+ teal:{name:'Teal',fill:'#0E8A8A',deep:'#0A6F6F',text:'#0A6F6F',textDk:'#6FE0DA',light:'#35B3AE',a2:'#1FA39C',a3:'#0A6F6F',a4:'#075252',tint:'#CBEBE8',tile:'#D5F0ED',hero:'#082B2B',glow:'#0F5F5C',heroAcc:'#8FEDE5',rgb:'14,138,138',dk:{paper:'#071414',paper2:'#0D1E1E',card:'#112626',line:'#1D3B3B',tile:'#163030',tint:'#143B3A'}},
+ rose:{name:'Rose',fill:'#C2275B',deep:'#A11C49',text:'#A11C49',textDk:'#FF9CBC',light:'#E0568A',a2:'#D6457A',a3:'#A11C49',a4:'#721133',tint:'#F8D3E0',tile:'#F9DCE6',hero:'#2E0B18',glow:'#6E1A3A',heroAcc:'#FFA6C4',rgb:'194,39,91',dk:{paper:'#14090D',paper2:'#1F0F15',card:'#26131B',line:'#3A1E29',tile:'#2F1822',tint:'#3D1A28'}},
+ gold:{name:'Gold',fill:'#A86B12',deep:'#8A560B',text:'#8A560B',textDk:'#F2C46A',light:'#D9A441',a2:'#C98A2B',a3:'#8A560B',a4:'#6B440A',tint:'#F6E6C6',tile:'#F8EBD0',hero:'#14110A',glow:'#4A3A12',heroAcc:'#F2C46A',rgb:'168,107,18',dk:{paper:'#0E0C08',paper2:'#17140D',card:'#1D1911',line:'#322B1A',tile:'#251F13',tint:'#33290F'}}
+});
+Object.assign(ACCENTS,{
+ pw:{name:'PW Blue',fill:'#5A4BDA',deep:'#4838C0',text:'#4838C0',textDk:'#B3AAFF',light:'#8479EE',a2:'#6E60E6',a3:'#4838C0',a4:'#352A94',tint:'#E1DEFA',tile:'#E8E6FB',hero:'#231B6B',glow:'#4A3DB8',heroAcc:'#C4BEFF',rgb:'90,75,218',dk:{paper:'#0D0B1C',paper2:'#141129',card:'#191536',line:'#2A2550',tile:'#201B42',tint:'#2A2360'}},
+ wa:{name:'WhatsApp',fill:'#128C7E',deep:'#075E54',text:'#075E54',textDk:'#5FD8B0',light:'#25D366',a2:'#1FA67A',a3:'#075E54',a4:'#054740',tint:'#D4F1E4',tile:'#DDF4E8',hero:'#075E54',glow:'#128C7E',heroAcc:'#A6F2CE',rgb:'18,140,126',dk:{paper:'#0B141A',paper2:'#111B21',card:'#1F2C34',line:'#2A3942',tile:'#202C33',tint:'#12372F'}}
+});
+
+function applyLooks(theme,accent){
+  const A=ACCENTS[accent]||ACCENTS.royal,r=document.documentElement,st=r.style,dark=theme==='dark'||theme==='black';
+  r.setAttribute('data-theme',dark?'dark':'light');
+  if(theme==='black')r.setAttribute('data-oled','1');else r.removeAttribute('data-oled');
+  const set=(k,v)=>st.setProperty(k,v);
+  set('--accent',A.fill);set('--accent-deep',A.deep);set('--accent-ink',dark?A.textDk:A.text);set('--accent-rgb',A.rgb);set('--hero',A.hero);set('--hero-glow',A.glow);set('--hero-acc',A.heroAcc);
+  const dk=Object.assign({},A.dk);if(theme==='black')Object.assign(dk,{paper:'#000000',paper2:'#0A0A0A',card:'#121212',line:'#262626',tile:'#1C1C1C'});
+  if(dark){set('--paper',dk.paper);set('--paper-2',dk.paper2);set('--card',dk.card);set('--line',dk.line);set('--tile',dk.tile);set('--accent-tint',dk.tint)}
+  else{['--paper','--paper-2','--card','--line'].forEach(k=>st.removeProperty(k));set('--tile',A.tile);set('--accent-tint',A.tint)}
+  const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute('content',dark?dk.paper:A.hero);
+}
+const LOOK={t:'light',a:'royal'};
+try{LOOK.t=localStorage.getItem('jeeAdminTheme')||'light';LOOK.a=localStorage.getItem('jeeAdminAccent')||'royal'}catch(e){}
+applyLooks(LOOK.t,LOOK.a);
+
+/* ===== Firebase (this file is fully standalone: it does not need app.html) ===== */
+const CFG={
+  apiKey:"AIzaSyDeqgWmnjwLzgBtUxJEQ2nm4-RFjr5CVx4",
+  authDomain:"jee-tracker-27722.firebaseapp.com",
+  projectId:"jee-tracker-27722",
+  storageBucket:"jee-tracker-27722.firebasestorage.app",
+  messagingSenderId:"1053298189603",
+  appId:"1:1053298189603:web:c0183fc01b6091953b5896"
+};
+/* Only these emails get in. Keep the same list in your Firestore rules. */
+const ADMINS=['jeettracker@gmail.com'];
+firebase.initializeApp(CFG);const auth=firebase.auth(),db=firebase.firestore();
+
+const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const S={users:{},lb:[],groups:[],notices:[],tab:'overview',open:null,q:'',sort:'week',flt:'all',nflt:'all',sel:new Set()};
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
