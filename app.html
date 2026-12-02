@@ -7480,6 +7480,7 @@ async function gbPush(){
   try{ await fbDb.collection('groups').doc(g.code).collection('members').doc(fbUid).set({name:lbMyName(), weekMinutes:lbWeekMinutes(), updated:Date.now(), live:liveStamp()}); }
   catch(e){ window._gbPushErr=(e&&e.code)||'error'; console.error('Group board update failed', e); }
   gbLegacyClean();
+  gbSyncTotal();
 }
 /* One-time: remove this user's entry from the old, publicly listable 'gboards' collection. */
 function gbLegacyClean(){ try{ const k='jt_gb_legacy_'+fbUid; if(localStorage.getItem(k)) return; localStorage.setItem(k,'1'); fbDb.collection('gboards').doc(fbUid).delete().catch(()=>{}); }catch(e){} }
@@ -7593,21 +7594,81 @@ async function gbHomeFill(){
     e2.innerHTML=i>=0?`You are <b style="color:var(--ink)">#${i+1}</b> of ${rows.length} · ${lbFmt(rows[i].m)}${i>0?`<br>Study <b>${lbFmt(rows[i-1].m-rows[i].m+1)}</b> more to pass ${esc(rows[i-1].name||'the next person')}`:'<br>You lead the group. Keep going!'}`:'Study with the timer to appear in your group.';
   }catch(e){}
 }
+/* ---------- Top study groups (names only: the group code/id is never shown in the UI) ---------- */
+var _gbTop=[], _gbOpen=null;
+async function gbWriteTotal(rows){
+  const g=grpState(); if(!g||!fbDb||!fbUid) return;
+  try{ await fbDb.collection('groups').doc(g.code).update({weekTotal:rows.reduce((a,r)=>a+r.m,0), memberCount:rows.length, weekOf:lbWeekStart(), totalAt:Date.now()}); }
+  catch(e){ console.error('Group total update failed', e); }
+}
+async function gbSyncTotal(){
+  const g=grpState(); if(!g||!fbDb||!fbUid) return;
+  try{
+    const k='jt_gt_'+g.code; if(Date.now()-Number(localStorage.getItem(k)||0)<600000) return;
+    localStorage.setItem(k,String(Date.now()));
+    await gbWriteTotal(await gbRows(true));
+  }catch(e){ console.error(e); }
+}
+async function gbTopFill(){
+  const el=document.getElementById('gbTop'); if(!el) return;
+  el.innerHTML='<div class="lb-card"><div class="gs-h"><b>🏆 Top study groups</b><span>This week</span></div><p class="muted" style="padding:6px 0">Loading…</p></div>';
+  try{
+    const snap=await fbDb.collection('groups').orderBy('weekTotal','desc').limit(30).get();
+    const wk=lbWeekStart(), arr=[];
+    snap.forEach(d=>{ const v=d.data(); if(v.weekOf===wk && Number(v.weekTotal)>0) arr.push({id:d.id,name:String(v.name||'Study group'),t:Number(v.weekTotal)||0,n:Number(v.memberCount)||0}); });
+    _gbTop=arr.slice(0,10);
+    const mine=grpState()?grpState().code:'';
+    const row=(r,i)=>`<div class="lb-row ${r.id===mine?'me':''}" role="button" tabindex="0" style="cursor:pointer" onclick="gbTopOpen(${i})" onkeydown="if(event.key==='Enter')gbTopOpen(${i})"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm">${esc(r.name)}${r.id===mine?' (your group)':''}<span class="muted" style="display:block;font-size:12px;font-weight:500">${r.n} member${r.n===1?'':'s'}</span></span><span>${lbFmt(r.t)}</span><span aria-hidden="true" style="color:var(--ink-soft)">›</span></div>`;
+    const e2=document.getElementById('gbTop'); if(!e2) return;
+    e2.innerHTML=`<div class="lb-card" style="padding:6px 16px"><div class="gs-h" style="padding-top:10px"><b>🏆 Top study groups</b><span>This week</span></div>${_gbTop.length?_gbTop.map(row).join(''):'<p class="muted" style="padding:10px 0">No group has studied yet this week.</p>'}</div><p class="lb-note">Tap a group to see its full leaderboard. Group codes are private.</p>`;
+  }catch(e){ console.error(e); const e2=document.getElementById('gbTop'); if(e2) e2.innerHTML='<div class="lb-card"><b>🏆 Top study groups</b><p class="muted" style="padding:8px 0 0">Could not load top groups'+((e&&e.code==='permission-denied')?' (permission denied). The Firestore rules need to be updated and published.':'. Check your connection.')+'</p></div>'; }
+}
+async function gbTopOpen(i){
+  const t=_gbTop[i]; if(!t) return; _gbOpen=t;
+  openModal(`<div class="modal-head"><h3>${esc(t.name)}</h3><button class="modal-close" onclick="closeModal()">&times;</button></div><p class="muted">Loading leaderboard…</p>`);
+  try{
+    const snap=await fbDb.collection('groups').doc(t.id).collection('members').limit(100).get();
+    const ws=new Date(lbWeekStart()+'T00:00:00').getTime(), rows=[];
+    snap.forEach(d=>{ const v=d.data(); if(Number(v.updated)>=ws) rows.push({id:d.id,name:v.name,m:Number(v.weekMinutes)||0,live:Number(v.live)||0}); });
+    rows.sort((a,b)=>b.m-a.m);
+    const isMember=!!(grpState()&&grpState().code===t.id);
+    const row=(r,k)=>`<div class="lb-row ${r.id===fbUid?'me':''}"><span class="rk">${k<3?['🥇','🥈','🥉'][k]:k+1}</span><span class="nm">${esc(r.name||'Student')}${r.id===fbUid?' (you)':''}${liveBadge(r)}</span><span>${lbFmt(r.m)}</span></div>`;
+    const joinBox=isMember
+      ? `<div class="lb-card" style="margin:12px 0 0"><b>✅ You are a member of this group</b></div>`
+      : `<div class="lb-card" style="margin:12px 0 0"><b>Join this group</b><div style="display:flex;gap:8px;margin-top:10px"><input id="gbTopCode" maxlength="8" placeholder="Enter code" style="flex:1;min-width:0;text-transform:uppercase"><button class="btn" style="width:auto;margin:0" onclick="gbTopJoin()">Join</button></div></div>`;
+    openModal(`<div class="modal-head"><h3>${esc(t.name)}</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+     <p class="muted" style="margin-bottom:8px">${rows.length} member${rows.length===1?'':'s'} · ${lbFmt(rows.reduce((a,r)=>a+r.m,0))} this week</p>
+     <div style="max-height:45vh;overflow:auto">${rows.length?rows.map(row).join(''):'<p class="muted" style="padding:10px 0">No one has studied yet this week.</p>'}</div>
+     <p class="lb-note">🔒 The code of this group can only be given by a member of this group. You become a member only when a member gives you the code and you enter it here.</p>
+     ${joinBox}`);
+  }catch(e){ console.error(e); openModal(`<div class="modal-head"><h3>${esc(t.name)}</h3><button class="modal-close" onclick="closeModal()">&times;</button></div><p class="muted">Could not load this leaderboard${(e&&e.code==='permission-denied')?' (permission denied). The Firestore rules need to be updated and published.':'. Check your connection.'}</p>`); }
+}
+function gbTopJoin(){
+  const t=_gbOpen; if(!t) return;
+  const c=(document.getElementById('gbTopCode').value||'').trim().toUpperCase();
+  if(!/^[A-Z0-9]{4,8}$/.test(c)){ toast('Enter a valid code'); return; }
+  if(c!==t.id){ toast('This code does not match this group'); return; }
+  gbPreviewJoin(c);
+}
 async function renderGroupBoard(root){
   const g=grpState();
   if(!g){
     root.innerHTML=`<div class="lb-card promo"><h3 style="font-size:19px">👥 Study with friends</h3><p>Create a private group for your friends or class. Only members see the ranking, and it resets every Monday.</p><button class="btn block" onclick="gbCreateModal()">Create a group</button></div>
      <div class="lb-card"><b>Have an invite code?</b><div style="display:flex;gap:8px;margin-top:10px"><input id="gbCode" maxlength="8" placeholder="Enter code" style="flex:1;min-width:0;text-transform:uppercase"><button class="btn" style="width:auto;margin:0" onclick="gbJoinCode()">Join</button></div></div>
-     <p class="lb-note">Members see each other's name, weekly study time and whether the Study Timer is running.</p>`;
+     <p class="lb-note">Members see each other's name, weekly study time and whether the Study Timer is running.</p>
+     <div id="gbTop"></div>`;
+    gbTopFill();
     return;
   }
   root.innerHTML=`<div class="lb-card"><div class="gs-h"><b>👥 ${esc(g.name)}</b><span>Code ${esc(g.code)}</span></div><div id="gbMe" class="muted">Loading your rank…</div><button class="btn block" style="margin-top:12px" onclick="gbInviteModal()">Invite friends</button></div>
    <div class="lb-card" id="gbList" style="padding:6px 16px"><p class="muted" style="padding:10px 0">Loading…</p></div>
+   <div id="gbTop"></div>
    <p class="lb-note">⏱️ Only time recorded with the Study Timer counts. Resets every Monday. <a href="#" onclick="gbLeave();return false" style="color:var(--indigo)">Leave group</a></p>`;
   await gbPush();
   const box=document.getElementById('gbList'); if(!box) return;
   try{
     const rows=await gbRows(true);
+    gbWriteTotal(rows).then(gbTopFill,gbTopFill);
     const row=(r,i)=>`<div class="lb-row ${r.id===fbUid?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm">${esc(r.name||'Student')}${r.id===fbUid?' (you)':''}${liveBadge(r)}</span><span>${lbFmt(r.m)}</span></div>`;
     box.innerHTML=rows.length?rows.map(row).join(''):'<p class="muted" style="padding:10px 0">No one has studied yet this week. Be the first!</p>';
     const lc=liveCountHtml(rows); if(lc){ const m0=document.getElementById('gbMe'); if(m0) m0.insertAdjacentHTML('afterend',lc); }
