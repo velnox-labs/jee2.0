@@ -278,7 +278,6 @@ body.nofab .fab-alert{bottom:28px;}}
 .badge.notstarted{background:var(--paper-2); color:var(--slate);}
 .badge.revised{background:var(--amber-tint); color:var(--amber);}
 .badge.overdue{background:var(--red-tint); color:var(--red);}
-.badge.weak{background:var(--red-tint); color:var(--red);}
 .badge.duetoday{background:var(--amber-tint); color:var(--amber);}
 .badge.upcoming{background:var(--indigo-tint); color:var(--indigo);}
 .badge.weak{background:var(--red-tint); color:var(--red);}
@@ -2248,6 +2247,7 @@ async function deleteAccount(){
     if(g) await quiet(fbDb.collection('groups').doc(g.code).collection('members').doc(me).delete());
     await quiet(fbDb.collection('leaderboard').doc(me).delete());
     await quiet(fbDb.collection('gboards').doc(me).delete());
+    try{ const ns=await fbDb.collection('notices').where('uid','==',me).get(); for(const d of ns.docs) await quiet(d.ref.delete()); }catch(e){}
     const ge = googleEmail(); if(ge) await quiet(fbDb.collection('emails').doc(await emailKey(ge)).delete());
     await fbDb.collection('users').doc(me).delete();
     await u.delete();
@@ -2633,7 +2633,6 @@ function defaultData(){
       jeeAdvancedDate: (new Date('2027-05-23T00:00:00')>new Date() ? '2027-05-23' : nextJuneDate(30)),
       dailyStudyHours: 6,
       dailyQuestionTarget: 60,
-      dailyTaskTarget: 4,
       dailyRevisionTarget: 2,
       pomodoroMinutes: 25,
       pomodoroBreak: 5,
@@ -4566,8 +4565,7 @@ function renderHome(){
     <div class="hd-head"><div class="hx-h" style="margin:0">Syllabus</div><span class="hd-more">${overall}% done</span></div>
     <div class="hm-sjs" style="margin-top:12px">${sj('Physics',phy,ACC.fill,'Physics')}${sj('Chemistry',chem,'#2F9E63','Chemistry')}${sj('Maths',math,'#DD9A2E','Mathematics')}</div>
   </div>
-  <div class="hm-sec" style="display:flex;justify-content:space-between;align-items:center">Quick actions</div>
-  <div class="hd-head" style="display:none"><div class="hx-h" style="margin:0">Quick tiles</div><button class="pf-edit" id="qaCustom">Customise</button></div>
+  <div class="hm-sec" style="display:flex;justify-content:space-between;align-items:center"><span>Quick actions</span><button class="pf-edit" id="qaCustom" style="font-size:12px;text-transform:none;letter-spacing:0">Customise</button></div>
   <div class="qa-grid" id="qaGrid" style="margin-bottom:12px"></div>
   ${homeLatestMockCard(lt)}
   `;
@@ -5031,7 +5029,7 @@ function setChapterField(id, field, val){
       // ticks always match the status
       if(val==='Completed' || val==='Revised'){ ch.notesDone = ch.questionsDone = true; }   // PYQs stay as they were
       else if(val==='Not Started'){ ch.notesDone = ch.questionsDone = ch.pyqsDone = false; }
-      else if(val==='Studying' && wasDone){ ch.pyqsDone = false; }
+      else if(val==='Studying' && wasDone){ ch.questionsDone = false; }
     }
     if(field==='notesDone' || field==='questionsDone' || field==='pyqsDone'){
       const all = !!(ch.notesDone && ch.questionsDone);   // PYQs do not decide Completed
@@ -5209,6 +5207,7 @@ function saveNewChapter(){
   const name = $('#nc-name').value.trim();
   if(!name){ toast('Enter a chapter name'); return; }
   const subject = $('#nc-subject').value;
+  if(DATA.chapters.some(c=>c.subject===subject && c.name.trim().toLowerCase()===name.toLowerCase())){ toast('Chapter already exists in this subject'); return; }
   updateData(d=>{
     const order = d.chapters.filter(c=>c.subject===subject).length;
     d.chapters.push({id:uid(), subject, name, status:'Not Started', notesDone:false, questionsDone:false, pyqsDone:false, revisionStatus:'Not Started', confidence:'Average', important:false, weightage:'Medium', completeByDate:null, order});
@@ -5362,7 +5361,9 @@ function savePractice(id){
   const attempted = Number($('#pf-attempted').value)||0;
   const correct = Number($('#pf-correct').value)||0;
   const wrong = Number($('#pf-wrong').value)||0;
+  const timeMinutes = Number($('#pf-time').value)||0;
   if(attempted<=0){ toast('Enter number of questions attempted'); return; }
+  if(correct<0 || wrong<0 || timeMinutes<0){ toast('Values cannot be negative'); return; }
   if(correct+wrong > attempted){ toast('Correct + Wrong cannot exceed Attempted'); return; }
   const payload = {
     date: $('#pf-date').value || todayStr(),
@@ -5370,7 +5371,7 @@ function savePractice(id){
     chapter: $('#pf-chapter').value,
     attempted, correct, wrong,
     unattempted: attempted-correct-wrong,
-    timeMinutes: Number($('#pf-time').value)||0,
+    timeMinutes,
     fromTimer: PRACTICE_FROM_TIMER,
   };
   updateData(d=>{
@@ -5386,8 +5387,8 @@ function savePractice(id){
    ============================================================ */
 let TEST_FILTER = { type:'' };
 
-function subjectAvgFromTests(field){
-  const withVal = DATA.tests.filter(t=>t[field]!=null);
+function subjectAvgFromTests(field, list){
+  const withVal = (list||DATA.tests).filter(t=>t[field]!=null);
   if(!withVal.length) return null;
   return Math.round(withVal.reduce((s,t)=>s+Number(t[field]),0)/withVal.length*10)/10;
 }
@@ -5412,27 +5413,27 @@ function sparklineSvg(values, color){
 function renderTests(){
   let tests = DATA.tests.slice().sort((a,b)=>b.date.localeCompare(a.date));
   if(TEST_FILTER.type) tests = tests.filter(t=>t.type===TEST_FILTER.type);
-  const avgAcc = DATA.tests.length ? Math.round(DATA.tests.reduce((s,t)=>s+testAccuracy(t),0)/DATA.tests.length) : 0;
-  const avgScore = DATA.tests.length ? Math.round(DATA.tests.reduce((s,t)=>s+Number(t.total||0),0)/DATA.tests.length) : 0;
-  const best = DATA.tests.length ? Math.max(...DATA.tests.map(t=>Number(t.total||0))) : 0;
-  const rkTests = DATA.tests.filter(t=>t.percentile!=null && t.percentile!=='' && !isNaN(Number(t.percentile)));
+  const avgAcc = tests.length ? Math.round(tests.reduce((s,t)=>s+testAccuracy(t),0)/tests.length) : 0;
+  const avgScore = tests.length ? Math.round(tests.reduce((s,t)=>s+Number(t.total||0),0)/tests.length) : 0;
+  const best = tests.length ? Math.max(...tests.map(t=>Number(t.total||0))) : 0;
+  const rkTests = tests.filter(t=>t.percentile!=null && t.percentile!=='' && !isNaN(Number(t.percentile)));
   const avgPct = rkTests.length ? rkTests.reduce((a,t)=>a+Number(t.percentile),0)/rkTests.length : null;
   const avgRank = avgPct==null ? null : estRank(avgPct);
   const avgRankCard = avgPct==null ? '' : `<div class="hx-card"><div class="hx-k">Average rank</div><div class="hx-big2">~${avgRank.toLocaleString('en-IN')}</div><div class="hx-extra" style="text-align:left;margin-top:6px;">Avg percentile ${avgPct.toFixed(2)} · out of 17,00,000 candidates · ${rkTests.length} test${rkTests.length>1?'s':''}</div></div>`;
-  const wkTests = DATA.tests.filter(t=>t.date>=addDays(todayStr(),-6)).length;
-  const prevWkTests = DATA.tests.filter(t=>t.date>=addDays(todayStr(),-13)&&t.date<addDays(todayStr(),-6)).length;
-  const withTotalQ = DATA.tests.filter(t=>t.totalQuestions);
+  const wkTests = tests.filter(t=>t.date>=addDays(todayStr(),-6)).length;
+  const prevWkTests = tests.filter(t=>t.date>=addDays(todayStr(),-13)&&t.date<addDays(todayStr(),-6)).length;
+  const withTotalQ = tests.filter(t=>t.totalQuestions);
   const avgAttemptRate = withTotalQ.length ? Math.round(withTotalQ.reduce((s,t)=>s+pct(Number(t.correct||0)+Number(t.wrong||0), t.totalQuestions),0)/withTotalQ.length) : null;
 
   let improvement = null;
-  if(DATA.tests.length>=2){
-    const sorted = [...DATA.tests].sort((a,b)=>a.date.localeCompare(b.date));
+  if(tests.length>=2){
+    const sorted = [...tests].sort((a,b)=>a.date.localeCompare(b.date));
     const prev = sorted[sorted.length-2], last = sorted[sorted.length-1];
     const diff = Number(last.total||0) - Number(prev.total||0);
     improvement = {txt:(diff>=0?'+':'')+diff, col: diff>=0?'#3DBE7E':'#C0302D'};
   }
 
-  const chronological = DATA.tests.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-10);
+  const chronological = tests.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-10);
   const scoreChart = chronological.length>=2 ? `
     <div class="hx-card"><div class="hx-h">Score trend (last ${chronological.length} tests)</div>${sparklineSvg(chronological.map(t=>Number(t.total||0)), 'var(--indigo)')}</div>` : '';
 
@@ -5440,22 +5441,23 @@ function renderTests(){
   const percentileChart = pctTests.length>=2 ? `
     <div class="hx-card"><div class="hx-h">Percentile trend</div>${sparklineSvg(pctTests.map(t=>Number(t.percentile)), 'var(--amber)')}</div>` : '';
 
-  const subjAvgs = {Physics: subjectAvgFromTests('physics'), Chemistry: subjectAvgFromTests('chemistry'), Mathematics: subjectAvgFromTests('maths')};
+  const subjAvgs = {Physics: subjectAvgFromTests('physics', tests), Chemistry: subjectAvgFromTests('chemistry', tests), Mathematics: subjectAvgFromTests('maths', tests)};
   const subjEntries = Object.entries(subjAvgs).filter(([,v])=>v!==null);
   let weakest = null;
   if(subjEntries.length>=2){
     weakest = subjEntries.reduce((a,b)=>a[1]<=b[1]?a:b)[0];
   }
+  const subjScale = TEST_FILTER.type==='JEE Main' ? 100 : Math.max(1, ...subjEntries.map(([,v])=>Math.max(0,v)));
   const subjectAvgCard = subjEntries.length ? `
     <div class="hx-card">
       <div class="hx-h">Average marks by subject</div>
-      ${subjEntries.map(([name,v])=>`<div class="hbar-row"><div class="hb-label">${name}</div><div class="hb-val">${v}</div><div class="hb-track"><div style="width:${Math.min(100,Math.max(0,pct(v,100)))}%; background:${name===weakest?'var(--red)':'var(--indigo)'};"></div></div></div>`).join('')}
-      ${weakest ? `<p class="muted" style="margin-top:8px;">${weakest} has your lowest average across mocks. Spend extra practice time here.</p>` : ''}
+      ${subjEntries.map(([name,v])=>`<div class="hbar-row"><div class="hb-label">${name}</div><div class="hb-val">${v}</div><div class="hb-track"><div style="width:${Math.min(100,Math.max(0,pct(v,subjScale)))}%; background:${name===weakest?'var(--red)':'var(--indigo)'};"></div></div></div>`).join('')}
+      ${weakest ? `<p class="muted" style="margin-top:8px;">${weakest} has your lowest average across ${TEST_FILTER.type||'these'} tests. Spend extra practice time here.</p>` : ''}
     </div>` : '';
 
   const html = `
     <div class="dl-sum" style="margin-bottom:12px;">
-      <div class="dl-tile" style="background:var(--accent)"><b>${DATA.tests.length}</b><span>Tests taken</span></div>
+      <div class="dl-tile" style="background:var(--accent)"><b>${tests.length}</b><span>Tests taken</span></div>
       <div class="dl-tile" style="background:var(--a2)"><b>${avgScore}</b><span>Avg score</span></div>
       <div class="dl-tile" style="background:var(--a3)"><b>${avgAcc}%</b><span>Avg accuracy</span></div>
       <div class="dl-tile" style="background:#3DBE7E"><b>${best}</b><span>Best score</span></div>
@@ -5524,9 +5526,9 @@ function viewTestDetails(id){
       <div class="hx-extra" style="text-align:left;margin-top:6px;">${t.percentile!=null ? t.percentile+' percentile'+(t.percentileEstimated?' (estimated)':'')+(rk?' · Rank ~'+rk.toLocaleString('en-IN'):'') : 'Percentile not available'}</div>
     </div>
     ${hasSubj ? `<div class="dl-sum">
-      ${tile(ACC.fill, t.physics||0, 'Physics')}
-      ${tile(ACC.a2, t.chemistry||0, 'Chemistry')}
-      ${tile('#3DBE7E', t.maths||0, 'Maths')}
+      ${tile(ACC.fill, t.physics!=null?t.physics:'—', 'Physics')}
+      ${tile(ACC.a2, t.chemistry!=null?t.chemistry:'—', 'Chemistry')}
+      ${tile('#3DBE7E', t.maths!=null?t.maths:'—', 'Maths')}
     </div>` : ''}
     <div class="dl-sum">
       ${tile(ACC.a3, testAccuracy(t)+'%', 'Accuracy')}
@@ -5907,26 +5909,10 @@ function renderAnalytics(){
   const questSeries = days7.map(d=>questionsSolvedOn(d));
   const maxHr = Math.max(1, ...studyHrsSeries);
   const maxQ = Math.max(1, ...questSeries);
-  const records = computeRecords();
-
   const thisWeekHrs = sumInRange(studyHoursOn,7), prevWeekHrs = sumInRangeOffset(studyHoursOn,7,7);
   const thisWeekQ = sumInRange(questionsSolvedOn,7), prevWeekQ = sumInRangeOffset(questionsSolvedOn,7,7);
-  const thisWeekTests = DATA.tests.filter(t=>t.date>=addDays(todayStr(),-6)).length;
-  const prevWeekTests = DATA.tests.filter(t=>t.date>=addDays(todayStr(),-13)&&t.date<addDays(todayStr(),-6)).length;
   const thisWeekAcc = avgAccuracyInRange(0,7), prevWeekAcc = avgAccuracyInRange(7,7);
-
-  const testsSorted = [...DATA.tests].sort((a,b)=>a.date.localeCompare(b.date)).slice(-10);
-  const maxMark = Math.max(1, ...testsSorted.map(t=>Number(t.total||0)));
-
-  const subjPerf = ['Physics','Chemistry','Mathematics'].map(s=>{
-    const rel = DATA.tests.filter(t=>t[s.toLowerCase()==='mathematics'?'maths':s.toLowerCase()]!=null);
-    const avg = rel.length ? Math.round(rel.reduce((sum,t)=>sum+Number(t[s.toLowerCase()==='mathematics'?'maths':s.toLowerCase()]||0),0)/rel.length) : 0;
-    return {subject:s, avg};
-  });
-  const maxSubjPerf = Math.max(1, ...subjPerf.map(s=>s.avg));
-
   const revConsistency = last8WeeksRevisionRate();
-  const readiness = readinessScore();
 
   const html = `
   <div class="section-title">This week vs previous week</div>
@@ -6030,7 +6016,8 @@ function avgAccuracyInRange(offset, days){
 function compareCard(label, cur, prev, fmt){
   const f = fmt || (v=>v);
   const diff = cur - prev;
-  const up = diff > 0, flat = diff===0;
+  const diffTxt = f(Math.abs(diff));
+  const up = diff > 0, flat = diff===0 || diffTxt===f(0);
   return `<div class="stat">
     <div class="val">${f(cur)}</div>
     <div class="lbl">${label}</div>
@@ -6196,27 +6183,29 @@ function renderSettings(){
   });
 }
 function saveSettings(){
+  const pos=(v,def,lo,hi)=>{ const n=Number(v); return Number.isFinite(n)&&n>=lo ? Math.min(hi,n) : def; };
   updateData(d=>{
     d.settings.targetExam = $('#st-target').value;
     d.settings.jeeMainDate = $('#st-mainDate').value || d.settings.jeeMainDate;
     d.settings.jeeAdvancedDate = $('#st-advDate').value || d.settings.jeeAdvancedDate;
-    d.settings.dailyStudyHours = Number($('#st-studyHrs').value)||1;
-    d.settings.dailyQuestionTarget = Number($('#st-qTarget').value)||1;
-    d.settings.dailyRevisionTarget = Number($('#st-revTarget').value)||1;
-    d.settings.pomodoroMinutes = Number($('#st-pomo').value)||25;
-    d.settings.pomodoroBreak = Number($('#st-pomoBreak').value)||5;
-    d.settings.pomodoroLongBreak = Number($('#st-pomoLong').value)||15;
+    d.settings.dailyStudyHours = pos($('#st-studyHrs').value, 6, 0.5, 24);
+    d.settings.dailyQuestionTarget = Math.round(pos($('#st-qTarget').value, 60, 1, 1000));
+    d.settings.dailyRevisionTarget = Math.round(pos($('#st-revTarget').value, 2, 1, 50));
+    d.settings.pomodoroMinutes = Math.round(pos($('#st-pomo').value, 25, 1, 180));
+    d.settings.pomodoroBreak = Math.round(pos($('#st-pomoBreak').value, 5, 1, 60));
+    d.settings.pomodoroLongBreak = Math.round(pos($('#st-pomoLong').value, 15, 1, 90));
 
     const parsedIntervals = $('#st-revIntervals').value.split(',')
       .map(v=>parseInt(v.trim(),10)).filter(n=>Number.isFinite(n) && n>0)
       .sort((a,b)=>a-b);
     d.settings.revisionIntervals = parsedIntervals.length ? parsedIntervals : [1,3,7,15];
 
-    d.settings.minStudyMinutesForStreak = Math.max(0, Number($('#st-minStudy').value)||0);
+    d.settings.minStudyMinutesForStreak = Math.round(pos($('#st-minStudy').value, 0, 0, 720));
 
     d.settings.targetCollegeId = $('#st-targetCollege').value;
     d.settings.customCollegeName = $('#st-customCollegeName') ? $('#st-customCollegeName').value.trim() : d.settings.customCollegeName;
-    d.settings.customCollegePercentile = $('#st-customCollegePct') && $('#st-customCollegePct').value!=='' ? Number($('#st-customCollegePct').value) : null;
+    const rawPct = $('#st-customCollegePct') && $('#st-customCollegePct').value!=='' ? Number($('#st-customCollegePct').value) : null;
+    d.settings.customCollegePercentile = (rawPct!==null && Number.isFinite(rawPct)) ? clamp(rawPct, 0, 100) : null;
   });
   applyTheme();
   toast('Settings saved');
@@ -6530,8 +6519,8 @@ function saveSlot(type,id){
   const s=sugInfo(type,id); if(!s) return;
   const date=$('#sl-date').value, start=$('#sl-start').value, dur=Number($('#sl-dur').value)||0;
   if(!date||!start||dur<=0){ toast('Set date, start time and duration'); return; }
-  if(hmToMin(start)+dur>1439){ toast('Slot must end before midnight'); return; }
-  const end=minToHM(hmToMin(start)+dur), ex=linkedBlockFor(type,s.id);
+  if(hmToMin(start)+dur>1440){ toast('Slot must end by midnight'); return; }
+  const end=minToHM(Math.min(1439,hmToMin(start)+dur)), ex=linkedBlockFor(type,s.id);
   updateData(d=>{
     d.timeBlocks=d.timeBlocks||[];
     const payload={title:s.title,kind:s.kind,start,end,subject:s.subject||'',chapter:s.chapter||'',repeat:'once',date,days:[],link:{type:s.type,id:s.id}};
@@ -6597,7 +6586,6 @@ function carryOverBlocks(){
     if(busy || hmToMin(o.end)<=now){ start=findFreeSlot(T,mins); end=minToHM(hmToMin(start)+mins); }
     const c=Object.assign({},o,{id:uid(),date:T,from:T,start,end,doneDates:[],skipDates:[],noAuto:[],carriedTo:null,carriedFrom:o.carriedFrom||o.date});
     DATA.timeBlocks.push(c); o.carriedTo=c.id; moved++;
-    if(o.link && o.link.type==='revision'){ const r=DATA.revisions.find(x=>x.id===o.link.id); if(r && !r.completed && r.dueDate<T) setRevisionDue(r,T); }
   });
   if(moved||changed) saveData();
   return moved;
@@ -6930,9 +6918,13 @@ function refreshManualChapterOptions(){
   $('#ms-chapter').innerHTML = `<option value="">—</option>` + DATA.chapters.filter(c=>c.subject===subj).map(c=>`<option>${esc(c.name)}</option>`).join('');
 }
 function saveManualSession(){
-  const totalMinutes = manualSessionMinutes();
+  const h = Number($('#ms-hours').value)||0, m = Number($('#ms-minutes').value)||0;
+  if(h<0 || m<0){ toast('Hours and minutes cannot be negative'); return; }
+  const totalMinutes = h*60+m;
   if(totalMinutes<=0){ toast('Enter how long you studied'); return; }
+  if(totalMinutes>1440){ toast('A single session cannot exceed 24 hours'); return; }
   const date = $('#ms-date').value || todayStr();
+  if(date > todayStr()){ toast('Cannot log a study session in the future'); return; }
   const subject = $('#ms-subject').value;
   const type = $('#ms-type').value;
   const chapter = type==='Mock' ? '' : $('#ms-chapter').value;
@@ -7008,6 +7000,7 @@ function splitMinutesAcrossDays(minutes, endMs){
   return out;
 }
 /* Saves a finished timer run straight away, so nothing is lost if the details popup is closed. */
+let LAST_TIMER_SIDE = null;
 function autoSaveTimerSession(minutes, keepLink){
   const lb = linkedBlockObj(), link = LINKED_BLOCK;
   let subject='', chapter='', type='Study';
@@ -7016,8 +7009,10 @@ function autoSaveTimerSession(minutes, keepLink){
     if(lb.kind==='Revision') type='Revision'; else if(lb.kind==='Test') type='Mock'; else if(lb.kind==='Practice') type='Practice';
   }
   const segs = splitMinutesAcrossDays(minutes), ids = [];
+  const side = {blockId:null, blockDate:null, revIds:[]};
   let _cur = Date.now();
   updateData(d=>{
+    const doneRevsBefore = new Set(d.revisions.filter(r=>r.completed).map(r=>r.id));
     segs.forEach((sg,i)=>{
       const ses = {id:uid(), date:sg.date, minutes:sg.minutes, subject, chapter, type, src:'timer', end:_cur, start:_cur-sg.minutes*60000}; _cur -= sg.minutes*60000;
       d.studySessions.push(ses); ids.push(ses.id);
@@ -7025,9 +7020,11 @@ function autoSaveTimerSession(minutes, keepLink){
     });
     if(link){
       const b = (d.timeBlocks||[]).find(x=>x.id===link.id);
-      if(b){ b.doneDates = b.doneDates||[]; if(!b.doneDates.includes(link.date)) b.doneDates.push(link.date); if(b.link&&b.link.type==='revision') applyRevisionComplete(d, b.link.id); }
+      if(b){ b.doneDates = b.doneDates||[]; if(!b.doneDates.includes(link.date)){ b.doneDates.push(link.date); side.blockId=b.id; side.blockDate=link.date; } if(b.link&&b.link.type==='revision') applyRevisionComplete(d, b.link.id); }
     }
+    d.revisions.forEach(r=>{ if(r.completed && !doneRevsBefore.has(r.id)) side.revIds.push(r.id); });
   });
+  LAST_TIMER_SIDE = side;
   if(!keepLink) LINKED_BLOCK = null;
   return ids;
 }
@@ -7216,7 +7213,15 @@ function refreshSessionChapterOptions(){
 }
 function discardSession(){
   const ids = SESSION_IDS.slice(); SESSION_IDS = [];
-  updateData(d=>{ d.studySessions = d.studySessions.filter(x=>!ids.includes(x.id)); });
+  const side = LAST_TIMER_SIDE; LAST_TIMER_SIDE = null;
+  updateData(d=>{
+    d.studySessions = d.studySessions.filter(x=>!ids.includes(x.id));
+    if(side && side.blockId){
+      const b = (d.timeBlocks||[]).find(x=>x.id===side.blockId);
+      if(b && Array.isArray(b.doneDates)) b.doneDates = b.doneDates.filter(dt=>dt!==side.blockDate);
+    }
+    if(side && side.revIds) side.revIds.forEach(rid=>uncompleteRevision(d, rid));
+  });
   closeModal();
   renderAll();
   toast('Session discarded');
@@ -7312,7 +7317,7 @@ function profileOverallHtml(){
   const tabs=['Overview','Best','Average','Total'];
   return `<div class="pf-tabs" id="pfTabs">${tabs.map((t,i)=>`<button type="button" class="${i?'':'active'}" onclick="pfTab(${i})">${t}</button>`).join('')}</div>
     <div class="pf-panel" data-p="0">
-      <div class="hx-card pf-ready"><div class="pf-ring">${ring}<b style="color:${rc}">${rd.score}</b></div><div><div class="hx-h" style="margin:0 0 4px">Exam readiness</div><div class="muted">Out of 100, based on syllabus, practice and mocks.</div></div></div>
+      <div class="hx-card pf-ready"><div class="pf-ring">${ring}<b style="color:${rc}">${rd.score}</b></div><div><div class="hx-h" style="margin:0 0 4px">Exam readiness</div><div class="muted">Out of 100, based on syllabus, study consistency, mocks and goal pace.</div></div></div>
       <div class="hx-card"><div class="hx-h">Chapter completion</div>${prog.map(x=>`<div class="hbar-row"><div class="hb-label">${x[0]}</div><div class="hb-track"><div style="width:${x[1]}%;background:${x[2]}"></div></div><div class="hb-val">${x[1]}%</div></div>`).join('')}</div>
       <div class="pf-lbl">Weak chapters</div>
       <div class="list">${weakChaptersList()}</div>
@@ -7614,9 +7619,10 @@ async function gbTopFill(){
   const el=document.getElementById('gbTop'); if(!el) return;
   el.innerHTML='<div class="lb-card"><div class="gs-h"><b>🏆 Top study groups</b><span>This week</span></div><p class="muted" style="padding:6px 0">Loading…</p></div>';
   try{
-    const snap=await fbDb.collection('groups').orderBy('weekTotal','desc').limit(30).get();
     const wk=lbWeekStart(), arr=[];
-    snap.forEach(d=>{ const v=d.data(); if(v.weekOf===wk && Number(v.weekTotal)>0) arr.push({id:d.id,name:String(v.name||'Study group'),t:Number(v.weekTotal)||0,n:Number(v.memberCount)||0}); });
+    const snap=await fbDb.collection('groups').where('weekOf','==',wk).limit(100).get();
+    snap.forEach(d=>{ const v=d.data(); if(Number(v.weekTotal)>0) arr.push({id:d.id,name:String(v.name||'Study group'),t:Number(v.weekTotal)||0,n:Number(v.memberCount)||0}); });
+    arr.sort((a,b)=>b.t-a.t);
     _gbTop=arr.slice(0,10);
     const mine=grpState()?grpState().code:'';
     const row=(r,i)=>`<div class="lb-row ${r.id===mine?'me':''}" role="button" tabindex="0" style="cursor:pointer" onclick="gbTopOpen(${i})" onkeydown="if(event.key==='Enter')gbTopOpen(${i})"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm">${esc(r.name)}${r.id===mine?' (your group)':''}<span class="muted" style="display:block;font-size:12px;font-weight:500">${r.n} member${r.n===1?'':'s'}</span></span><span>${lbFmt(r.t)}</span><span aria-hidden="true" style="color:var(--ink-soft)">›</span></div>`;
@@ -7654,7 +7660,7 @@ function gbTopJoin(){
 async function renderGroupBoard(root){
   const g=grpState();
   if(!g){
-    root.innerHTML=`<div class="lb-card promo"><h3 style="font-size:19px">👥 Study with friends</h3><p>Create a private group for your friends or class. Only members see the ranking, and it resets every Monday.</p><button class="btn block" onclick="gbCreateModal()">Create a group</button></div>
+    root.innerHTML=`<div class="lb-card promo"><h3 style="font-size:19px">👥 Study with friends</h3><p>Create a private group for your friends or class. Only people with your invite code can join, and rankings reset every Monday.</p><button class="btn block" onclick="gbCreateModal()">Create a group</button></div>
      <div class="lb-card"><b>Have an invite code?</b><div style="display:flex;gap:8px;margin-top:10px"><input id="gbCode" maxlength="8" placeholder="Enter code" style="flex:1;min-width:0;text-transform:uppercase"><button class="btn" style="width:auto;margin:0" onclick="gbJoinCode()">Join</button></div></div>
      <p class="lb-note">Members see each other's name, weekly study time and whether the Study Timer is running.</p>
      <div id="gbTop"></div>`;
@@ -7754,12 +7760,12 @@ function onbMaybeStart(){
 const ONB_STEPS=[
  {e:'👋',t:'Welcome to JEE Tracker',p:'Your whole JEE prep in one place. Takes 1 minute to learn.',name:true},
  {e:'🏠',t:'Home: your daily dashboard',p:'Open the app every day and start here.',pts:[['⏳','Countdown','Days left for JEE Main and Advanced.'],['✅','Today','Your planned slots, targets and what is due.'],['🔥','Streak','Study every day to keep it alive.']]},
- {e:'📚',t:'Chapters: track the syllabus',p:'All Physics, Chemistry and Maths chapters are already added.',pts:[['🟡','Update status','Not started, In progress, Completed, Revised.'],['📅','Deadlines','Set a due date and we remind you.']]},
+ {e:'📚',t:'Chapters: track the syllabus',p:'All Physics, Chemistry and Maths chapters are already added.',pts:[['🟡','Update status','Not Started, Studying, Completed, Revised.'],['📅','Deadlines','Set a due date and we remind you.']]},
  {e:'⏱️',t:'Timetable and Study Timer',p:'Plan your day, then study with the timer.',pts:[['🗓️','Timetable','Add slots for each subject.'],['⏱️','Timer','Start it when you study. Timer time is saved automatically and counts as verified.']]},
  {e:'📝',t:'Practice and Mock tests',p:'Know your accuracy, not just your hours.',pts:[['🧮','Practice','Log questions attempted and correct.'],['📊','Tests','Add mock scores and see weak areas and trends.']]},
  {e:'🔁',t:'Revision on autopilot',p:'Chapters you finish are scheduled for revision at day 1, 3, 7 and 15. You only have to show up.'},
- {e:'🔥',t:'Build a streak',p:'Study at least 15 minutes with the timer every day to grow your streak. From 6 PM the app shows a reminder if your streak is at risk.'},
- {e:'👥',t:'Study with friends',p:'Studying is easier when your friends can see your streak.',pts:[['🔒','Private group','Create a group and share the link on WhatsApp. Only members see the ranking.'],['🖼️','Progress card','Share your daily progress or streak as an image.'],['🔥','Stay accountable','See who studied the most this week.']]},
+ {e:'🔥',t:'Build a streak',p:'Log at least 15 minutes of study every day (timer, manual or practice) to grow your streak. From 6 PM the app shows a reminder if your streak is at risk.'},
+ {e:'👥',t:'Study with friends',p:'Studying is easier when your friends can see your streak.',pts:[['🔒','Private group','Create a group and share the invite link on WhatsApp. Only people with the code can join.'],['🖼️','Progress card','Share your daily progress or streak as an image.'],['🔥','Stay accountable','See who studied the most this week.']]},
  {lb:true,e:'🏆',t:'Join the weekly leaderboard',p:'Study with serious aspirants across India. Rankings reset every Monday, so everyone gets a fresh start.',pts:[['⏱️','Fair play','Only timer-verified study time counts. Manual entries do not.'],['🔒','Private','Only your display name and weekly study time are shared. Leave any time.'],['📈','Stay consistent','See exactly how many minutes you need to pass the next rank.']]}
 ];
 var ONB_I=0, ONB_L=ONB_STEPS;
@@ -7811,7 +7817,7 @@ function onbTasks(){
   return [
    {t:'Set your name',ok:!!(s.studentName||'').trim(),go:"switchView('profile')"},
    ...((installPossible()||isStandalone()||lsGet('jt_installed')==='1')?[{t:'Install the app on your phone',ok:isStandalone()||lsGet('jt_installed')==='1',go:'installApp()'}]:[]),
-   {t:'Mark one chapter as In progress',ok:d.chapters.some(c=>c.status&&c.status!=='Not Started'),go:"switchView('chapters')"},
+   {t:'Mark one chapter as Studying',ok:d.chapters.some(c=>c.status&&c.status!=='Not Started'),go:"switchView('chapters')"},
    {t:'Do your first timer session',ok:d.studySessions.some(x=>x.src==='timer'),go:"switchView('timer')"},
    {t:'Log some practice questions',ok:d.practiceSessions.length>0,go:"switchView('practice')"},
    {t:'Add a mock test result',ok:d.tests.length>0,go:"switchView('tests')"},
@@ -7839,11 +7845,14 @@ async function lbPeek(force){
   // Single-field queries only, so Firestore needs no manual index. Sorting happens here.
   // 1) everyone who already saved a 'week'; 2) top entries by minutes, which also covers older entries that have no 'week' yet.
   const ws=new Date(lbWeekStart()+'T00:00:00').getTime(), seen={}, rows=[];
-  const q1=fbDb.collection('leaderboard').where('week','==',lbWeekStart()).limit(150).get();
+  const q1=fbDb.collection('leaderboard').where('week','==',lbWeekStart()).limit(300).get();
   const q2=fbDb.collection('leaderboard').orderBy('weekMinutes','desc').limit(60).get().catch(()=>null);
-  const [s1,s2]=await Promise.all([q1,q2]);
-  [s1,s2].forEach(sn=>{ if(sn) sn.forEach(d=>{ if(seen[d.id]) return; const v=d.data(); if(Number(v.updated)>=ws){ seen[d.id]=1; rows.push({id:d.id,name:v.name,m:Number(v.weekMinutes)||0,live:Number(v.live)||0}); } }); });
-  rows.sort((a,b)=>b.m-a.m); rows.splice(50); _lbCache=rows; _lbCacheAt=Date.now(); return rows;
+  const qMe=DATA.settings.lbOn ? fbDb.collection('leaderboard').doc(fbUid).get().catch(()=>null) : Promise.resolve(null);
+  const [s1,s2,meDoc]=await Promise.all([q1,q2,qMe]);
+  const pushDoc=d=>{ if(!d||!d.exists||seen[d.id]) return; const v=d.data(); if(Number(v.updated)>=ws){ seen[d.id]=1; rows.push({id:d.id,name:v.name,m:Number(v.weekMinutes)||0,live:Number(v.live)||0}); } };
+  [s1,s2].forEach(sn=>{ if(sn) sn.forEach(pushDoc); });
+  pushDoc(meDoc);
+  rows.sort((a,b)=>b.m-a.m); _lbCache=rows; _lbCacheAt=Date.now(); return rows;
 }
 function lbMyRank(rows){
   const i=rows.findIndex(r=>r.id===fbUid); if(i<0) return null;
@@ -8049,7 +8058,7 @@ function pageHero(id){
       <div class="pgb-spark">${rec.map(x=>`<i style="height:${Math.max(8,Math.round(Number(x.total||0)/mx*56))}px"></i>`).join('')}</div></div>
       ${chips([chip(n?Math.max(...T.map(x=>Number(x.total||0))):0,'best'),chip(acc+'%','avg accuracy'),chip(n,n===1?'test':'tests')])}`;
   } else if(id==='revision'){
-    const od=revisionsOverdue().length, all=DATA.revisions, td=all.filter(r=>r.dueDate===t), dn=td.filter(r=>r.completed).length, due=revisionsDueToday().length+od;
+    const od=revisionsOverdue().length, all=DATA.revisions, td=all.filter(r=>r.dueDate===t), dn=all.filter(r=>r.completed&&r.completedDate===t).length, due=revisionsDueToday().length+od;
     h=`<div class="pgb-top"><div class="pgb-l"><small>Due now</small><div class="pgb-big">${due}<i>${dn}/${td.length} done today</i></div></div></div>
       <div class="pgb-seg">${(td.length?td:[0,0,0,0]).slice(0,12).map(r=>`<i class="${r&&r.completed?'on':''}"></i>`).join('')}</div>
       ${chips([chip(od,'overdue'),chip(all.filter(r=>!r.completed).length,'pending'),chip(all.filter(r=>r.completed).length,'done')])}`;
@@ -8074,31 +8083,31 @@ window.addEventListener('unhandledrejection',e=>console.error('[app-promise]',e.
 <script>
 /* Admin notices: popup + reply. Waits for login, then listens to this student's notices. */
 (function(){
-  var started=false,box;
+  var started=false,box=null,curId=null,queue=[];
   function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  function show(n){
-    if(box) box.remove();
+  function next(){
+    if(box||!queue.length) return;
+    var n=queue[0]; curId=n.id;
     box=document.createElement('div');
     box.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
     box.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#1E1512);border-radius:20px;padding:20px;width:100%;max-width:380px;max-height:85vh;overflow:auto;font:14px/1.45 Inter,system-ui,sans-serif"><b style="font-size:16px">'+esc(n.title)+'</b><div style="margin:10px 0">'+
-      n.thread.map(function(m){var a=m.from==='admin';return '<div style="margin:6px 0;padding:9px 12px;border-radius:14px;background:'+(a?'var(--accent-tint,#DCE5FB)':'var(--accent,#2F55D4)')+';color:'+(a?'var(--ink,#1E1512)':'#fff')+';margin-'+(a?'right':'left')+':24px">'+esc(m.text)+'</div>'}).join('')+
+      (n.thread||[]).map(function(m){var a=m.from==='admin';return '<div style="margin:6px 0;padding:9px 12px;border-radius:14px;background:'+(a?'var(--accent-tint,#DCE5FB)':'var(--accent,#2F55D4)')+';color:'+(a?'var(--ink,#1E1512)':'#fff')+';margin-'+(a?'right':'left')+':24px">'+esc(m.text)+'</div>'}).join('')+
       '</div><input id="adm-r" placeholder="Write a reply" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line,#E8E2DD);background:var(--paper-2,#F6F4F2);color:inherit;border-radius:12px;margin-bottom:12px"><div style="display:flex;gap:8px;justify-content:flex-end"><button id="adm-c" style="padding:9px 16px;border-radius:14px;border:1px solid var(--line,#E8E2DD);background:none;color:inherit;font-weight:600">Close</button><button id="adm-s" style="padding:9px 16px;border-radius:14px;border:0;background:var(--accent,#2F55D4);color:#fff;font-weight:600">Send reply</button></div></div>';
     document.body.appendChild(box);
     var ref=fbDb.collection('notices').doc(n.id);
-    ref.update({sRead:true}).catch(function(){});
-    box.querySelector('#adm-c').onclick=function(){box.remove();box=null};
+    function closeBox(){ if(box){box.remove();box=null} queue=queue.filter(function(x){return x.id!==curId}); curId=null; next(); }
+    box.querySelector('#adm-c').onclick=function(){ ref.update({sRead:true}).catch(function(){}); closeBox(); };
     box.querySelector('#adm-s').onclick=function(){
       var t=box.querySelector('#adm-r').value.trim(); if(!t) return;
-      ref.update({thread:firebase.firestore.FieldValue.arrayUnion({from:'student',text:t,t:Date.now()}),updated:Date.now(),aRead:false}).then(function(){box.remove();box=null;try{toast('Reply sent')}catch(e){}}).catch(function(){try{toast('Could not send reply')}catch(e){}});
+      ref.update({thread:firebase.firestore.FieldValue.arrayUnion({from:'student',text:t,t:Date.now()}),updated:Date.now(),sRead:true,aRead:false}).then(function(){closeBox();try{toast('Reply sent')}catch(e){}}).catch(function(){try{toast('Could not send reply')}catch(e){}});
     };
   }
-  setInterval(function(){
+  var iv=setInterval(function(){
     if(started||typeof fbReady==='undefined'||!fbReady||!fbDb||!fbUid) return;
-    started=true;
+    started=true; clearInterval(iv);
     fbDb.collection('notices').where('uid','==',fbUid).onSnapshot(function(s){
-      var list=s.docs.map(function(d){var x=d.data();x.id=d.id;return x}).filter(function(n){return !n.sRead}).sort(function(a,b){return a.updated-b.updated});
-      if(list.length) show(list[list.length-1]);
-      else if(box&&!box.querySelector('#adm-r').value){ /* keep open while typing */ }
+      queue=s.docs.map(function(d){var x=d.data();x.id=d.id;return x}).filter(function(n){return !n.sRead}).sort(function(a,b){return (a.updated||0)-(b.updated||0)});
+      next();
     },function(){});
   },1500);
 })();
