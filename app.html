@@ -4136,13 +4136,38 @@ function pingPresence(isOnline, force){
 const VAPID_PUBLIC_KEY = 'BCQlId43bKgHL3sNjzpIocYIKYktfFuo1e_uXPiw655XDsii0tXZaVjEZKv9w_bK8QPF8EUGQL715eDT9nJrltA';
 function pushSupported(){ return typeof window!=='undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
 function b64ToU8(b64){ const p='='.repeat((4-b64.length%4)%4), s=(b64+p).replace(/-/g,'+').replace(/_/g,'/'); const r=atob(s), a=new Uint8Array(r.length); for(let i=0;i<r.length;i++) a[i]=r.charCodeAt(i); return a; }
+async function unsubscribeWebPush(){
+  try{
+    if(pushSupported()){
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if(sub) await sub.unsubscribe().catch(()=>{});
+    }
+  }catch(e){}
+  if(DATA && DATA.settings && DATA.settings.pushSub){
+    updateData(d=>{ d.settings.pushSub = null; });
+  }
+  toast('Phone notifications turned off');
+  renderAll();
+}
 async function subscribeWebPush(askUser){
   if(!pushSupported()||!DATA||!DATA.settings) return false;
-  if(Notification.permission==='denied'){ if(askUser) toast('Notifications are blocked in browser settings'); return false; }
+  if(Notification.permission==='denied'){
+    if(DATA.settings.pushSub) updateData(d=>{ d.settings.pushSub = null; });
+    if(askUser) toast('Notifications are blocked in browser settings');
+    return false;
+  }
   if(Notification.permission!=='granted'){
-    if(!askUser) return false;
+    if(!askUser){
+      if(DATA.settings.pushSub) updateData(d=>{ d.settings.pushSub = null; });
+      return false;
+    }
     const perm = await Notification.requestPermission();
-    if(perm!=='granted'){ toast('Notification permission not granted'); return false; }
+    if(perm!=='granted'){
+      if(DATA.settings.pushSub) updateData(d=>{ d.settings.pushSub = null; });
+      toast('Notification permission not granted');
+      return false;
+    }
   }
   try{
     const reg = await navigator.serviceWorker.ready;
@@ -4160,7 +4185,12 @@ async function subscribeWebPush(askUser){
 let _pushArmed=false;
 function autoArmPush(){
   if(!pushSupported()) return;
+  if(Notification.permission==='denied'){
+    if(DATA && DATA.settings && DATA.settings.pushSub) updateData(d=>{ d.settings.pushSub = null; });
+    return;
+  }
   if(Notification.permission==='granted'){ subscribeWebPush(false); return; }
+  if(DATA && DATA.settings && DATA.settings.pushSub) updateData(d=>{ d.settings.pushSub = null; });
   if(Notification.permission!=='default'||_pushArmed) return;
   const last=parseInt(lsGet('jt_push_auto')||'0',10);
   if(last && Date.now()-last < 864e5) return;
@@ -4183,7 +4213,7 @@ function startPresence(){
   if(_presStarted||!fbDb||!fbUid||!fbReady) return;
   _presStarted=true;
   pingPresence(true, true);
-  _presIv=setInterval(()=>{ if(!document.hidden) pingPresence(true, true); }, 30000);
+  _presIv=setInterval(()=>{ if(!document.hidden) pingPresence(true, true); }, 20000);
   document.addEventListener('visibilitychange', ()=>{ pingPresence(!document.hidden, true); });
   window.addEventListener('focus', ()=>{ pingPresence(true, true); });
   window.addEventListener('pageshow', ()=>{ pingPresence(true, true); });
@@ -6270,6 +6300,17 @@ function renderSettings(){
       <div class="field"><label>Long break (min)</label><input type="number" id="st-pomoLong" value="${s.pomodoroLongBreak}"></div>
     </div>
 
+    <div class="section-title">Notifications</div>
+    <div class="card" style="margin-bottom:16px;">
+      ${(()=>{
+        if(!pushSupported()) return '<p class="muted">Phone push notifications are not supported on this browser.</p>';
+        const granted = Notification.permission==='granted' && !!s.pushSub;
+        const blocked = Notification.permission==='denied';
+        return `<p class="muted" style="margin-bottom:12px;">${blocked ? 'Notifications are blocked in your browser settings. Allow them from browser site settings to receive alerts when the app is closed.' : granted ? 'Phone notifications are enabled on this device. You will receive admin notices even when the app is closed.' : 'Enable phone notifications to get admin notices and reminders even when the app is closed.'}</p>
+        ${blocked ? '' : granted ? '<button type="button" class="btn secondary block" onclick="unsubscribeWebPush()">Turn off notifications</button>' : '<button type="button" class="btn block" onclick="subscribeWebPush(true)">Enable notifications</button>'}`;
+      })()}
+    </div>
+
     <div class="section-title">Appearance</div>
     <div class="card" style="margin-bottom:16px;">
       <div class="field"><label>Theme</label>
@@ -6308,8 +6349,8 @@ function renderSettings(){
       const CAP=SVGW('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/><path d="M22 9v6"/>');
       const FLAG=SVGW('<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>');
       const PAL=SVGW('<path d="M12 3a9 9 0 1 0 0 18 2 2 0 0 0 2-2c0-1.2-.8-1.6-.8-2.6 0-.9.7-1.4 1.6-1.4H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>');
-      const ICM={'Account':USR,'Profile':USR,'Goal':ICONS.goal,'Target college':CAP,'Daily targets':FLAG,'Revision schedule':ICONS.revision,'Study streak':ICONS.flame,'Study timer':ICONS.timer,'Appearance':PAL,'Danger zone':ICONS.trash};
-      const SUBM={'Account':accountLabel(),'Profile':s.targetExam||'','Goal':s.goal?goalText(s.goal):'Not set','Target college':'Compare mocks with cutoffs','Daily targets':`${s.dailyStudyHours}h study · ${s.dailyQuestionTarget} questions`,'Revision schedule':(s.revisionIntervals||[1,3,7,15]).join(', ')+' days','Study streak':`${Math.max(60, Number(s.minStudyMinutesForStreak)||60)} min per day`,'Study timer':`${s.pomodoroMinutes} min focus · ${s.pomodoroBreak} min break`,'Appearance':((s.theme==='black'?'Black':s.theme==='dark'?'Dark':'Light')+' · '+((ACCENTS[s.accent||'royal']||{}).name||'Coral')),'Danger zone':(fbUser?'Reset data or delete account':'Reset all data')};
+      const ICM={'Account':USR,'Profile':USR,'Goal':ICONS.goal,'Target college':CAP,'Daily targets':FLAG,'Revision schedule':ICONS.revision,'Study streak':ICONS.flame,'Study timer':ICONS.timer,'Notifications':SVGW('<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/>'),'Appearance':PAL,'Danger zone':ICONS.trash};
+      const SUBM={'Account':accountLabel(),'Profile':s.targetExam||'','Goal':s.goal?goalText(s.goal):'Not set','Target college':'Compare mocks with cutoffs','Daily targets':`${s.dailyStudyHours}h study · ${s.dailyQuestionTarget} questions`,'Revision schedule':(s.revisionIntervals||[1,3,7,15]).join(', ')+' days','Study streak':`${Math.max(60, Number(s.minStudyMinutesForStreak)||60)} min per day`,'Study timer':`${s.pomodoroMinutes} min focus · ${s.pomodoroBreak} min break`,'Notifications':(!pushSupported()?'Not supported':Notification.permission==='denied'?'Blocked in browser':(Notification.permission==='granted'&&s.pushSub)?'Enabled':'Off'),'Appearance':((s.theme==='black'?'Black':s.theme==='dark'?'Dark':'Light')+' · '+((ACCENTS[s.accent||'royal']||{}).name||'Coral')),'Danger zone':(fbUser?'Reset data or delete account':'Reset all data')};
       h.innerHTML=`<span class="st-ico${danger?' dng':''}">${ICM[title]||''}</span><span class="st-t"><b>${esc(title)}</b><small>${esc(SUBM[title]||'')}</small></span><span class="st-chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>`;
       card.classList.remove('card'); card.classList.add('hx-card','st-acc'); card.style.removeProperty('border-color');
       const body=document.createElement('div'); body.className='st-body';
@@ -7561,7 +7602,6 @@ function renderMore(){
       ['share','Share Progress',"Send today's summary",ICO.share],
       ['requests','Requests', reqUnreadCount()? reqUnreadCount()+' unread update'+(reqUnreadCount()===1?'':'s') : 'Feature requests, issues & status chat',ICONS.add_task, reqUnreadCount()],
       ['admnotices','Admin Notices','View past notices & replies',ICONS.clock],
-      ['pushnotifs','Phone Notifications',(pushSupported()&&Notification.permission==='granted'&&DATA.settings.pushSub)?'Enabled on this device':'Tap to get alerts when app is closed',ICONS.flame],
       ['reviews','Reviews','Rate each feature of the app',ICONS.star],
       ['guide','App Guide','Replay the quick walkthrough',ICONS.goal],
     ]],
@@ -7589,7 +7629,6 @@ function renderMore(){
     else if(k==='contact') location.href='mailto:jeettracker@gmail.com?subject=JEE%20Tracker';
     else if(k==='deadlines') openDeadlinePanel();
     else if(k==='admnotices') openAdminNoticesHistory();
-    else if(k==='pushnotifs') subscribeWebPush(true);
     else if(k==='guide') onbStart(true);
     else if(k==='invite') shareInvite();
     else if(k==='group'){ BOARD_TAB='group'; switchView('board'); }
