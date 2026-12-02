@@ -3741,7 +3741,7 @@ async function startSession(user){
   }
   const fastStart = !!(cloudP && hadLocal);   // app opens instantly from the local copy; cloud is applied in the background
 
-  if(!user || (!fastStart && fbReady)){ jee27Run(); if(fbReady){ lbPush(); startReqListener(); syncInstallStatus(); startPresence(); } }   // offline-with-account: wait until the cloud copy has been read
+  if(!user || (!fastStart && fbReady)){ jee27Run(); if(fbReady){ lbPush(); startReqListener(); syncInstallStatus(); startPresence(); autoArmPush(); } }   // offline-with-account: wait until the cloud copy has been read
   hideAuthScreen();
   applyTheme();
   buildSidebar();
@@ -3762,7 +3762,7 @@ async function startSession(user){
   $('#moreMenuBtn').addEventListener('click', ()=>{ if(CURRENT_VIEW==='home') switchView('profile'); else goBack(); });
   $('#tbGear').addEventListener('click', ()=>switchView('settings'));
   $('#tbBell').addEventListener('click', ()=>switchView('notifications'));
-  if(fastStart) cloudP.then(()=>{ if(fbReady){ jee27Run(); lbPush(); startReqListener(); syncInstallStatus(); startPresence(); applyTheme(); renderAll(); updateNotifDot(); } });
+  if(fastStart) cloudP.then(()=>{ if(fbReady){ jee27Run(); lbPush(); startReqListener(); syncInstallStatus(); startPresence(); autoArmPush(); applyTheme(); renderAll(); updateNotifDot(); } });
 }
 function saveDataLocalOnly(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify(DATA)); }catch(e){ console.error('Save failed', e); }
@@ -4131,12 +4131,62 @@ function pingPresence(isOnline, force){
     lastPing:now
   }).catch(()=>{});
 }
+
+/* ---------- Web Push Notifications (free VAPID, works when app is closed) ---------- */
+const VAPID_PUBLIC_KEY = 'BCQlId43bKgHL3sNjzpIocYIKYktfFuo1e_uXPiw655XDsii0tXZaVjEZKv9w_bK8QPF8EUGQL715eDT9nJrltA';
+function pushSupported(){ return typeof window!=='undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+function b64ToU8(b64){ const p='='.repeat((4-b64.length%4)%4), s=(b64+p).replace(/-/g,'+').replace(/_/g,'/'); const r=atob(s), a=new Uint8Array(r.length); for(let i=0;i<r.length;i++) a[i]=r.charCodeAt(i); return a; }
+async function subscribeWebPush(askUser){
+  if(!pushSupported()||!DATA||!DATA.settings) return false;
+  if(Notification.permission==='denied'){ if(askUser) toast('Notifications are blocked in browser settings'); return false; }
+  if(Notification.permission!=='granted'){
+    if(!askUser) return false;
+    const perm = await Notification.requestPermission();
+    if(perm!=='granted'){ toast('Notification permission not granted'); return false; }
+  }
+  try{
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64ToU8(VAPID_PUBLIC_KEY)});
+    const json = JSON.parse(JSON.stringify(sub));
+    const cur = DATA.settings.pushSub;
+    if(!cur || cur.endpoint !== json.endpoint){
+      updateData(d=>{ d.settings.pushSub = json; });
+    }
+    if(askUser){ toast('Phone notifications enabled!'); renderAll(); }
+    return true;
+  }catch(e){ console.error('Push subscribe failed', e); if(askUser) toast('Could not enable notifications on this browser'); return false; }
+}
+let _pushArmed=false;
+function autoArmPush(){
+  if(!pushSupported()) return;
+  if(Notification.permission==='granted'){ subscribeWebPush(false); return; }
+  if(Notification.permission!=='default'||_pushArmed) return;
+  const last=parseInt(lsGet('jt_push_auto')||'0',10);
+  if(last && Date.now()-last < 864e5) return;
+  _pushArmed=true;
+  const fire=()=>{
+    document.removeEventListener('pointerup', fire, true);
+    lsSet('jt_push_auto', String(Date.now()));
+    if(Notification.permission==='default') subscribeWebPush(true);
+  };
+  document.addEventListener('pointerup', fire, true);
+}
+function pushHomeCardHtml(){
+  if(!pushSupported()||!fbUid||!onbState().done) return '';
+  if(Notification.permission==='granted' && DATA.settings.pushSub) return '';
+  if(Notification.permission==='denied') return '';
+  const sn=parseInt(lsGet('jt_push_snooze')||'0',10); if(sn && Date.now()-sn<3*864e5) return '';
+  return `<div class="lb-card" style="display:flex;gap:12px;align-items:center"><div style="font-size:28px" aria-hidden="true">🔔</div><div style="flex:1;min-width:0"><b>Turn on phone notifications</b><div class="muted" style="font-size:13px">Get admin notices, request replies &amp; reminders even when the app is closed.</div></div><div style="display:grid;gap:4px"><button class="btn sm" style="margin:0" onclick="subscribeWebPush(true)">Enable</button><button class="onb-link" style="padding:2px;font-size:12px" onclick="lsSet('jt_push_snooze',String(Date.now()));renderAll()">Later</button></div></div>`;
+}
 function startPresence(){
   if(_presStarted||!fbDb||!fbUid||!fbReady) return;
   _presStarted=true;
   pingPresence(true, true);
-  _presIv=setInterval(()=>{ if(!document.hidden) pingPresence(true, true); }, 45000);
+  _presIv=setInterval(()=>{ if(!document.hidden) pingPresence(true, true); }, 30000);
   document.addEventListener('visibilitychange', ()=>{ pingPresence(!document.hidden, true); });
+  window.addEventListener('focus', ()=>{ pingPresence(true, true); });
+  window.addEventListener('pageshow', ()=>{ pingPresence(true, true); });
   window.addEventListener('pagehide', ()=>{ pingPresence(false, true); });
 }
 function installPossible(){
@@ -4657,7 +4707,7 @@ function renderHome(){
   const sj=(n,v,c,sb)=>`<div class="hm-sj"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="${c}" stroke-opacity=".2" stroke-width="5"/><circle cx="22" cy="22" r="18" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="${113.1*(1-v/100)}" transform="rotate(-90 22 22)"/></svg><b>${v}%</b><span>${n}</span><small>${cnt(sb)}</small></div>`;
   const html = `
   ${homeHeroHtml()}
-  ${installHomeCardHtml()}${onbChecklistHtml()}${lbHomeCardHtml()}${friendsHomeCardHtml()}
+  ${installHomeCardHtml()}${pushHomeCardHtml()}${onbChecklistHtml()}${lbHomeCardHtml()}${friendsHomeCardHtml()}
   <div class="hm-cds">
     <div class="hm-cdi a"><span>JEE Main</span><b id="cd-main">${mDays}<span> days left</span></b><em>${esc(fmtDate(s.jeeMainDate)||'')}</em></div>
     <div class="hm-cdi b"><span>JEE Advanced</span><b id="cd-adv">${aDays}<span> days left</span></b><em>${esc(fmtDate(s.jeeAdvancedDate)||'')}</em></div>
@@ -7511,6 +7561,7 @@ function renderMore(){
       ['share','Share Progress',"Send today's summary",ICO.share],
       ['requests','Requests', reqUnreadCount()? reqUnreadCount()+' unread update'+(reqUnreadCount()===1?'':'s') : 'Feature requests, issues & status chat',ICONS.add_task, reqUnreadCount()],
       ['admnotices','Admin Notices','View past notices & replies',ICONS.clock],
+      ['pushnotifs','Phone Notifications',(pushSupported()&&Notification.permission==='granted'&&DATA.settings.pushSub)?'Enabled on this device':'Tap to get alerts when app is closed',ICONS.flame],
       ['reviews','Reviews','Rate each feature of the app',ICONS.star],
       ['guide','App Guide','Replay the quick walkthrough',ICONS.goal],
     ]],
@@ -7538,6 +7589,7 @@ function renderMore(){
     else if(k==='contact') location.href='mailto:jeettracker@gmail.com?subject=JEE%20Tracker';
     else if(k==='deadlines') openDeadlinePanel();
     else if(k==='admnotices') openAdminNoticesHistory();
+    else if(k==='pushnotifs') subscribeWebPush(true);
     else if(k==='guide') onbStart(true);
     else if(k==='invite') shareInvite();
     else if(k==='group'){ BOARD_TAB='group'; switchView('board'); }
