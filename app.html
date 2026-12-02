@@ -7774,10 +7774,13 @@ var _lbCache=null,_lbCacheAt=0;
 async function lbPeek(force){
   if(!fbDb||!fbUid) return [];
   if(!force && _lbCache && Date.now()-_lbCacheAt<180000) return _lbCache;
-  // Equality filter on one field only, so Firestore needs no manual index. Sorting happens here.
-  const snap=await fbDb.collection('leaderboard').where('week','==',lbWeekStart()).limit(150).get();
-  const ws=new Date(lbWeekStart()+'T00:00:00').getTime(), rows=[];
-  snap.forEach(d=>{ const v=d.data(); if(Number(v.updated)>=ws) rows.push({id:d.id,name:v.name,m:Number(v.weekMinutes)||0,live:Number(v.live)||0}); });
+  // Single-field queries only, so Firestore needs no manual index. Sorting happens here.
+  // 1) everyone who already saved a 'week'; 2) top entries by minutes, which also covers older entries that have no 'week' yet.
+  const ws=new Date(lbWeekStart()+'T00:00:00').getTime(), seen={}, rows=[];
+  const q1=fbDb.collection('leaderboard').where('week','==',lbWeekStart()).limit(150).get();
+  const q2=fbDb.collection('leaderboard').orderBy('weekMinutes','desc').limit(60).get().catch(()=>null);
+  const [s1,s2]=await Promise.all([q1,q2]);
+  [s1,s2].forEach(sn=>{ if(sn) sn.forEach(d=>{ if(seen[d.id]) return; const v=d.data(); if(Number(v.updated)>=ws){ seen[d.id]=1; rows.push({id:d.id,name:v.name,m:Number(v.weekMinutes)||0,live:Number(v.live)||0}); } }); });
   rows.sort((a,b)=>b.m-a.m); rows.splice(50); _lbCache=rows; _lbCacheAt=Date.now(); return rows;
 }
 function lbMyRank(rows){
