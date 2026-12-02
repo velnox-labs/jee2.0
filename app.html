@@ -3738,7 +3738,7 @@ async function startSession(user){
   }
   const fastStart = !!(cloudP && hadLocal);   // app opens instantly from the local copy; cloud is applied in the background
 
-  if(!user || (!fastStart && fbReady)){ jee27Run(); if(fbReady){ lbPush(); startReqListener(); } }   // offline-with-account: wait until the cloud copy has been read
+  if(!user || (!fastStart && fbReady)){ jee27Run(); if(fbReady){ lbPush(); startReqListener(); syncInstallStatus(); } }   // offline-with-account: wait until the cloud copy has been read
   hideAuthScreen();
   applyTheme();
   buildSidebar();
@@ -3759,7 +3759,7 @@ async function startSession(user){
   $('#moreMenuBtn').addEventListener('click', ()=>{ if(CURRENT_VIEW==='home') switchView('profile'); else goBack(); });
   $('#tbGear').addEventListener('click', ()=>switchView('settings'));
   $('#tbBell').addEventListener('click', ()=>switchView('notifications'));
-  if(fastStart) cloudP.then(()=>{ if(fbReady){ jee27Run(); lbPush(); startReqListener(); applyTheme(); renderAll(); updateNotifDot(); } });
+  if(fastStart) cloudP.then(()=>{ if(fbReady){ jee27Run(); lbPush(); startReqListener(); syncInstallStatus(); applyTheme(); renderAll(); updateNotifDot(); } });
 }
 function saveDataLocalOnly(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify(DATA)); }catch(e){ console.error('Save failed', e); }
@@ -4078,9 +4078,36 @@ window.addEventListener('beforeinstallprompt', (e)=>{
   lsDel('jt_installed');   // the browser only offers install when the app is NOT installed
   if(INSTALL_READY) tryInstallPopup();
 });
+function detectDeviceType(){
+  if(isIOS()) return 'iOS';
+  if(/android/i.test(navigator.userAgent)) return 'Android';
+  return 'Desktop';
+}
+function syncInstallStatus(forceInstalled){
+  if(!DATA||!DATA.settings) return;
+  if(fbUid && !fbReady) return;
+  const cur = DATA.settings.appInstall || {};
+  const standalone = isStandalone();
+  const installed = !!(forceInstalled || standalone || lsGet('jt_installed')==='1' || cur.installed);
+  const mode = standalone ? 'PWA' : 'Browser';
+  const device = detectDeviceType();
+  const now = Date.now();
+  const changed = cur.installed!==installed || cur.mode!==mode || cur.device!==device || !cur.lastOpened || (now - Number(cur.lastOpened) > 6*3600*1000);
+  if(!changed) return;
+  updateData(d=>{
+    const prev = d.settings.appInstall || {};
+    d.settings.appInstall = {
+      installed,
+      mode,
+      device,
+      installedAt: installed ? (prev.installedAt || now) : null,
+      lastOpened: now
+    };
+  });
+}
 window.addEventListener('appinstalled', ()=>{
   DEFERRED_INSTALL_PROMPT = null; lsSet('jt_installed','1'); closeInstallPopup();
-  try{ toast('JEE Tracker installed'); renderAll(); }catch(e){}
+  try{ syncInstallStatus(true); toast('JEE Tracker installed'); renderAll(); }catch(e){}
 });
 function installPossible(){
   if(isStandalone() || lsGet('jt_installed')==='1') return false;
