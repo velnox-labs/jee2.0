@@ -126,6 +126,9 @@ details.card.sec>.sec-body{padding:14px 16px 16px}
 .msg{padding:9px 12px;border-radius:16px;margin:6px 0;max-width:85%;background:var(--paper-2)}
 .msg.a{background:var(--accent-tint);margin-left:auto}.msg small{display:block;color:var(--ink-soft);font-size:11px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:6px}
+.on-pill{display:inline-flex;align-items:center;gap:6px;background:var(--green-tint);color:var(--green);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.on-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:onPulse 1.6s infinite;display:inline-block}
+@keyframes onPulse{70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
 
 /* modal, toast */
 #md{position:fixed;inset:0;background:rgba(8,14,34,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:60;padding:14px}
@@ -199,7 +202,7 @@ const ADMINS=['jeettracker@gmail.com'];
 firebase.initializeApp(CFG);const auth=firebase.auth(),db=firebase.firestore();
 
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const S={users:{},lb:[],groups:[],notices:[],requests:[],reviews:[],tab:'overview',open:null,q:'',sort:'week',flt:'all',nflt:'all',rflt:'all',sel:new Set()};
+const S={users:{},lb:[],groups:[],notices:[],requests:[],reviews:[],presence:{},tab:'overview',open:null,q:'',sort:'week',flt:'all',nflt:'all',rflt:'all',sel:new Set()};
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
 const dur=m=>{m=Math.round(+m||0);return Math.floor(m/60)+'h '+pad(m%60)+'m'};
@@ -254,9 +257,11 @@ async function deleteGroupById(id){const m=await db.collection('groups').doc(id)
 async function removeUserFromGroup(uid,gid){await db.collection('groups').doc(gid).collection('members').doc(uid).delete().catch(()=>{});
  if(S.users[uid]&&S.users[uid].settings&&S.users[uid].settings.grp&&S.users[uid].settings.grp.code===gid)await mutate(uid,x=>setSet(x,'grp',null)).catch(()=>{});
  await syncGroupTotals(gid)}
-function exportStudentsCsv(){const rows=[['UID','Name','Target Exam','Today (min)','Week (min)','Total (min)','Streak (days)','Best Streak','Syllabus Done','Total Chapters','Tests','On Leaderboard','Group','Last Active']];
- Object.entries(S.users).forEach(([u,d])=>{const s=sum(d),chs=d.chapters||[],dn=chs.filter(c=>c.status==='Completed'||c.status==='Revised').length,se=d.settings||{};
-  rows.push([u,nm(u,d),se.targetExam||'',Math.round(s.td),Math.round(s.wk),Math.round(s.tot),s.st,s.best,dn,chs.length,(d.tests||[]).length,se.lbOn?'Yes':'No',(se.grp&&se.grp.name)||'',s.last||''])});
+function appInst(d){const a=d&&d.settings&&d.settings.appInstall;if(!a||typeof a!=='object')return{tracked:false,installed:false,mode:'Unknown',device:'Unknown',installedAt:null,lastOpened:null};
+ return{tracked:true,installed:!!a.installed,mode:a.mode||'Browser',device:a.device||'Unknown',installedAt:a.installedAt||null,lastOpened:a.lastOpened||null}}
+function exportStudentsCsv(){const rows=[['UID','Name','Target Exam','Today (min)','Week (min)','Total (min)','Streak (days)','Best Streak','Syllabus Done','Total Chapters','Tests','On Leaderboard','Group','App Installed','Device','Mode','Last Active']];
+ Object.entries(S.users).forEach(([u,d])=>{const s=sum(d),chs=d.chapters||[],dn=chs.filter(c=>c.status==='Completed'||c.status==='Revised').length,se=d.settings||{},ai=appInst(d);
+  rows.push([u,nm(u,d),se.targetExam||'',Math.round(s.td),Math.round(s.wk),Math.round(s.tot),s.st,s.best,dn,chs.length,(d.tests||[]).length,se.lbOn?'Yes':'No',(se.grp&&se.grp.name)||'',ai.tracked?(ai.installed?'Yes':'No'):'Unknown',ai.device,ai.mode,s.last||''])});
  const csv=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='jee-students-'+ymd(new Date())+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 function exportStudentJson(uid){const d=S.users[uid];if(!d)return;const a=document.createElement('a');
@@ -268,15 +273,42 @@ function importStudentJson(uid){const inp=document.createElement('input');inp.ty
   if(!await sure('Overwrite this student’s Firestore document with the uploaded JSON backup?'))return;
   parsed.updatedAt=Date.now();parsed.rev=rid();
   await db.collection('users').doc(uid).set(parsed);S.users[uid]=parsed;toast('Student backup restored');render()}catch(e){toast('Import failed: '+e.message)}};inp.click()}
+function exportFullBackupJson(){const snap={exportedAt:new Date().toISOString(),users:S.users,leaderboard:S.lb,groups:S.groups,reviews:S.reviews,requests:S.requests,notices:S.notices};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(snap,null,2)],{type:'application/json'}));
+ a.download='jee-tracker-full-backup-'+ymd(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('Full backup downloaded')}
+function auditFlags(){const flags=[];
+ Object.entries(S.users).forEach(([u,d])=>{
+  const byDay={};(d.studySessions||[]).forEach(x=>{if(x.date)byDay[x.date]=(byDay[x.date]||0)+(+x.minutes||0)});
+  const maxDay=Object.entries(byDay).sort((a,b)=>b[1]-a[1])[0];
+  if(maxDay&&maxDay[1]>840)flags.push({u,name:nm(u,d),reason:`${dur(maxDay[1])} in 1 day (${maxDay[0]})`,kind:'day',verified:lbTimerMins(d)});
+  const lb=S.lb.find(x=>x.id===u&&isCurWeekLb(x)),ver=lbTimerMins(d);
+  if(lb&&(lb.weekMinutes||0)-ver>30)flags.push({u,name:nm(u,d),reason:`Leaderboard ${dur(lb.weekMinutes)} vs verified timer ${dur(ver)}`,kind:'lb',verified:ver});
+ });return flags}
+function openCompareModal(){const opts=studentOpts();if(opts.length<2){toast('Need at least 2 students to compare');return}
+ const f=$('#mf');
+ const draw=(u1,u2)=>{const d1=S.users[u1],d2=S.users[u2],s1=sum(d1),s2=sum(d2);
+  const sy=d=>{const c=d.chapters||[];return pct(c.filter(x=>x.status==='Completed'||x.status==='Revised').length,c.length)+'%'};
+  const prA=d=>{const p=d.practiceSessions||[],c=p.reduce((a,x)=>a+(+x.correct||0),0),w=p.reduce((a,x)=>a+(+x.wrong||0),0);return (c+w)?pct(c,c+w)+'%':'—'};
+  const tAvg=d=>{const t=(d.tests||[]).filter(x=>x.total!=null);return t.length?Math.round(t.reduce((a,x)=>a+(+x.total||0),0)/t.length):'—'};
+  const rows=[['Today',dur(s1.td),dur(s2.td)],['This week',dur(s1.wk),dur(s2.wk)],['Total time',dur(s1.tot),dur(s2.tot)],['Streak / Best',`${s1.st}d / ${s1.best}d`,`${s2.st}d / ${s2.best}d`],['Syllabus done',sy(d1),sy(d2)],['Tests / Avg',`${(d1.tests||[]).length} / ${tAvg(d1)}`,`${(d2.tests||[]).length} / ${tAvg(d2)}`],['Practice acc',prA(d1),prA(d2)],['App installed',appInst(d1).installed?'Yes':'No',appInst(d2).installed?'Yes':'No'],['Online now',isOnlineNow(u1)?'Online':'Offline',isOnlineNow(u2)?'Online':'Offline']];
+  f.innerHTML=`<h3 style="margin:0 0 10px">Compare Students</h3>
+   <div class="row" style="margin-bottom:10px"><select id="cp1" style="flex:1">${opts.map(o=>`<option value="${esc(o.v)}"${o.v===u1?' selected':''}>${esc(o.l)}</option>`).join('')}</select>
+   <select id="cp2" style="flex:1">${opts.map(o=>`<option value="${esc(o.v)}"${o.v===u2?' selected':''}>${esc(o.l)}</option>`).join('')}</select></div>
+   ${tbl(['Metric',esc(nm(u1,d1)),esc(nm(u2,d2))],rows.map(r=>`<tr><td class="mut">${r[0]}</td><td><b>${r[1]}</b></td><td><b>${r[2]}</b></td></tr>`))}
+   <div class="row" style="margin-top:14px"><span class="sp"></span><button type="button" class="p" id="cpx">Close</button></div>`;
+  f.querySelector('#cp1').onchange=()=>draw(f.querySelector('#cp1').value,f.querySelector('#cp2').value);
+  f.querySelector('#cp2').onchange=()=>draw(f.querySelector('#cp1').value,f.querySelector('#cp2').value);
+  f.querySelector('#cpx').onclick=()=>{$('#md').style.display='none'};f.onsubmit=e=>e.preventDefault()};
+ $('#md').style.display='flex';draw(opts[0].v,opts[1].v)}
 
 /* ===== Per-student numbers ===== */
-const COLLEGES={mnnit:'MNNIT Allahabad (CSE)',iiita:'IIIT Allahabad (CSE)',iiitl:'IIIT Lucknow (CSE)',hbtu:'HBTU Kanpur (CSE)',ietl:'IET Lucknow (CSE)',mmmut:'MMMUT Gorakhpur (CSE)'};
+const COLLEGES={nitt:'NIT Trichy (CSE)',nitk:'NIT Surathkal (CSE)',nitw:'NIT Warangal (CSE)',mnnit:'MNNIT Allahabad (CSE)',iiita:'IIIT Allahabad (CSE)',iiitl:'IIIT Lucknow (CSE)',dtu:'DTU Delhi (CSE)',nsut:'NSUT Delhi (CSE)',hbtu:'HBTU Kanpur (CSE)',ietl:'IET Lucknow (CSE)',mmmut:'MMMUT Gorakhpur (CSE)'};
 const GOAL_LABELS={main_pct:'JEE Main percentile',main_rank:'JEE Main AIR',adv_rank:'JEE Advanced AIR'};
 const PCT_TBL=[[300,100],[280,99.99],[250,99.95],[220,99.85],[200,99.65],[180,99.3],[160,98.6],[140,97.2],[120,94.5],[100,90],[90,86],[80,80.5],[70,74],[60,66],[50,56],[40,45],[30,33],[20,21],[10,10],[0,0]];
 function estPct(marks){const m=Math.max(0,Math.min(300,+marks||0));for(let i=0;i<PCT_TBL.length-1;i++){const[m1,p1]=PCT_TBL[i],[m2,p2]=PCT_TBL[i+1];if(m<=m1&&m>=m2)return Math.round((p2+(m-m2)/(m1-m2)*(p1-p2))*100)/100}return m>=300?100:0}
 function allStudy(d){const out=(d.studySessions||[]).slice();(d.practiceSessions||[]).forEach(p=>{const m=+p.timeMinutes||0;if(m>0&&p.fromTimer===false)out.push({date:p.date,minutes:m,subject:p.subject})});return out}
 function minsOn(d,date){return allStudy(d).reduce((a,x)=>a+(x.date===date?(+x.minutes||0):0),0)}
-function liveStreak(d,all,t){const min=Math.max(0,+(d.settings&&d.settings.minStudyMinutesForStreak!=null?d.settings.minStudyMinutesForStreak:15)||0),by={};
+function liveStreak(d,all,t){const min=Math.max(60,+(d.settings&&d.settings.minStudyMinutesForStreak!=null?d.settings.minStudyMinutesForStreak:60)||60),by={};
  all.forEach(x=>{if(x.date&&x.date<=t)by[x.date]=(by[x.date]||0)+(+x.minutes||0)});
  const dates=Object.keys(by).filter(k=>min<=0?by[k]>0:by[k]>=min).sort();
  let longest=0,len=0,prev=null;
@@ -294,10 +326,17 @@ function tbl(h,rows){return `<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th
 function bars(vals,labels,target){const mx=Math.max(...vals,target||0,1);
  return `<div class="chart">${target?`<div class="tl" style="bottom:${target/mx*100}%"></div>`:''}${vals.map(v=>`<div class="b" title="${dur(v)}"><i class="${v?'':'z'}" style="height:${v/mx*100}%"></i></div>`).join('')}</div><div class="xl">${labels.map(l=>`<span>${l}</span>`).join('')}</div>`}
 
-async function load(){const[u,l,g,rv]=await Promise.all([db.collection('users').limit(500).get(),db.collection('leaderboard').limit(500).get(),db.collection('groups').limit(200).get(),db.collection('reviews').limit(500).get().catch(()=>({docs:[]}))]);
+async function load(){const[u,l,g,rv]=await Promise.all([db.collection('users').limit(2000).get(),db.collection('leaderboard').limit(2000).get(),db.collection('groups').limit(500).get(),db.collection('reviews').limit(2000).get().catch(()=>({docs:[]}))]);
  S.users={};u.forEach(x=>S.users[x.id]=x.data());S.lb=l.docs.map(x=>({id:x.id,...x.data()}));S.groups=g.docs.map(x=>({id:x.id,...x.data()}));S.reviews=rv.docs.map(x=>({id:x.id,...x.data()}))}
 const REVIEW_FEATURES=[['home','Home & Dashboard'],['chapters','Chapters & Syllabus'],['timetable','Timetable & Planner'],['timer','Study Timer'],['practice','Practice Tracker'],['tests','Mock Tests'],['revision','Spaced Revision'],['board','Leaderboard & Groups'],['design','Design & Speed']];
 const isCurWeekLb=x=>{const w=weekStart(),ws=new Date(w+'T00:00:00').getTime();return x.week===w||(!x.week&&Number(x.updated)>=ws)};
+const isOnlineNow=u=>{const p=S.presence[u];return !!(p&&p.online!==false&&(Date.now()-Number(p.lastPing||0))<120000)};
+const isStudyingNow=u=>{const p=S.presence[u];if(p&&p.studying&&(Date.now()-Number(p.lastPing||0))<180000)return true;const lb=S.lb.find(x=>x.id===u);return !!(lb&&(Number(lb.live)||0)>Date.now()-270000)};
+const onlineList=()=>{const map={};Object.values(S.presence).forEach(p=>{if(p&&(p.online!==false&&(Date.now()-Number(p.lastPing||0))<120000 || (p.studying&&(Date.now()-Number(p.lastPing||0))<180000)))map[p.uid]=p});
+ S.lb.forEach(x=>{if((Number(x.live)||0)>Date.now()-270000&&!map[x.id])map[x.id]={uid:x.id,name:x.name,online:true,view:'timer',studying:true,timerMode:'',device:'—',mode:'—',lastPing:Number(x.live)}});
+ return Object.values(map).sort((a,b)=>(b.studying?1:0)-(a.studying?1:0)||(b.lastPing||0)-(a.lastPing||0))};
+const studyingCount=()=>onlineList().filter(p=>p.studying).length;
+const agoTxt=ms=>{const s=Math.max(0,Math.round((Date.now()-ms)/1000));return s<15?'just now':s<60?s+'s ago':Math.floor(s/60)+'m ago'};
 const unread=()=>S.notices.filter(n=>!n.aRead).length;
 const unreadReq=()=>S.requests.filter(r=>!r.aRead||r.status==='Pending').length;
 function nav(){const t=[['overview','Overview'],['students','Students'],['groups','Groups'],['board','Leaderboard'],['requests','Requests'],['reviews','Reviews'],['notices','Notices']];
@@ -317,16 +356,44 @@ function overview(v){const all=Object.entries(S.users).map(([u,d])=>({u,d,n:nm(u
  const totSub=Object.values(bySub).reduce((a,b)=>a+b,0)||1;
  const top5=all.slice().sort((a,b)=>b.s.wk-a.s.wk).slice(0,5);
  const needHelp=all.map(r=>({...r,over:(r.d.revisions||[]).filter(x=>!x.completed&&x.dueDate<t0).length})).filter(r=>r.s.idle===null||r.s.idle>=3||r.over>=5).sort((a,b)=>(b.s.idle??999)-(a.s.idle??999)||b.over-a.over).slice(0,8);
- v.innerHTML=`<div class="hero"><h2>Platform Overview</h2><p>Live pulse across ${all.length} students, ${S.groups.length} groups, and ${S.lb.filter(isCurWeekLb).length} ranked this week.</p>
-  <div class="chips"><span>${actT} active today</span><span>${actW} active this week</span><span>${inact.length} inactive 3d+</span><span>${unread()} unread notices</span></div></div>
+ const withAi=all.map(r=>({...r,ai:appInst(r.d)}));
+ const instList=withAi.filter(r=>r.ai.installed).sort((a,b)=>(b.ai.installedAt||0)-(a.ai.installedAt||0));
+ const brList=withAi.filter(r=>r.ai.tracked&&!r.ai.installed);
+ const unkList=withAi.filter(r=>!r.ai.tracked);
+ const trackedN=instList.length+brList.length;
+ const instPctAll=pct(instList.length,all.length), instPctTracked=pct(instList.length,trackedN);
+ const devCounts={Android:0,iOS:0,Desktop:0,Unknown:0};
+ withAi.forEach(r=>{devCounts[r.ai.device]=(devCounts[r.ai.device]||0)+1});
+ const devInst={Android:0,iOS:0,Desktop:0,Unknown:0};
+ instList.forEach(r=>{devInst[r.ai.device]=(devInst[r.ai.device]||0)+1});
+ const flags=auditFlags();
+ v.innerHTML=`<div class="hero"><div class="row"><h2 class="sp">Platform Overview</h2><button class="s" id="ovCmp" style="background:rgba(255,255,255,.16);color:#fff;border:0">Compare 2</button><button class="s" id="ovBak" style="background:rgba(255,255,255,.16);color:#fff;border:0">Backup All JSON</button></div><p>Live pulse across ${all.length} students, ${S.groups.length} groups, and ${S.lb.filter(isCurWeekLb).length} ranked this week.</p>
+  <div class="chips"><span style="background:rgba(34,197,94,.28);color:#a7f3d0"><i class="on-dot" style="margin-right:6px"></i>${onlineList().length} online now</span><span style="background:rgba(169,192,255,.25);color:#fff">⏱ ${studyingCount()} studying now</span><span>${actT} active today</span><span>${actW} active this week</span><span>${instList.length}/${all.length} installed (${instPctAll}%)</span><span>${inact.length} inactive 3d+</span><span>${unread()} unread notices</span></div></div>
  <div class="card"><div class="tiles">
+  <div class="tile"><b>${instPctAll}%</b><span>App installed</span><small>${instList.length}/${all.length} total${trackedN?` · ${instPctTracked}% of ${trackedN} synced`:''}</small></div>
   <div class="tile"><b>${dur(wkMins)}</b><span>Studied this week</span><small>across all students</small></div>
   <div class="tile"><b>${avgSyl}%</b><span>Avg syllabus</span><small>completed + revised</small></div>
   <div class="tile"><b>${totTests}</b><span>Mock tests</span><small>all time</small></div>
   <div class="tile"><b>${totQ}</b><span>Questions</span><small>practice logged</small></div>
   <div class="tile"><b>${totOverRev}</b><span>Overdue revisions</span><small>platform-wide</small></div>
-  <div class="tile"><b>${S.groups.length}</b><span>Study groups</span><small>${all.filter(r=>r.d.settings&&r.d.settings.grp).length} in groups</small></div>
  </div></div>
+ <div class="card">
+  <div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0"><span class="on-dot" style="margin-right:8px"></span>Online &amp; Studying right now<small>${onlineList().length} online · ${studyingCount()} studying</small></h3>${onlineList().length?'<button class="s p" id="ovOnNudge">Notice online users</button>':''}</div>
+  ${tbl(['Student','Currently on','Status','Device / Mode','Last ping'],onlineList().map(p=>{const d=S.users[p.uid];return `<tr><td>${d?`<a href="#" data-o="${p.uid}" style="color:var(--accent-ink);font-weight:600">${esc(nm(p.uid,d))}</a>`:esc(p.name||p.uid?.slice(0,8)||'—')}</td><td><span class="badge">${esc(p.view||'home')}</span></td><td>${p.studying?`<span class="on-pill"><i class="on-dot"></i>⏱ Studying${p.timerMode?' ('+esc(p.timerMode)+')':''}</span>`:'<span class="on-pill"><i class="on-dot"></i>Online</span>'}</td><td>${esc(p.device||'—')} · ${esc(p.mode||'—')}</td><td class="mut">${agoTxt(p.lastPing)}</td></tr>`}))}
+ </div>
+ <div class="card">
+  <div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">App Download &amp; Device Analytics<small>${instList.length} installed · ${brList.length} browser only · ${unkList.length} not synced yet</small></h3>${brList.length?'<button class="s p" id="ovInstNudge">Nudge browser users</button>':''}</div>
+  <div style="margin-bottom:12px"><div class="row"><b class="sp">Overall install rate</b><span class="mut">${instList.length} / ${all.length} (${instPctAll}%)${trackedN&&trackedN<all.length?` · ${instPctTracked}% among synced users`:''}</span></div><div class="bar"><i style="width:${instPctAll}%;background:var(--green)"></i></div></div>
+  ${['Android','iOS','Desktop'].map(dv=>{const totD=devCounts[dv]||0,inD=devInst[dv]||0;return `<div style="margin:0 0 8px"><div class="row"><b class="sp">${dv}</b><span class="mut">${inD} installed / ${totD} total (${pct(inD,totD)}%)</span></div><div class="bar"><i style="width:${pct(inD,Math.max(1,totD))}%;background:var(--accent)"></i></div></div>`}).join('')}
+  <details style="margin-top:10px"><summary><span class="sp">Who installed the app</span><span class="badge g">${instList.length} students</span></summary>
+   ${tbl(['Student','Device','Mode','Installed on','Last active'],instList.map(r=>`<tr><td><a href="#" data-o="${r.u}" style="color:var(--accent-ink);font-weight:600">${esc(r.n)}</a></td><td>${esc(r.ai.device)}</td><td><span class="badge g">${esc(r.ai.mode)}</span></td><td>${r.ai.installedAt?new Date(r.ai.installedAt).toLocaleDateString():'—'}</td><td>${r.s.last||'never'}</td></tr>`))}
+  </details>
+  <details><summary><span class="sp">Browser only (not installed yet)</span><span class="badge a">${brList.length} students</span></summary>
+   ${tbl(['Student','Device','Last active',''],brList.map(r=>`<tr><td><a href="#" data-o="${r.u}" style="color:var(--accent-ink);font-weight:600">${esc(r.n)}</a></td><td>${esc(r.ai.device)}</td><td>${r.s.last||'never'}</td><td><button class="s" data-n1="${r.u}">Notice</button></td></tr>`))}
+  </details>
+ </div>
+ ${flags.length?`<div class="card" style="border-color:var(--red)"><div class="row" style="margin-bottom:8px"><h3 class="sp" style="margin:0;color:var(--red)">⚠ Anti-Cheat / Audit Alerts<small>${flags.length} flag${flags.length===1?'':'s'}</small></h3></div>
+  ${tbl(['Student','Alert',''],flags.map(fl=>`<tr><td><a href="#" data-o="${fl.u}" style="color:var(--accent-ink);font-weight:600">${esc(fl.name)}</a></td><td>${esc(fl.reason)}</td><td>${fl.kind==='lb'?`<button class="s" data-fixlb="${fl.u}:${fl.verified}">Fix to ${dur(fl.verified)}</button>`:`<button class="s" data-o="${fl.u}">Inspect</button>`}</td></tr>`))}</div>`:''}
  <div class="card"><h3>Platform study time (last 14 days)<small>${dur(v14.reduce((a,b)=>a+b,0))} total</small></h3>${bars(v14,d14.map(x=>x.slice(8)),0)}</div>
  <div class="card"><h3>Subject distribution<small>all students · all time</small></h3>${Object.entries(bySub).sort((a,b)=>b[1]-a[1]).map(([k,m])=>`<div style="margin:0 0 10px"><div class="row"><b class="sp">${esc(k)}</b><span class="mut">${dur(m)} · ${pct(m,totSub)}%</span></div><div class="bar"><i style="width:${pct(m,totSub)}%;background:${SUBC[k]||'var(--accent)'}"></i></div></div>`).join('')||'<p class="mut" style="margin:0">No study data yet.</p>'}</div>
  <div class="card"><h3>Top 5 this week</h3>${tbl(['#','Student','Week','Today','Streak'],top5.map((r,i)=>`<tr><td>${i+1}</td><td><a href="#" data-o="${r.u}" style="color:var(--accent-ink);font-weight:600">${esc(r.n)}</a></td><td><b>${dur(r.s.wk)}</b></td><td>${dur(r.s.td)}</td><td>${r.s.st}d</td></tr>`))}</div>
@@ -334,7 +401,12 @@ function overview(v){const all=Object.entries(S.users).map(([u,d])=>({u,d,n:nm(u
   ${tbl(['Student','Activity','Overdue rev',''],needHelp.map(r=>{const[l,c]=stState(r.s);return `<tr><td><a href="#" data-o="${r.u}" style="color:var(--accent-ink);font-weight:600">${esc(r.n)}</a></td><td><span class="badge ${c}">${l}</span></td><td>${r.over}</td><td><button class="s" data-n1="${r.u}">Notice</button></td></tr>`}))}</div>`;
  v.querySelectorAll('[data-o]').forEach(a=>a.onclick=e=>{e.preventDefault();S.open=a.dataset.o;render();scrollTo(0,0)});
  v.querySelectorAll('[data-n1]').forEach(b=>b.onclick=()=>sendNotice([b.dataset.n1]));
- if($('#ovNudge'))$('#ovNudge').onclick=()=>sendNotice(needHelp.map(r=>r.u))}
+ if($('#ovNudge'))$('#ovNudge').onclick=()=>sendNotice(needHelp.map(r=>r.u));
+ if($('#ovInstNudge'))$('#ovInstNudge').onclick=()=>sendNotice(brList.map(r=>r.u));
+ if($('#ovOnNudge'))$('#ovOnNudge').onclick=()=>sendNotice(onlineList().map(p=>p.uid));
+ $('#ovBak').onclick=exportFullBackupJson;
+ $('#ovCmp').onclick=openCompareModal;
+ v.querySelectorAll('[data-fixlb]').forEach(b=>b.onclick=async()=>{const[uid,mins]=b.dataset.fixlb.split(':');try{await db.collection('leaderboard').doc(uid).update({weekMinutes:+mins||0,week:weekStart(),updated:Date.now()});await load();toast('Leaderboard fixed to verified mins');render()}catch(e){toast('Failed: '+e.message)}})}
 
 /* ===== Students list ===== */
 function students(v){const q=S.q.toLowerCase(),all=Object.entries(S.users).map(([u,d])=>({u,d,n:nm(u,d),s:sum(d)}));
@@ -342,21 +414,25 @@ function students(v){const q=S.q.toLowerCase(),all=Object.entries(S.users).map((
  const wk=all.reduce((a,r)=>a+r.s.wk,0),avgSt=all.length?Math.round(all.reduce((a,r)=>a+r.s.st,0)/all.length*10)/10:0;
  const keyf={week:r=>-r.s.wk,today:r=>-r.s.td,total:r=>-r.s.tot,streak:r=>-r.s.st,recent:r=>r.s.idle===null?9999:r.s.idle,name:r=>r.n.toLowerCase()}[S.sort];
  let rows=all.filter(r=>!q||r.n.toLowerCase().includes(q)||r.u.toLowerCase().includes(q)||(r.d.settings?.grp?.name||'').toLowerCase().includes(q));
- if(S.flt==='active')rows=rows.filter(r=>r.s.idle===0);
+ if(S.flt==='studying')rows=rows.filter(r=>isStudyingNow(r.u));
+ else if(S.flt==='online')rows=rows.filter(r=>isOnlineNow(r.u)||isStudyingNow(r.u));
+ else if(S.flt==='active')rows=rows.filter(r=>r.s.idle===0);
  else if(S.flt==='inactive')rows=rows.filter(r=>r.s.idle===null||r.s.idle>=3);
  else if(S.flt==='lb')rows=rows.filter(r=>r.d.settings&&r.d.settings.lbOn);
  else if(S.flt==='grp')rows=rows.filter(r=>r.d.settings&&r.d.settings.grp&&r.d.settings.grp.code);
  else if(S.flt==='nogrp')rows=rows.filter(r=>!(r.d.settings&&r.d.settings.grp&&r.d.settings.grp.code));
+ else if(S.flt==='inst')rows=rows.filter(r=>appInst(r.d).installed);
+ else if(S.flt==='noinst')rows=rows.filter(r=>!appInst(r.d).installed);
  rows.sort((a,b)=>{const x=keyf(a),y=keyf(b);return x<y?-1:x>y?1:0});
  const maxw=Math.max(...rows.flatMap(r=>r.s.d7),1);
  const selCount=[...S.sel].filter(u=>S.users[u]).length;
  v.innerHTML=`<div class="hero"><h2>${all.length} students</h2><p>Live from your students’ apps. Tap a student for the full picture or tick boxes for bulk actions.</p><div class="chips"><span>${act} active today</span><span>${inact} inactive 3d+</span><span>${dur(wk)} this week</span><span>Avg streak ${avgSt}d</span></div></div>
  <div class="card"><div class="row"><div class="sp" style="min-width:180px"><input id="q" placeholder="Search name, ID, or group" value="${esc(S.q)}"></div>
  <select id="so">${[['week','Sort: this week'],['today','Sort: today'],['total','Sort: total'],['streak','Sort: streak'],['recent','Sort: last active'],['name','Sort: name']].map(([k,l])=>`<option value="${k}"${S.sort===k?' selected':''}>${l}</option>`).join('')}</select></div>
- <div class="row" style="margin-top:10px"><div class="seg" id="fl">${[['all','All'],['active','Active today'],['inactive','Inactive'],['lb','Leaderboard'],['grp','In group'],['nogrp','No group']].map(([k,l])=>`<button data-f="${k}" class="${S.flt===k?'on':''}">${l}</button>`).join('')}</div><span class="sp"></span>
- <button class="s" id="selAll">${rows.length&&rows.every(r=>S.sel.has(r.u))?'Unselect shown':'Select shown'}</button><button class="s" id="ex">Export CSV</button><button class="s" id="bi">Notice inactive</button><button class="s p" id="bc">Notice all</button></div></div>
+ <div class="row" style="margin-top:10px"><div class="seg" id="fl">${[['all','All'],['studying','Studying now'],['online','Online now'],['active','Active today'],['inactive','Inactive'],['inst','Installed'],['noinst','Not installed'],['lb','Leaderboard'],['grp','In group'],['nogrp','No group']].map(([k,l])=>`<button data-f="${k}" class="${S.flt===k?'on':''}">${l}</button>`).join('')}</div><span class="sp"></span>
+ <button class="s" id="selAll">${rows.length&&rows.every(r=>S.sel.has(r.u))?'Unselect shown':'Select shown'}</button><button class="s" id="cmpBtn">Compare</button><button class="s" id="ex">Export CSV</button><button class="s" id="bi">Notice inactive</button><button class="s p" id="bc">Notice all</button></div></div>
  ${selCount?`<div class="bulk"><b>${selCount} selected</b><span class="sp"></span><button class="s p" id="bkNotice">Send notice</button><button class="s" id="bkLb">Force-add to leaderboard</button><button class="s" id="bkGrp">Add to group</button><button class="s" id="bkClr">Clear</button></div>`:''}
- <div class="stl">${rows.map(r=>{const[l,c]=stState(r.s),se=r.d.settings||{},ck=S.sel.has(r.u);return `<div class="st${ck?' sel':''}" data-u="${r.u}"><div class="top"><input type="checkbox" class="chk" data-ck="${r.u}"${ck?' checked':''}><div class="av">${esc(r.n.trim().charAt(0).toUpperCase()||'S')}</div><div class="sp"><b>${esc(r.n)}</b><br><span class="mut" style="font-size:12px">${esc(se.targetExam||'—')}${se.grp?.name?' · '+esc(se.grp.name):''}${se.lbOn?' · 🏆':''}</span></div><span class="badge ${c}">${l}</span></div>
+ <div class="stl">${rows.map(r=>{const[l,c]=stState(r.s),se=r.d.settings||{},ck=S.sel.has(r.u);return `<div class="st${ck?' sel':''}" data-u="${r.u}"><div class="top"><input type="checkbox" class="chk" data-ck="${r.u}"${ck?' checked':''}><div class="av">${esc(r.n.trim().charAt(0).toUpperCase()||'S')}</div><div class="sp"><b>${esc(r.n)}</b><br><span class="mut" style="font-size:12px">${esc(se.targetExam||'—')}${se.grp?.name?' · '+esc(se.grp.name):''}${se.lbOn?' · 🏆':''}${appInst(r.d).installed?' · 📲':''}${se.adminNote?' · 📝':''}</span></div>${isStudyingNow(r.u)?'<span class="on-pill"><i class="on-dot"></i>⏱ Studying</span>':isOnlineNow(r.u)?'<span class="on-pill"><i class="on-dot"></i>Online</span>':`<span class="badge ${c}">${l}</span>`}</div>
  <div class="mini">${r.s.d7.map(m=>`<i class="${m?'':'z'}" style="height:${Math.max(m/maxw*100,8)}%"></i>`).join('')}</div>
  <div class="nums"><div><b>${dur(r.s.td)}</b><span>Today</span></div><div><b>${dur(r.s.wk)}</b><span>Week</span></div><div><b>${dur(r.s.tot)}</b><span>Total</span></div><div><b>${r.s.st}d</b><span>Streak</span></div></div></div>`}).join('')||'<div class="card mut">No students match.</div>'}</div>`;
  $('#q').oninput=e=>{S.q=e.target.value;const p=e.target.selectionStart;students(v);$('#q').focus();$('#q').setSelectionRange(p,p)};
@@ -365,6 +441,7 @@ function students(v){const q=S.q.toLowerCase(),all=Object.entries(S.users).map((
  v.querySelectorAll('[data-ck]').forEach(c=>c.onclick=e=>{e.stopPropagation();const u=c.dataset.ck;if(c.checked)S.sel.add(u);else S.sel.delete(u);students(v)});
  v.querySelectorAll('.st').forEach(r=>r.onclick=e=>{if(e.target.matches('input'))return;S.open=r.dataset.u;render();scrollTo(0,0)});
  $('#selAll').onclick=()=>{const allSel=rows.length&&rows.every(r=>S.sel.has(r.u));rows.forEach(r=>allSel?S.sel.delete(r.u):S.sel.add(r.u));students(v)};
+ $('#cmpBtn').onclick=openCompareModal;
  $('#ex').onclick=exportStudentsCsv;
  $('#bc').onclick=()=>sendNotice(Object.keys(S.users));
  $('#bi').onclick=()=>sendNotice(all.filter(r=>r.s.idle===null||r.s.idle>=3).map(r=>r.u));
@@ -376,8 +453,23 @@ function students(v){const q=S.q.toLowerCase(),all=Object.entries(S.users).map((
   const ids=[...S.sel].filter(u=>S.users[u]);const r=await ask(`Add ${ids.length} students to group`,[{l:'Select group',o:S.groups.map(g=>({v:g.id,l:`${g.name} (${g.id})`}))}],'Add all');
   if(r&&r[0]){try{for(const u of ids)await addUserToGroup(u,r[0],null);S.sel.clear();await load();toast(`Added ${ids.length} students to group`);render()}catch(e){toast('Failed: '+e.message)}}}}
 
+const NOTICE_TEMPLATES=[
+ ['🔥 Comeback','Time to get back on track!','You haven’t logged study time in a few days. Start a 1-hour session today to rebuild your streak!'],
+ ['📲 Install App','Install JEE Tracker App','Add JEE Tracker to your home screen for one-tap access, offline mode, and faster loading.'],
+ ['📝 Mock Test','Weekly Mock Test Reminder','Take a mock test this week and log your score in Tests to track your percentile and weak areas.'],
+ ['🏆 New Week','New Leaderboard Week!','Rankings have reset for the week. Study with the Study Timer to climb to the top!']
+];
 async function sendNotice(uids){if(!uids.length){toast('No students selected');return}
- const r=await ask(uids.length>1?`Notice to ${uids.length} students`:'Send notice',[{l:'Title'},{l:'Message',t:'area'}],'Send');if(!r||!r[1])return;
+ const r=await new Promise(res=>{const f=$('#mf');
+  f.innerHTML=`<h3 style="margin:0 0 8px">${esc(uids.length>1?`Notice to ${uids.length} students`:'Send notice')}</h3>
+   <div class="row" style="gap:6px;margin-bottom:8px">${NOTICE_TEMPLATES.map((t,i)=>`<button type="button" class="s" data-tpl="${i}">${t[0]}</button>`).join('')}</div>
+   <label for="f0">Title</label><input id="f0" type="text">
+   <label for="f1">Message</label><textarea id="f1" rows="4"></textarea>
+   <div class="row" style="margin-top:16px"><span class="sp"></span><button type="button" id="x">Cancel</button><button class="p">Send</button></div>`;
+  f.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{const t=NOTICE_TEMPLATES[+b.dataset.tpl];f.f0.value=t[1];f.f1.value=t[2]});
+  $('#md').style.display='flex';const end=v=>{$('#md').style.display='none';res(v)};$('#x').onclick=()=>end(null);
+  f.onsubmit=e=>{e.preventDefault();end([f.f0.value.trim(),f.f1.value.trim()])}});
+ if(!r||!r[1])return;
  try{for(let i=0;i<uids.length;i+=200){const b=db.batch();uids.slice(i,i+200).forEach(u=>b.set(db.collection('notices').doc(),{uid:u,title:r[0]||'Notice from admin',created:Date.now(),updated:Date.now(),aRead:true,sRead:false,thread:[{from:'admin',text:r[1],t:Date.now()}]}));await b.commit()}
  toast('Notice sent')}catch(e){toast('Failed: '+e.message)}}
 
@@ -402,11 +494,12 @@ function student(v){const u=S.open,d=S.users[u];if(!d){S.open=null;return render
  /* revisions */
  const open=rv.filter(r=>!r.completed).sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')),over=open.filter(r=>r.dueDate<t0).length,dueT=open.filter(r=>r.dueDate===t0).length;
  const fld=x=>Object.entries(x).filter(([k,v])=>!['id','_u'].includes(k)&&v!==''&&v!=null&&typeof v!=='object').map(([k,v])=>`<span class="mut">${esc(k)}</span> ${esc(v)}`).join(' · ');
- const lbRow=S.lb.find(x=>x.id===u&&isCurWeekLb(x)),onLb=!!(se.lbOn||lbRow),curGrp=se.grp&&se.grp.code?se.grp:null;
+ const lbRow=S.lb.find(x=>x.id===u&&isCurWeekLb(x)),onLb=!!(se.lbOn||lbRow),curGrp=se.grp&&se.grp.code?se.grp:null,ai=appInst(d),prNow=isOnlineNow(u)||isStudyingNow(u)?(S.presence[u]||{view:'timer',studying:isStudyingNow(u)}):null;
  v.innerHTML=`<div class="row" style="margin-bottom:12px"><button id="bk">← All students</button><span class="sp"></span><button id="nt" class="p">Send notice</button><button id="rn">Rename</button><button id="dl" class="d">Delete</button></div>
  <div class="hero"><div class="row" style="flex-wrap:nowrap"><div class="av" style="background:rgba(255,255,255,.2);width:52px;height:52px;flex-basis:52px;font-size:20px">${esc(nm(u,d).trim().charAt(0).toUpperCase()||'S')}</div><div class="sp"><h2>${esc(nm(u,d))}</h2><p>${esc(se.targetExam||'—')} · ID ${u}</p></div></div>
- <div class="chips"><span>${stl}</span><span>Last active ${s.last||'never'}</span><span>${s.n} sessions</span><span>${onLb?'On leaderboard':'Not on leaderboard'}</span>${curGrp?`<span>Group: ${esc(curGrp.name||curGrp.code)}</span>`:''}${g?`<span>Goal: ${esc(GOAL_LABELS[g.type]||g.type)} ${esc(g.value)}</span>`:''}${d.updatedAt?`<span>Synced ${new Date(d.updatedAt).toLocaleString()}</span>`:''}</div></div>
- <div class="card"><div class="row"><button class="s p" id="slb">${onLb?'Sync / Update leaderboard':'Force add to leaderboard'}</button>${onLb?'<button class="s d" id="srlb">Remove from leaderboard</button>':''}<button class="s" id="sgrp">${curGrp?'Change group':'Add to group'}</button>${curGrp?'<button class="s d" id="srgrp">Remove from group</button>':''}<button class="s" id="setg">Edit targets</button><button class="s" id="sgoal">Edit goal</button><button class="s" id="bjson">Backup JSON</button><button class="s" id="rjson">Restore JSON</button><span class="sp"></span><button class="s" id="expAll">Expand all</button></div></div>
+ <div class="chips">${prNow?`<span style="background:rgba(34,197,94,.28);color:#a7f3d0"><i class="on-dot" style="margin-right:6px"></i>Online now · ${esc(prNow.view||'home')}${prNow.studying?' · Studying':''}</span>`:''}<span>${stl}</span><span>Last active ${s.last||'never'}</span><span>${s.n} sessions</span><span>${onLb?'On leaderboard':'Not on leaderboard'}</span><span>${ai.tracked?(ai.installed?'📲 App installed ('+esc(ai.device)+')':'🌐 Browser ('+esc(ai.device)+')'):'App status not synced'}</span>${curGrp?`<span>Group: ${esc(curGrp.name||curGrp.code)}</span>`:''}${g?`<span>Goal: ${esc(GOAL_LABELS[g.type]||g.type)} ${esc(g.value)}</span>`:''}${d.updatedAt?`<span>Synced ${new Date(d.updatedAt).toLocaleString()}</span>`:''}</div></div>
+ <div class="card"><div class="row"><button class="s p" id="slb">${onLb?'Sync / Update leaderboard':'Force add to leaderboard'}</button>${onLb?'<button class="s d" id="srlb">Remove from leaderboard</button>':''}<button class="s" id="sgrp">${curGrp?'Change group':'Add to group'}</button>${curGrp?'<button class="s d" id="srgrp">Remove from group</button>':''}<button class="s" id="setg">Edit targets</button><button class="s" id="sgoal">Edit goal</button><button class="s" id="snote">Admin note</button><button class="s" id="bjson">Backup JSON</button><button class="s" id="rjson">Restore JSON</button><span class="sp"></span><button class="s" id="expAll">Expand all</button></div></div>
+ ${se.adminNote?`<div class="card" style="background:var(--amber-tint);border-color:var(--amber)"><div class="row"><b class="sp" style="color:var(--amber)">📝 Private Admin Note</b><button class="s" id="snote2">Edit</button></div><p style="margin:6px 0 0;white-space:pre-wrap">${esc(se.adminNote)}</p></div>`:''}
  <div class="card"><div class="tiles"><div class="tile"><b>${dur(s.td)}</b><span>Today</span>${tgt?`<small>target ${dur(tgt)}</small>`:''}</div><div class="tile"><b>${dur(s.wk)}</b><span>This week</span></div><div class="tile"><b>${dur(s.tot)}</b><span>Total</span></div><div class="tile"><b>${s.st} days</b><span>Streak</span><small>best ${s.best}d</small></div>
  <div class="tile"><b>${pct(done,chs.length)}%</b><span>Syllabus done</span><small>${done}/${chs.length} chapters</small></div><div class="tile"><b>${tests.length}</b><span>Tests</span>${avgT!=null?`<small>avg ${avgT} · best ${bestT}</small>`:''}</div><div class="tile"><b>${pcw?pct(pc,pcw)+'%':'—'}</b><span>Practice accuracy</span><small>${pa} questions</small></div><div class="tile"><b>${over}</b><span>Revisions overdue</span><small>${dueT} due today</small></div></div></div>
  <details class="card sec"><summary><span class="sp">Last 14 days</span><small>${dur(sum14)} · ${act14} active days${tgt?` · target hit ${hit}×`:''}</small></summary><div class="sec-body">${bars(v14,d14.map(x=>x.slice(8)),tgt)}${tgt?'<p class="mut" style="margin:8px 0 0;font-size:12px">Dashed line = daily target ('+dur(tgt)+')</p>':''}</div></details>
@@ -415,13 +508,13 @@ function student(v){const u=S.open,d=S.users[u];if(!d){S.open=null;return render
  ${SUBS.map(sub=>{const L=chs.filter(c=>c.subject===sub).sort((a,b)=>(a.order||0)-(b.order||0)),dn=L.filter(c=>c.status==='Completed'||c.status==='Revised').length,ip=L.filter(c=>c.status==='Studying'||c.status==='In Progress').length;
   return `<details><summary><span style="min-width:96px">${sub}</span><span class="mut">${dn}/${L.length} done</span><span class="sp"></span><span class="bar" style="width:120px"><i style="width:${pct(dn,L.length)}%;background:var(--green)"></i><i style="width:${pct(ip,L.length)}%;background:var(--accent)"></i></span></summary>
   ${tbl(['Chapter','Status','Done','Confidence',''],L.map(x=>{const cur=x.status==='In Progress'?'Studying':(x.status||'Not Started');return `<tr><td>${esc(x.name)}</td><td><select data-st="${x.id}">${['Not Started','Studying','Completed','Revised'].map(o=>`<option${o===cur?' selected':''}>${o}</option>`).join('')}</select></td><td style="white-space:nowrap"><button type="button" class="pill-btn${x.notesDone?' on':''}" data-ckf="${x.id}:notesDone">Notes</button> <button type="button" class="pill-btn${x.questionsDone?' on':''}" data-ckf="${x.id}:questionsDone">Qs</button> <button type="button" class="pill-btn${x.pyqsDone?' on':''}" data-ckf="${x.id}:pyqsDone">PYQ</button></td><td>${esc(x.confidence||'—')}</td><td><button class="s d" data-d="chapters:${x.id}">Delete</button></td></tr>`}))}</details>`}).join('')}</div></details>
- <details class="card sec"><summary><span class="sp">Tests</span><small>${tests.length} tests${avgP!=null?` · avg %ile ${avgP}`:''}</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">${avgT!=null?`Avg ${avgT} · Best ${bestT}`:'No tests yet'}</span><span class="sp"></span><button id="at" class="s">Add test</button></div>${tbl(['Date','Test','Phy','Chem','Math','Total','%ile','Accuracy',''],tests.map(x=>{const att=(+x.correct||0)+(+x.wrong||0);return `<tr><td>${esc(x.date||'')}</td><td><b>${esc(x.name||'')}</b><br><span class="mut">${esc(x.type||'')}${x.timeTaken?' · '+x.timeTaken+' min':''}</span></td><td>${num(x.physics)}</td><td>${num(x.chemistry)}</td><td>${num(x.maths)}</td><td><b>${num(x.total)}</b></td><td>${num(x.percentile)}${x.percentileEstimated?'<span class="mut"> est</span>':''}</td><td>${att?pct(+x.correct||0,att)+'%':'—'}<br><span class="mut">${+x.correct||0}✓ ${+x.wrong||0}✗</span></td><td><button class="s d" data-d="tests:${x.id}">Delete</button></td></tr>`}))}</div></details>
+ <details class="card sec"><summary><span class="sp">Tests</span><small>${tests.length} tests${avgP!=null?` · avg %ile ${avgP}`:''}</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">${avgT!=null?`Avg ${avgT} · Best ${bestT}`:'No tests yet'}</span><span class="sp"></span><button id="at" class="s">Add test</button></div>${tbl(['Date','Test','Phy','Chem','Math','Total','%ile','Accuracy',''],tests.map(x=>{const att=(+x.correct||0)+(+x.wrong||0);return `<tr><td>${esc(x.date||'')}</td><td><b>${esc(x.name||'')}</b><br><span class="mut">${esc(x.type||'')}${x.timeTaken?' · '+x.timeTaken+' min':''}</span></td><td>${num(x.physics)}</td><td>${num(x.chemistry)}</td><td>${num(x.maths)}</td><td><b>${num(x.total)}</b></td><td>${num(x.percentile)}${x.percentileEstimated?'<span class="mut"> est</span>':''}</td><td>${att?pct(+x.correct||0,att)+'%':'—'}<br><span class="mut">${+x.correct||0}✓ ${+x.wrong||0}✗</span></td><td style="white-space:nowrap"><button class="s" data-et="${x.id}">Edit</button> <button class="s d" data-d="tests:${x.id}">Delete</button></td></tr>`}))}</div></details>
  <details class="card sec"><summary><span class="sp">Practice</span><small>${pr.length} entries · ${pa} Qs · ${dur(pt)}</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">Question practice log</span><span class="sp"></span><button id="ap" class="s">Add practice</button></div>${pa?`<div class="tiles" style="margin-bottom:12px"><div class="tile"><b>${pa}</b><span>Attempted</span></div><div class="tile"><b style="color:var(--green)">${pc}</b><span>Correct</span></div><div class="tile"><b style="color:var(--red)">${pw}</b><span>Wrong</span></div><div class="tile"><b>${pcw?pct(pc,pcw)+'%':'—'}</b><span>Accuracy</span></div></div>`+Object.entries(pSub).map(([k,o])=>{const cw=o.c+o.w;return `<div style="margin:0 0 10px"><div class="row"><b class="sp">${esc(k)}</b><span class="mut">${o.c}/${cw||o.a} · ${cw?pct(o.c,cw)+'%':'—'}</span></div><div class="bar"><i style="width:${cw?pct(o.c,cw):0}%;background:${SUBC[k]||'var(--accent)'}"></i></div></div>`}).join(''):''}
  ${tbl(['Date','Subject / chapter','Att','Right','Wrong','Time',''],pr.slice(0,40).map(x=>`<tr><td>${esc(x.date||'')}</td><td>${esc(x.subject||'')}${x.chapter?' · '+esc(x.chapter):''}</td><td>${+x.attempted||0}</td><td>${+x.correct||0}</td><td>${+x.wrong||0}</td><td>${x.timeMinutes?x.timeMinutes+'m':'—'}</td><td><button class="s d" data-d="practiceSessions:${x.id}">Delete</button></td></tr>`))}</div></details>
- <details class="card sec"><summary><span class="sp">Revisions</span><small>${over} overdue · ${dueT} today · ${rv.filter(r=>r.completed).length} done</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">${open.length} pending</span><span class="sp"></span><button id="ar" class="s">Add revision</button></div>${tbl(['Chapter','Round','Due','Status',''],open.slice(0,40).map(x=>`<tr><td>${esc(cn[x.chapterId]?cn[x.chapterId].name:(x.title||x.chapterId||'—'))}${cn[x.chapterId]?`<br><span class="mut">${esc(cn[x.chapterId].subject)}</span>`:''}</td><td>${x.round||'—'}</td><td>${esc(x.dueDate||'')}</td><td>${x.dueDate<t0?'<span class="badge r">Overdue</span>':x.dueDate===t0?'<span class="badge a">Today</span>':'<span class="badge">Upcoming</span>'}</td><td style="white-space:nowrap"><button class="s" data-rdone="${x.id}">Done</button> <button class="s d" data-d="revisions:${x.id}">Delete</button></td></tr>`))}</div></details>
- <details class="card sec"><summary><span class="sp">Study sessions</span><small>${s.n} total · latest 100</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">Timer + manual + admin sessions</span><span class="sp"></span><button id="as" class="s">Add session</button></div>${tbl(['Date','From – to','Length','Subject / chapter','Type',''],ss.map(x=>`<tr><td>${esc(x.date)}</td><td>${x.start&&x.end?hm(x.start)+' – '+hm(x.end):'<span class="mut">not recorded</span>'}</td><td>${dur(x.minutes)}</td><td>${esc(x.subject||'—')}${x.chapter?' · '+esc(x.chapter):''}</td><td><span class="badge">${esc(x.type||'Study')}</span> <span class="mut">${esc(x.src||'')}</span></td><td><button class="s d" data-d="studySessions:${x.id}">Delete</button></td></tr>`))}</div></details>
+ <details class="card sec"><summary><span class="sp">Revisions</span><small>${over} overdue · ${dueT} today · ${rv.filter(r=>r.completed).length} done</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">${open.length} pending</span><span class="sp"></span>${over?`<button id="rovr" class="s">Move ${over} overdue to today</button>`:''}<button id="ar" class="s">Add revision</button></div>${tbl(['Chapter','Round','Due','Status',''],open.slice(0,40).map(x=>`<tr><td>${esc(cn[x.chapterId]?cn[x.chapterId].name:(x.title||x.chapterId||'—'))}${cn[x.chapterId]?`<br><span class="mut">${esc(cn[x.chapterId].subject)}</span>`:''}</td><td>${x.round||'—'}</td><td>${esc(x.dueDate||'')}</td><td>${x.dueDate<t0?'<span class="badge r">Overdue</span>':x.dueDate===t0?'<span class="badge a">Today</span>':'<span class="badge">Upcoming</span>'}</td><td style="white-space:nowrap"><button class="s" data-rdone="${x.id}">Done</button> <button class="s" data-er="${x.id}">Date</button> <button class="s d" data-d="revisions:${x.id}">Delete</button></td></tr>`))}</div></details>
+ <details class="card sec"><summary><span class="sp">Study sessions</span><small>${s.n} total · latest 100</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">Timer + manual + admin sessions</span><span class="sp"></span><button id="as" class="s">Add session</button></div>${tbl(['Date','From – to','Length','Subject / chapter','Type',''],ss.map(x=>`<tr><td>${esc(x.date)}</td><td>${x.start&&x.end?hm(x.start)+' – '+hm(x.end):'<span class="mut">not recorded</span>'}</td><td>${dur(x.minutes)}</td><td>${esc(x.subject||'—')}${x.chapter?' · '+esc(x.chapter):''}</td><td><span class="badge">${esc(x.type||'Study')}</span> <span class="mut">${esc(x.src||'')}</span></td><td style="white-space:nowrap"><button class="s" data-es="${x.id}">Edit</button> <button class="s d" data-d="studySessions:${x.id}">Delete</button></td></tr>`))}</div></details>
  <details class="card sec"><summary><span class="sp">Timetable</span><small>${(d.timeBlocks||[]).length} blocks</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">One-off and repeating time blocks</span><span class="sp"></span><button id="ab" class="s">Add block</button></div>${tbl(['Time','Title / subject','Kind','Schedule',''],(d.timeBlocks||[]).slice(0,50).map(x=>`<tr><td>${esc(x.start||'')} – ${esc(x.end||'')}</td><td><b>${esc(x.title||x.chapter||x.kind||'Block')}</b>${x.subject?`<br><span class="mut">${esc(x.subject)}${x.chapter?' · '+esc(x.chapter):''}</span>`:''}</td><td><span class="badge">${esc(x.kind||'Study')}</span></td><td>${x.repeat==='days'?'Repeats ('+(x.days||[]).map(n=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][n]).join(',')+')':esc(x.date||'—')}</td><td><button class="s d" data-d="timeBlocks:${x.id}">Delete</button></td></tr>`))}</div></details>
- <details class="card sec"><summary><span class="sp">Profile and targets</span><small>${esc(se.targetExam||'—')} · ${se.dailyStudyHours!=null?se.dailyStudyHours+'h/day':'—'}</small></summary><div class="sec-body"><div class="kv">${[['Exam',se.targetExam],['JEE Main',se.jeeMainDate],['JEE Advanced',se.jeeAdvancedDate],['Daily study',se.dailyStudyHours!=null?se.dailyStudyHours+'h':null],['Daily questions',se.dailyQuestionTarget],['Daily revisions',se.dailyRevisionTarget],['Pomodoro',se.pomodoroMinutes?se.pomodoroMinutes+' / '+se.pomodoroBreak+' min':null],['Streak minimum',se.minStudyMinutesForStreak!=null?se.minStudyMinutesForStreak+' min':null],['Leaderboard',onLb?'Enabled':'Off'],['Study group',curGrp?`${curGrp.name} (${curGrp.code})`:'None'],['Goal',g?(GOAL_LABELS[g.type]||g.type)+': '+g.value+(g.dream?' (dream '+g.dream+')':''):null],['Target college',se.targetCollegeId==='custom'?(se.customCollegeName||'Custom'):(COLLEGES[se.targetCollegeId]||se.targetCollegeId||null)],['App look',[se.theme,se.accent].filter(Boolean).join(' / ')],['Time blocks',(d.timeBlocks||[]).length]].map(([k,x])=>`<div><span>${k}</span><b>${esc(x==null||x===''?'—':x)}</b></div>`).join('')}</div></div></details>`;
+ <details class="card sec"><summary><span class="sp">Profile and targets</span><small>${esc(se.targetExam||'—')} · ${se.dailyStudyHours!=null?se.dailyStudyHours+'h/day':'—'}</small></summary><div class="sec-body"><div class="kv">${[['Exam',se.targetExam],['JEE Main',se.jeeMainDate],['JEE Advanced',se.jeeAdvancedDate],['Daily study',se.dailyStudyHours!=null?se.dailyStudyHours+'h':null],['Daily questions',se.dailyQuestionTarget],['Daily revisions',se.dailyRevisionTarget],['Pomodoro',se.pomodoroMinutes?se.pomodoroMinutes+' / '+se.pomodoroBreak+' min':null],['Streak minimum',Math.max(60,Number(se.minStudyMinutesForStreak)||60)+' min'],['Leaderboard',onLb?'Enabled':'Off'],['Study group',curGrp?`${curGrp.name} (${curGrp.code})`:'None'],['Goal',g?(GOAL_LABELS[g.type]||g.type)+': '+g.value+(g.dream?' (dream '+g.dream+')':''):null],['Target college',se.targetCollegeId==='custom'?(se.customCollegeName||'Custom'):(COLLEGES[se.targetCollegeId]||se.targetCollegeId||null)],['App installed',ai.tracked?(ai.installed?`Yes (${ai.mode} · ${ai.device})`:`No (Browser · ${ai.device})`):'Not synced yet'],['App look',[se.theme,se.accent].filter(Boolean).join(' / ')],['Time blocks',(d.timeBlocks||[]).length]].map(([k,x])=>`<div><span>${k}</span><b>${esc(x==null||x===''?'—':x)}</b></div>`).join('')}</div></div></details>`;
  const go=async f=>{try{await f();render()}catch(e){toast('Failed: '+e.message)}};
  $('#bk').onclick=()=>{S.open=null;render()};$('#nt').onclick=()=>sendNotice([u]);
  $('#rn').onclick=async()=>{const r=await ask('Rename student',[{l:'Name',v:nm(u,d)}]);if(r&&r[0])go(async()=>{await mutate(u,x=>setSet(x,'studentName',r[0]));
@@ -435,12 +528,27 @@ function student(v){const u=S.open,d=S.users[u];if(!d){S.open=null;return render
   const r=await ask('Add student to group',[{l:'Select group',o:S.groups.map(g=>({v:g.id,l:`${g.name} (${g.id})`})),v:curGrp?curGrp.code:S.groups[0].id},{l:'Weekly minutes (leave blank for timer mins)',t:'number',v:lbTimerMins(d)}],'Add to Group');
   if(r&&r[0])go(async()=>{await addUserToGroup(u,r[0],r[1]===''?null:+r[1]);await load();toast('Added to group')})};
  if($('#srgrp'))$('#srgrp').onclick=async()=>{if(await sure('Remove this student from their group?'))go(async()=>{await removeUserFromGroup(u,curGrp.code);await load();toast('Removed from group')})};
- $('#setg').onclick=async()=>{const r=await ask('Edit student targets & dates',[{l:'Target exam',o:['JEE Main + Advanced','JEE Main only','JEE Advanced only'],v:se.targetExam||'JEE Main + Advanced'},{l:'JEE Main date',t:'date',v:se.jeeMainDate||''},{l:'JEE Advanced date',t:'date',v:se.jeeAdvancedDate||''},{l:'Daily study hours',t:'number',v:se.dailyStudyHours??6},{l:'Daily question target',t:'number',v:se.dailyQuestionTarget??60},{l:'Min study minutes for streak',t:'number',v:se.minStudyMinutesForStreak??15}],'Save targets');
-  if(r)go(async()=>{await mutate(u,x=>{setSet(x,'targetExam',r[0]);if(r[1])setSet(x,'jeeMainDate',r[1]);if(r[2])setSet(x,'jeeAdvancedDate',r[2]);setSet(x,'dailyStudyHours',Math.max(0.5,Math.min(24,+r[3]||6)));setSet(x,'dailyQuestionTarget',Math.max(1,+r[4]||60));setSet(x,'minStudyMinutesForStreak',Math.max(0,+r[5]||0))});toast('Targets updated')})};
+ $('#setg').onclick=async()=>{const r=await ask('Edit student targets & dates',[{l:'Target exam',o:['JEE Main + Advanced','JEE Main only','JEE Advanced only'],v:se.targetExam||'JEE Main + Advanced'},{l:'JEE Main date',t:'date',v:se.jeeMainDate||''},{l:'JEE Advanced date',t:'date',v:se.jeeAdvancedDate||''},{l:'Daily study hours',t:'number',v:se.dailyStudyHours??6},{l:'Daily question target',t:'number',v:se.dailyQuestionTarget??60},{l:'Min study minutes for streak (min 60)',t:'number',v:Math.max(60,se.minStudyMinutesForStreak??60)}],'Save targets');
+  if(r)go(async()=>{await mutate(u,x=>{setSet(x,'targetExam',r[0]);if(r[1])setSet(x,'jeeMainDate',r[1]);if(r[2])setSet(x,'jeeAdvancedDate',r[2]);setSet(x,'dailyStudyHours',Math.max(0.5,Math.min(24,+r[3]||6)));setSet(x,'dailyQuestionTarget',Math.max(1,+r[4]||60));setSet(x,'minStudyMinutesForStreak',Math.max(60,Math.min(720,+r[5]||60)))});toast('Targets updated')})};
  $('#ar').onclick=async()=>{if(!chs.length){toast('No chapters available');return}
   const r=await ask('Add revision',[{l:'Chapter',o:chs.map(c=>({v:c.id,l:`${c.subject} · ${c.name}`}))},{l:'Due date',t:'date',v:dayAgo(-1)}],'Add revision');
   if(r&&r[0]&&r[1])go(()=>add(u,'revisions',{chapterId:r[0],round:(rv.filter(x=>x.chapterId===r[0]).length)+1,dueDate:r[1],completed:false,completedDate:null,custom:true}))};
  v.querySelectorAll('[data-rdone]').forEach(b=>b.onclick=()=>go(()=>mutate(u,x=>{const r=(x.revisions||[]).find(y=>y.id===b.dataset.rdone);if(!r)return;r.completed=true;r.completedDate=ymd(new Date());r._u=Date.now();const c=(x.chapters||[]).find(y=>y.id===r.chapterId);if(c&&(c.status==='Completed'||c.status==='Revised')){c.status='Revised';c._u=Date.now()}})));
+ const editNote=async()=>{const r=await ask('Private Admin Note (hidden from student)',[{l:'Note (leave blank to clear)',t:'area',v:se.adminNote||''}],'Save note');
+  if(r)go(async()=>{await mutate(u,x=>setSet(x,'adminNote',r[0]||null));toast(r[0]?'Admin note saved':'Admin note cleared')})};
+ $('#snote').onclick=editNote;if($('#snote2'))$('#snote2').onclick=editNote;
+ if($('#rovr'))$('#rovr').onclick=async()=>{if(!await sure(`Reschedule all ${over} overdue revisions to today (${t0})?`))return;
+  go(async()=>{await mutate(u,x=>{(x.revisions||[]).forEach(r=>{if(!r.completed&&r.dueDate<t0){if(!r.origDue)r.origDue=r.dueDate;r.dueDate=t0;r._u=Date.now()}})});toast('Overdue revisions moved to today')})};
+ v.querySelectorAll('[data-er]').forEach(b=>b.onclick=async()=>{const rv0=rv.find(x=>x.id===b.dataset.er);if(!rv0)return;
+  const r=await ask('Reschedule revision',[{l:'New due date',t:'date',v:rv0.dueDate||t0}],'Save');
+  if(r&&r[0])go(()=>mutate(u,x=>{const y=(x.revisions||[]).find(z=>z.id===rv0.id);if(y){if(!y.origDue)y.origDue=y.dueDate;y.dueDate=r[0];y._u=Date.now()}}))});
+ v.querySelectorAll('[data-et]').forEach(b=>b.onclick=async()=>{const t0x=tests.find(x=>x.id===b.dataset.et);if(!t0x)return;
+  const r=await ask('Edit test',[{l:'Date',t:'date',v:t0x.date||''},{l:'Test name',v:t0x.name||''},{l:'Physics',t:'number',v:t0x.physics??''},{l:'Chemistry',t:'number',v:t0x.chemistry??''},{l:'Maths',t:'number',v:t0x.maths??''},{l:'Total',t:'number',v:t0x.total??''},{l:'Percentile',t:'number',v:t0x.percentile??''}],'Save');
+  if(!r||!r[1])return;const n=i=>r[i]===''?null:+r[i],p=n(2),c=n(3),m=n(4);let tot=n(5);if(p!==null||c!==null||m!==null)tot=(p||0)+(c||0)+(m||0);
+  go(()=>mutate(u,x=>{const y=(x.tests||[]).find(z=>z.id===t0x.id);if(y){Object.assign(y,{date:r[0],name:r[1],physics:p,chemistry:c,maths:m,total:tot,percentile:n(6),percentileEstimated:false,_u:Date.now()})}}))});
+ v.querySelectorAll('[data-es]').forEach(b=>b.onclick=async()=>{const s0=ss.find(x=>x.id===b.dataset.es);if(!s0)return;
+  const r=await ask('Edit study session',[{l:'Date',t:'date',v:s0.date||''},{l:'Minutes',t:'number',v:Math.round(+s0.minutes||0)},{l:'Subject',o:['',...SUBS],v:s0.subject||''},{l:'Chapter',v:s0.chapter||''},{l:'Type',o:['Study','Practice','Revision','Mock'],v:s0.type||'Study'}],'Save');
+  if(r&&+r[1]>0)go(()=>mutate(u,x=>{const y=(x.studySessions||[]).find(z=>z.id===s0.id);if(y){Object.assign(y,{date:r[0],minutes:+r[1],subject:r[2],chapter:r[3],type:r[4],_u:Date.now()})}}))});
  $('#bjson').onclick=()=>exportStudentJson(u);
  $('#rjson').onclick=()=>importStudentJson(u);
  $('#sgoal').onclick=async()=>{const r=await ask('Set / edit student goal',[{l:'Goal type',o:[{v:'',l:'None (remove goal)'},{v:'main_pct',l:'JEE Main percentile'},{v:'main_rank',l:'JEE Main AIR'},{v:'adv_rank',l:'JEE Advanced AIR'}],v:g?g.type:''},{l:'Target value (percentile or rank)',t:'number',v:g?g.value:''},{l:'Dream college / branch (optional)',v:g?(g.dream||''):''}],'Save goal');
@@ -463,6 +571,7 @@ function student(v){const u=S.open,d=S.users[u];if(!d){S.open=null;return render
   const n=await db.collection('notices').where('uid','==',u).get();for(const x of n.docs)await x.ref.delete();
   const rq=await db.collection('requests').where('uid','==',u).get().catch(()=>({docs:[]}));for(const x of rq.docs)await x.ref.delete();
   await db.collection('reviews').doc(u).delete().catch(()=>{});
+  await db.collection('presence').doc(u).delete().catch(()=>{});
   await db.collection('users').doc(u).delete();delete S.users[u];S.open=null;await load();toast('Student deleted');render()}catch(e){toast('Failed: '+e.message)}};
  $('#as').onclick=async()=>{const r=await ask('Add study session',[{l:'Date',t:'date',v:ymd(new Date())},{l:'Minutes',t:'number'},{l:'Subject',o:SUBS},{l:'Chapter (optional)'},{l:'Type',o:['Study','Practice','Revision','Mock']}]);
   if(r&&+r[1]>0)go(()=>add(u,'studySessions',{date:r[0],minutes:+r[1],subject:r[2],chapter:r[3],type:r[4],src:'admin'}))};
@@ -593,12 +702,17 @@ $('#lk').onclick=()=>{const f=$('#mf');
  $('#lx').onclick=()=>{$('#md').style.display='none'};f.onsubmit=e=>e.preventDefault()};
 
 /* ===== Boot / auth ===== */
-let unsub=null,unsubReq=null;
+let unsub=null,unsubReq=null,unsubPres=null,presTick=null;
 async function boot(){$('#login').hidden=true;$('#app').hidden=false;$('#v').innerHTML='<p class="mut">Loading…</p>';
  try{await load()}catch(e){$('#v').innerHTML='<div class="card">Could not load data: '+esc(e.message)+'. Check the Firestore rules for the admin email.</div>';return}
  unsub=db.collection('notices').onSnapshot(s=>{S.notices=s.docs.map(x=>({id:x.id,...x.data()}));nav();if(S.tab==='notices'&&!S.open&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()});
- unsubReq=db.collection('requests').onSnapshot(s=>{S.requests=s.docs.map(x=>({id:x.id,...x.data()}));nav();if(S.tab==='requests'&&!S.open&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()},()=>{});render()}
-auth.onAuthStateChanged(u=>{if(u&&ADMINS.includes((u.email||'').toLowerCase()))boot();else{if(u){$('#le').textContent='This account is not an admin.';auth.signOut()}$('#login').hidden=false;$('#app').hidden=true;unsub&&unsub();unsubReq&&unsubReq()}});
+ unsubReq=db.collection('requests').onSnapshot(s=>{S.requests=s.docs.map(x=>({id:x.id,...x.data()}));nav();if(S.tab==='requests'&&!S.open&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()},()=>{});
+ unsubPres=db.collection('presence').onSnapshot(s=>{S.presence={};s.docs.forEach(x=>{S.presence[x.id]={uid:x.id,...x.data()}});
+  if(!S.open&&(S.tab==='overview'||S.tab==='students')&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render();
+  else if(S.open&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()},()=>{});
+ clearInterval(presTick);presTick=setInterval(()=>{if(!document.hidden&&!S.open&&S.tab==='overview'&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()},30000);
+ render()}
+auth.onAuthStateChanged(u=>{if(u&&ADMINS.includes((u.email||'').toLowerCase()))boot();else{if(u){$('#le').textContent='This account is not an admin.';auth.signOut()}$('#login').hidden=false;$('#app').hidden=true;unsub&&unsub();unsubReq&&unsubReq();unsubPres&&unsubPres();clearInterval(presTick)}});
 $('#go').onclick=()=>auth.signInWithEmailAndPassword($('#em').value.trim(),$('#pw').value).catch(e=>$('#le').textContent='Sign-in failed: '+e.code);
 $('#pw').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};$('#out').onclick=()=>auth.signOut();
 $('#rf').onclick=async()=>{toast('Refreshing…');try{await load();render();toast('Data refreshed')}catch(e){toast('Refresh failed: '+e.message)}};
