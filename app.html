@@ -2270,6 +2270,7 @@ async function deleteAccount(){
     await quiet(fbDb.collection('leaderboard').doc(me).delete());
     await quiet(fbDb.collection('gboards').doc(me).delete());
     await quiet(fbDb.collection('reviews').doc(me).delete());
+    await quiet(fbDb.collection('presence').doc(me).delete());
     try{ const ns=await fbDb.collection('notices').where('uid','==',me).get(); for(const d of ns.docs) await quiet(d.ref.delete()); }catch(e){}
     try{ const rqs=await fbDb.collection('requests').where('uid','==',me).get(); for(const d of rqs.docs) await quiet(d.ref.delete()); }catch(e){}
     const ge = googleEmail(); if(ge) await quiet(fbDb.collection('emails').doc(await emailKey(ge)).delete());
@@ -2349,6 +2350,7 @@ async function logout(){
     while(FLUSHING && Date.now()-t0 < 2000) await wait(100);
     if(LOCAL_DIRTY && fbReady && !FLUSHING){ fbSave._pending = true; await Promise.race([fbFlush(), wait(2000)]); }
   }catch(e){}
+  try{ if(fbDb&&fbUid) await Promise.race([fbDb.collection('presence').doc(fbUid).set({online:false,lastPing:Date.now()},{merge:true}), wait(600)]); }catch(e){}
   const done = ()=>location.reload();
   fbAuth.signOut().then(done, done);
 }
@@ -3568,6 +3570,7 @@ function switchView(viewId, fromBack){
   updateFab();
   resetScrollTop();
   renderView(viewId);
+  try{ if(_presStarted) pingPresence(true, false); }catch(e){}
   resetScrollTop();
   requestAnimationFrame(resetScrollTop);
 }
@@ -3738,7 +3741,7 @@ async function startSession(user){
   }
   const fastStart = !!(cloudP && hadLocal);   // app opens instantly from the local copy; cloud is applied in the background
 
-  if(!user || (!fastStart && fbReady)){ jee27Run(); if(fbReady){ lbPush(); startReqListener(); syncInstallStatus(); } }   // offline-with-account: wait until the cloud copy has been read
+  if(!user || (!fastStart && fbReady)){ jee27Run(); if(fbReady){ lbPush(); startReqListener(); syncInstallStatus(); startPresence(); } }   // offline-with-account: wait until the cloud copy has been read
   hideAuthScreen();
   applyTheme();
   buildSidebar();
@@ -3759,7 +3762,7 @@ async function startSession(user){
   $('#moreMenuBtn').addEventListener('click', ()=>{ if(CURRENT_VIEW==='home') switchView('profile'); else goBack(); });
   $('#tbGear').addEventListener('click', ()=>switchView('settings'));
   $('#tbBell').addEventListener('click', ()=>switchView('notifications'));
-  if(fastStart) cloudP.then(()=>{ if(fbReady){ jee27Run(); lbPush(); startReqListener(); syncInstallStatus(); applyTheme(); renderAll(); updateNotifDot(); } });
+  if(fastStart) cloudP.then(()=>{ if(fbReady){ jee27Run(); lbPush(); startReqListener(); syncInstallStatus(); startPresence(); applyTheme(); renderAll(); updateNotifDot(); } });
 }
 function saveDataLocalOnly(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify(DATA)); }catch(e){ console.error('Save failed', e); }
@@ -4109,6 +4112,33 @@ window.addEventListener('appinstalled', ()=>{
   DEFERRED_INSTALL_PROMPT = null; lsSet('jt_installed','1'); closeInstallPopup();
   try{ syncInstallStatus(true); toast('JEE Tracker installed'); renderAll(); }catch(e){}
 });
+/* ---------- Live online presence (tiny doc in presence/{uid}, visible only to admin) ---------- */
+let _presIv=null, _presLast=0, _presStarted=false;
+function pingPresence(isOnline, force){
+  if(!fbDb||!fbUid||!fbReady) return;
+  const now=Date.now();
+  if(!force && isOnline && (now-_presLast)<12000) return;
+  _presLast=now;
+  fbDb.collection('presence').doc(fbUid).set({
+    uid:fbUid,
+    name:lbMyName(),
+    online:!!isOnline,
+    view:CURRENT_VIEW||'home',
+    studying:liveNow(),
+    timerMode:liveNow()?(TimerState.mode==='pomodoro'?'Pomodoro':'Stopwatch'):'',
+    device:detectDeviceType(),
+    mode:isStandalone()?'PWA':'Browser',
+    lastPing:now
+  }).catch(()=>{});
+}
+function startPresence(){
+  if(_presStarted||!fbDb||!fbUid||!fbReady) return;
+  _presStarted=true;
+  pingPresence(true, true);
+  _presIv=setInterval(()=>{ if(!document.hidden) pingPresence(true, true); }, 45000);
+  document.addEventListener('visibilitychange', ()=>{ pingPresence(!document.hidden, true); });
+  window.addEventListener('pagehide', ()=>{ pingPresence(false, true); });
+}
 function installPossible(){
   if(isStandalone() || lsGet('jt_installed')==='1') return false;
   return !!DEFERRED_INSTALL_PROMPT || isIOS();
@@ -7535,7 +7565,7 @@ function liveCountHtml(rows){ const n=rows.filter(isLive).length; return n?`<div
 var _liveSent=null, _liveT=null;
 function liveSync(){
   const on=liveNow();
-  if(on!==_liveSent){ _liveSent=on; if(fbDb&&fbUid&&(DATA.settings.lbOn||grpState())) lbPush(); else if(on) _liveSent=null; }
+  if(on!==_liveSent){ _liveSent=on; try{ if(_presStarted) pingPresence(!document.hidden, true); }catch(e){} if(fbDb&&fbUid&&(DATA.settings.lbOn||grpState())) lbPush(); else if(on) _liveSent=null; }
   if(on&&!_liveT) _liveT=setInterval(()=>{ if(liveNow()){ if(fbDb&&fbUid&&(DATA.settings.lbOn||grpState())) lbPush(); } else liveSync(); },120000);
   if(!on&&_liveT){ clearInterval(_liveT); _liveT=null; }
 }
