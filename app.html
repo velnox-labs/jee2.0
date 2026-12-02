@@ -2665,7 +2665,7 @@ function defaultData(){
       pomodoroLongBreak: 15,
       theme: 'light',
       revisionIntervals: [1,3,7,15],
-      minStudyMinutesForStreak: 15,
+      minStudyMinutesForStreak: 60,
       goal: null,   // {type, value, dream}
       targetCollegeId: '',
       customCollegeName: '',
@@ -2767,6 +2767,7 @@ function normalizeData(){
   if(Object.prototype.hasOwnProperty.call(DATA,'rewards')){ delete DATA.rewards; REWARDS_PURGED=true; }
   DATA.streaks = {study: Object.assign({current:0,longest:0,lastDate:null,startDate:null,bestStart:null,bestEnd:null}, (DATA.streaks&&DATA.streaks.study)||{})};
   DATA.settings.lbOn = true;
+  if((Number(DATA.settings.minStudyMinutesForStreak)||0) < 60) DATA.settings.minStudyMinutesForStreak = 60;
   delete DATA.settings.minQuestionsForStreak; delete DATA.settings.minRevisionsForStreak;
   ['timeBlocks','practiceSessions','tests','revisions','studySessions'].forEach(k=>{ if(!Array.isArray(DATA[k])) DATA[k]=[]; });
   mergeAtomsNuclei();
@@ -3009,19 +3010,18 @@ function daysUntil(dateStr){
 
 /* ---------------- Streak engine ---------------- */
 function todayHasStudyActivity(){
-  const minMinutes = Math.max(0, Number(DATA.settings.minStudyMinutesForStreak)||0);
+  const minMinutes = Math.max(60, Number(DATA.settings.minStudyMinutesForStreak)||60);
   const minutesToday = studyHoursOn(todayStr())*60;
-  if(minMinutes<=0) return minutesToday > 0;
   return minutesToday >= minMinutes;
 }
 /* Older saved data has no start/end dates — rebuild them where they can be worked out. */
 /* Streaks are rebuilt from the real history every time, so deleting a session,
    practice entry or revision can never leave a fake streak behind. */
 function streakActiveDates(){
-  const min = Math.max(0, Number(DATA.settings.minStudyMinutesForStreak)||0), today = todayStr();
+  const min = Math.max(60, Number(DATA.settings.minStudyMinutesForStreak)||60), today = todayStr();
   const mins = {};
   allStudy().forEach(x=>{ if(x.date) mins[x.date] = (mins[x.date]||0) + Number(x.minutes||0); });
-  const active = Object.keys(mins).filter(d=> min<=0 ? mins[d]>0 : mins[d]>=min);
+  const active = Object.keys(mins).filter(d=> mins[d]>=min);
   // days in the future never count
   return active.filter(d=>d<=today);
 }
@@ -3840,7 +3840,7 @@ function buildNotifications(){
   // 8. streak in danger
   const st = DATA.streaks.study;
   if(hr >= NOTIF_STREAK_HOUR && st.current>0 && !todayHasStudyActivity()){
-    add('streak-risk', 1, RED, `Your ${st.current}-day streak is at risk`, `Study at least ${s.minStudyMinutesForStreak||1} min today to keep it`, {view:'timer'});
+    add('streak-risk', 1, RED, `Your ${st.current}-day streak is at risk`, `Study at least ${Math.max(60, Number(s.minStudyMinutesForStreak)||60)} min today to keep it`, {view:'timer'});
   }
 
   if(installPossible()) add('install-app', 2, BLU, 'Install JEE Tracker', 'Open it like a real app from your home screen', {fn:'install'});
@@ -6207,8 +6207,8 @@ function renderSettings(){
 
     <div class="section-title">Study streak</div>
     <div class="card" style="margin-bottom:16px;">
-      <p class="muted" style="margin-bottom:12px;">A day counts toward your study streak once you study at least this long. Set to 0 to count any study time.</p>
-      <div class="field"><label>Min. study minutes / day</label><input type="number" min="0" id="st-minStudy" value="${s.minStudyMinutesForStreak}"></div>
+      <p class="muted" style="margin-bottom:12px;">A day counts toward your study streak once you study at least this long. Minimum is 60 min (1 hour); you can set it higher.</p>
+      <div class="field"><label>Min. study minutes / day (min 60)</label><input type="number" min="60" max="720" id="st-minStudy" value="${Math.max(60, Number(s.minStudyMinutesForStreak)||60)}"></div>
     </div>
 
     <div class="section-title">Study timer</div>
@@ -6259,7 +6259,7 @@ function renderSettings(){
       const FLAG=SVGW('<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>');
       const PAL=SVGW('<path d="M12 3a9 9 0 1 0 0 18 2 2 0 0 0 2-2c0-1.2-.8-1.6-.8-2.6 0-.9.7-1.4 1.6-1.4H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>');
       const ICM={'Account':USR,'Profile':USR,'Goal':ICONS.goal,'Target college':CAP,'Daily targets':FLAG,'Revision schedule':ICONS.revision,'Study streak':ICONS.flame,'Study timer':ICONS.timer,'Appearance':PAL,'Danger zone':ICONS.trash};
-      const SUBM={'Account':accountLabel(),'Profile':s.targetExam||'','Goal':s.goal?goalText(s.goal):'Not set','Target college':'Compare mocks with cutoffs','Daily targets':`${s.dailyStudyHours}h study · ${s.dailyQuestionTarget} questions`,'Revision schedule':(s.revisionIntervals||[1,3,7,15]).join(', ')+' days','Study streak':`${s.minStudyMinutesForStreak||0} min per day`,'Study timer':`${s.pomodoroMinutes} min focus · ${s.pomodoroBreak} min break`,'Appearance':((s.theme==='black'?'Black':s.theme==='dark'?'Dark':'Light')+' · '+((ACCENTS[s.accent||'royal']||{}).name||'Coral')),'Danger zone':(fbUser?'Reset data or delete account':'Reset all data')};
+      const SUBM={'Account':accountLabel(),'Profile':s.targetExam||'','Goal':s.goal?goalText(s.goal):'Not set','Target college':'Compare mocks with cutoffs','Daily targets':`${s.dailyStudyHours}h study · ${s.dailyQuestionTarget} questions`,'Revision schedule':(s.revisionIntervals||[1,3,7,15]).join(', ')+' days','Study streak':`${Math.max(60, Number(s.minStudyMinutesForStreak)||60)} min per day`,'Study timer':`${s.pomodoroMinutes} min focus · ${s.pomodoroBreak} min break`,'Appearance':((s.theme==='black'?'Black':s.theme==='dark'?'Dark':'Light')+' · '+((ACCENTS[s.accent||'royal']||{}).name||'Coral')),'Danger zone':(fbUser?'Reset data or delete account':'Reset all data')};
       h.innerHTML=`<span class="st-ico${danger?' dng':''}">${ICM[title]||''}</span><span class="st-t"><b>${esc(title)}</b><small>${esc(SUBM[title]||'')}</small></span><span class="st-chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>`;
       card.classList.remove('card'); card.classList.add('hx-card','st-acc'); card.style.removeProperty('border-color');
       const body=document.createElement('div'); body.className='st-body';
@@ -6305,7 +6305,7 @@ function saveSettings(){
       .sort((a,b)=>a-b);
     d.settings.revisionIntervals = parsedIntervals.length ? parsedIntervals : [1,3,7,15];
 
-    d.settings.minStudyMinutesForStreak = Math.round(pos($('#st-minStudy').value, 0, 0, 720));
+    d.settings.minStudyMinutesForStreak = Math.round(pos($('#st-minStudy').value, 60, 60, 720));
 
     d.settings.targetCollegeId = $('#st-targetCollege').value;
     d.settings.customCollegeName = $('#st-customCollegeName') ? $('#st-customCollegeName').value.trim() : d.settings.customCollegeName;
@@ -7920,7 +7920,7 @@ const ONB_STEPS=[
  {e:'⏱️',t:'Timetable and Study Timer',p:'Plan your day, then study with the timer.',pts:[['🗓️','Timetable','Add slots for each subject.'],['⏱️','Timer','Start it when you study. Timer time is saved automatically and counts as verified.']]},
  {e:'📝',t:'Practice and Mock tests',p:'Know your accuracy, not just your hours.',pts:[['🧮','Practice','Log questions attempted and correct.'],['📊','Tests','Add mock scores and see weak areas and trends.']]},
  {e:'🔁',t:'Revision on autopilot',p:'Chapters you finish are scheduled for revision at day 1, 3, 7 and 15. You only have to show up.'},
- {e:'🔥',t:'Build a streak',p:'Log at least 15 minutes of study every day (timer, manual or practice) to grow your streak. From 6 PM the app shows a reminder if your streak is at risk.'},
+ {e:'🔥',t:'Build a streak',p:'Log at least 1 hour (60 min) of study every day (timer, manual or practice) to grow your streak. From 6 PM the app shows a reminder if your streak is at risk.'},
  {e:'👥',t:'Study with friends',p:'Studying is easier when your friends can see your streak.',pts:[['🔒','Private group','Create a group and share the invite link on WhatsApp. Only people with the code can join.'],['🖼️','Progress card','Share your daily progress or streak as an image.'],['🔥','Stay accountable','See who studied the most this week.']]},
  {lb:true,e:'🏆',t:'Weekly leaderboard',p:'You are automatically part of the weekly leaderboard with aspirants across India. Rankings reset every Monday.',pts:[['⏱️','Fair play','Only timer-verified study time counts. Manual entries do not.'],['🔒','Display only','Only your display name and weekly study time are shown.'],['📈','Stay consistent','See exactly how many minutes you need to pass the next rank.']]}
 ];
