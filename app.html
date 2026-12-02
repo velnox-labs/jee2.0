@@ -2270,7 +2270,6 @@ async function deleteAccount(){
     await quiet(fbDb.collection('leaderboard').doc(me).delete());
     await quiet(fbDb.collection('gboards').doc(me).delete());
     await quiet(fbDb.collection('reviews').doc(me).delete());
-    await quiet(fbDb.collection('presence').doc(me).delete());
     try{ const ns=await fbDb.collection('notices').where('uid','==',me).get(); for(const d of ns.docs) await quiet(d.ref.delete()); }catch(e){}
     try{ const rqs=await fbDb.collection('requests').where('uid','==',me).get(); for(const d of rqs.docs) await quiet(d.ref.delete()); }catch(e){}
     const ge = googleEmail(); if(ge) await quiet(fbDb.collection('emails').doc(await emailKey(ge)).delete());
@@ -2350,7 +2349,6 @@ async function logout(){
     while(FLUSHING && Date.now()-t0 < 2000) await wait(100);
     if(LOCAL_DIRTY && fbReady && !FLUSHING){ fbSave._pending = true; await Promise.race([fbFlush(), wait(2000)]); }
   }catch(e){}
-  try{ if(fbDb&&fbUid) await Promise.race([fbDb.collection('presence').doc(fbUid).set({online:false,lastPing:Date.now()},{merge:true}), wait(600)]); }catch(e){}
   const done = ()=>location.reload();
   fbAuth.signOut().then(done, done);
 }
@@ -2665,7 +2663,7 @@ function defaultData(){
       pomodoroLongBreak: 15,
       theme: 'light',
       revisionIntervals: [1,3,7,15],
-      minStudyMinutesForStreak: 60,
+      minStudyMinutesForStreak: 15,
       goal: null,   // {type, value, dream}
       targetCollegeId: '',
       customCollegeName: '',
@@ -2767,7 +2765,6 @@ function normalizeData(){
   if(Object.prototype.hasOwnProperty.call(DATA,'rewards')){ delete DATA.rewards; REWARDS_PURGED=true; }
   DATA.streaks = {study: Object.assign({current:0,longest:0,lastDate:null,startDate:null,bestStart:null,bestEnd:null}, (DATA.streaks&&DATA.streaks.study)||{})};
   DATA.settings.lbOn = true;
-  if((Number(DATA.settings.minStudyMinutesForStreak)||0) < 60) DATA.settings.minStudyMinutesForStreak = 60;
   delete DATA.settings.minQuestionsForStreak; delete DATA.settings.minRevisionsForStreak;
   ['timeBlocks','practiceSessions','tests','revisions','studySessions'].forEach(k=>{ if(!Array.isArray(DATA[k])) DATA[k]=[]; });
   mergeAtomsNuclei();
@@ -2870,19 +2867,8 @@ function chapterProgress(c){
   if(c.notesDone && c.questionsDone) study = 1;
   return (study*55 + (c.notesDone?15:0) + (c.questionsDone?15:0) + (c.pyqsDone?15:0))/100;
 }
-const JEE_MAIN_DELETED = new Set([
-  'States of Matter','Hydrogen','s-Block Elements','Environmental Chemistry',
-  'Solid State','Surface Chemistry','General Principles of Isolation of Elements',
-  'Polymers','Chemistry in Everyday Life','Mathematical Reasoning'
-]);
-function activeChapters(){
-  if(DATA && DATA.settings && DATA.settings.targetExam==='JEE Main only'){
-    return DATA.chapters.filter(c=>!JEE_MAIN_DELETED.has(c.name));
-  }
-  return DATA ? DATA.chapters : [];
-}
 function chapterCompletionPct(subject){
-  const chs = activeChapters().filter(c=> !subject || c.subject===subject);
+  const chs = DATA.chapters.filter(c=> !subject || c.subject===subject);
   if(chs.length===0) return 0;
   return pct(chs.reduce((sum,c)=>sum+chapterProgress(c),0), chs.length);
 }
@@ -2890,7 +2876,7 @@ function overallSyllabusPct(){
   return chapterCompletionPct(null);
 }
 function importantSyllabusPct(){
-  const chs = activeChapters().filter(c=>c.important);
+  const chs = DATA.chapters.filter(c=>c.important);
   if(chs.length===0) return 0;
   return pct(chs.reduce((sum,c)=>sum+chapterProgress(c),0), chs.length);
 }
@@ -2947,7 +2933,7 @@ function computeRecords(){
   };
 }
 function subjectStats(subject){
-  const chs = activeChapters().filter(c=>c.subject===subject);
+  const chs = DATA.chapters.filter(c=>c.subject===subject);
   return {
     total: chs.length,
     completed: chs.filter(c=>c.status==='Completed'||c.status==='Revised').length,
@@ -3010,18 +2996,19 @@ function daysUntil(dateStr){
 
 /* ---------------- Streak engine ---------------- */
 function todayHasStudyActivity(){
-  const minMinutes = Math.max(60, Number(DATA.settings.minStudyMinutesForStreak)||60);
+  const minMinutes = Math.max(0, Number(DATA.settings.minStudyMinutesForStreak)||0);
   const minutesToday = studyHoursOn(todayStr())*60;
+  if(minMinutes<=0) return minutesToday > 0;
   return minutesToday >= minMinutes;
 }
 /* Older saved data has no start/end dates — rebuild them where they can be worked out. */
 /* Streaks are rebuilt from the real history every time, so deleting a session,
    practice entry or revision can never leave a fake streak behind. */
 function streakActiveDates(){
-  const min = Math.max(60, Number(DATA.settings.minStudyMinutesForStreak)||60), today = todayStr();
+  const min = Math.max(0, Number(DATA.settings.minStudyMinutesForStreak)||0), today = todayStr();
   const mins = {};
   allStudy().forEach(x=>{ if(x.date) mins[x.date] = (mins[x.date]||0) + Number(x.minutes||0); });
-  const active = Object.keys(mins).filter(d=> mins[d]>=min);
+  const active = Object.keys(mins).filter(d=> min<=0 ? mins[d]>0 : mins[d]>=min);
   // days in the future never count
   return active.filter(d=>d<=today);
 }
@@ -3066,14 +3053,9 @@ const PLAN_COLORS = {Physics:ACC.fill, Chemistry:'var(--green)', Mathematics:'va
 // year with difficulty, seat count and category — treat this as a rough benchmark, not
 // a guarantee.
 const TARGET_COLLEGES = [
-  {id:'nitt',   name:'NIT Trichy (CSE)',        percentile:99.9, rankNote:'~1,500 (2026)'},
-  {id:'nitk',   name:'NIT Surathkal (CSE)',     percentile:99.85,rankNote:'~2,200 (2026)'},
-  {id:'nitw',   name:'NIT Warangal (CSE)',      percentile:99.8, rankNote:'~2,800 (2026)'},
   {id:'mnnit',  name:'MNNIT Allahabad (CSE)',   percentile:99.7, rankNote:'~5,000 (2026)'},
   {id:'iiita',  name:'IIIT Allahabad (CSE)',    percentile:99.5, rankNote:'~7,000-9,000 (2026)'},
   {id:'iiitl',  name:'IIIT Lucknow (CSE)',      percentile:99.5, rankNote:'~9,000 (2026)'},
-  {id:'dtu',    name:'DTU Delhi (CSE)',         percentile:99.5, rankNote:'~8,000-13,000 (2026)'},
-  {id:'nsut',   name:'NSUT Delhi (CSE)',        percentile:99.4, rankNote:'~10,000-14,000 (2026)'},
   {id:'hbtu',   name:'HBTU Kanpur (CSE)',       percentile:98.3, rankNote:'~29,000 (2026)'},
   {id:'ietl',   name:'IET Lucknow (CSE)',       percentile:97.5, rankNote:'~40,000-47,000 (2026)'},
   {id:'mmmut',  name:'MMMUT Gorakhpur (CSE)',   percentile:95.9, rankNote:'~70,000 (2025)'},
@@ -3103,7 +3085,7 @@ function goalText(g){
   return `Rank under ${v.toLocaleString('en-IN')} in JEE Advanced`;
 }
 function remainingChapterWork(subject){
-  return activeChapters()
+  return DATA.chapters
     .filter(c=>!subject || c.subject===subject)
     .reduce((sum,c)=> sum + (1-chapterProgress(c)), 0);
 }
@@ -3570,7 +3552,6 @@ function switchView(viewId, fromBack){
   updateFab();
   resetScrollTop();
   renderView(viewId);
-  try{ if(_presStarted) pingPresence(true, false); }catch(e){}
   resetScrollTop();
   requestAnimationFrame(resetScrollTop);
 }
@@ -3741,7 +3722,7 @@ async function startSession(user){
   }
   const fastStart = !!(cloudP && hadLocal);   // app opens instantly from the local copy; cloud is applied in the background
 
-  if(!user || (!fastStart && fbReady)){ jee27Run(); if(fbReady){ lbPush(); startReqListener(); syncInstallStatus(); startPresence(); } }   // offline-with-account: wait until the cloud copy has been read
+  if(!user || (!fastStart && fbReady)){ jee27Run(); if(fbReady) lbPush(); }   // offline-with-account: wait until the cloud copy has been read
   hideAuthScreen();
   applyTheme();
   buildSidebar();
@@ -3762,7 +3743,7 @@ async function startSession(user){
   $('#moreMenuBtn').addEventListener('click', ()=>{ if(CURRENT_VIEW==='home') switchView('profile'); else goBack(); });
   $('#tbGear').addEventListener('click', ()=>switchView('settings'));
   $('#tbBell').addEventListener('click', ()=>switchView('notifications'));
-  if(fastStart) cloudP.then(()=>{ if(fbReady){ jee27Run(); lbPush(); startReqListener(); syncInstallStatus(); startPresence(); applyTheme(); renderAll(); updateNotifDot(); } });
+  if(fastStart) cloudP.then(()=>{ if(fbReady){ jee27Run(); lbPush(); applyTheme(); renderAll(); updateNotifDot(); } });
 }
 function saveDataLocalOnly(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify(DATA)); }catch(e){ console.error('Save failed', e); }
@@ -3840,7 +3821,7 @@ function buildNotifications(){
   // 8. streak in danger
   const st = DATA.streaks.study;
   if(hr >= NOTIF_STREAK_HOUR && st.current>0 && !todayHasStudyActivity()){
-    add('streak-risk', 1, RED, `Your ${st.current}-day streak is at risk`, `Study at least ${Math.max(60, Number(s.minStudyMinutesForStreak)||60)} min today to keep it`, {view:'timer'});
+    add('streak-risk', 1, RED, `Your ${st.current}-day streak is at risk`, `Study at least ${s.minStudyMinutesForStreak||1} min today to keep it`, {view:'timer'});
   }
 
   if(installPossible()) add('install-app', 2, BLU, 'Install JEE Tracker', 'Open it like a real app from your home screen', {fn:'install'});
@@ -3848,9 +3829,6 @@ function buildNotifications(){
     if(ob.done && !grpState()) add('grp-join', 4, BLU, 'Study with friends', 'Create a private group and invite your friends', {view:'board'});
     if(s.lbOn && dow===0 && hr>=17) add('lb-end', 3, AMB, 'Leaderboard resets tonight', 'Study now to finish higher this week', {view:'timer'});
     if(s.lbOn && dow===1 && hr>=6) add('lb-new', 4, BLU, 'New leaderboard week', 'Everyone starts from zero. Be first today', {view:'board'}); }
-  // 8b. unread admin reply/status update on requests
-  if(reqUnreadCount()>0) add('req-reply', 2, BLU, `${reqUnreadCount()} update${reqUnreadCount()===1?'':'s'} on your requests`, 'Admin replied or updated status', {view:'requests'});
-
   // 9. mock test
   if(s.goal){
     const p = buildDailyPlan();
@@ -4081,64 +4059,10 @@ window.addEventListener('beforeinstallprompt', (e)=>{
   lsDel('jt_installed');   // the browser only offers install when the app is NOT installed
   if(INSTALL_READY) tryInstallPopup();
 });
-function detectDeviceType(){
-  if(isIOS()) return 'iOS';
-  if(/android/i.test(navigator.userAgent)) return 'Android';
-  return 'Desktop';
-}
-function syncInstallStatus(forceInstalled){
-  if(!DATA||!DATA.settings) return;
-  if(fbUid && !fbReady) return;
-  const cur = DATA.settings.appInstall || {};
-  const standalone = isStandalone();
-  const installed = !!(forceInstalled || standalone || lsGet('jt_installed')==='1' || cur.installed);
-  const mode = standalone ? 'PWA' : 'Browser';
-  const device = detectDeviceType();
-  const now = Date.now();
-  const changed = cur.installed!==installed || cur.mode!==mode || cur.device!==device || !cur.lastOpened || (now - Number(cur.lastOpened) > 6*3600*1000);
-  if(!changed) return;
-  updateData(d=>{
-    const prev = d.settings.appInstall || {};
-    d.settings.appInstall = {
-      installed,
-      mode,
-      device,
-      installedAt: installed ? (prev.installedAt || now) : null,
-      lastOpened: now
-    };
-  });
-}
 window.addEventListener('appinstalled', ()=>{
   DEFERRED_INSTALL_PROMPT = null; lsSet('jt_installed','1'); closeInstallPopup();
-  try{ syncInstallStatus(true); toast('JEE Tracker installed'); renderAll(); }catch(e){}
+  try{ toast('JEE Tracker installed'); renderAll(); }catch(e){}
 });
-/* ---------- Live online presence (tiny doc in presence/{uid}, visible only to admin) ---------- */
-let _presIv=null, _presLast=0, _presStarted=false;
-function pingPresence(isOnline, force){
-  if(!fbDb||!fbUid||!fbReady) return;
-  const now=Date.now();
-  if(!force && isOnline && (now-_presLast)<12000) return;
-  _presLast=now;
-  fbDb.collection('presence').doc(fbUid).set({
-    uid:fbUid,
-    name:lbMyName(),
-    online:!!isOnline,
-    view:CURRENT_VIEW||'home',
-    studying:liveNow(),
-    timerMode:liveNow()?(TimerState.mode==='pomodoro'?'Pomodoro':'Stopwatch'):'',
-    device:detectDeviceType(),
-    mode:isStandalone()?'PWA':'Browser',
-    lastPing:now
-  }).catch(()=>{});
-}
-function startPresence(){
-  if(_presStarted||!fbDb||!fbUid||!fbReady) return;
-  _presStarted=true;
-  pingPresence(true, true);
-  _presIv=setInterval(()=>{ if(!document.hidden) pingPresence(true, true); }, 45000);
-  document.addEventListener('visibilitychange', ()=>{ pingPresence(!document.hidden, true); });
-  window.addEventListener('pagehide', ()=>{ pingPresence(false, true); });
-}
 function installPossible(){
   if(isStandalone() || lsGet('jt_installed')==='1') return false;
   return !!DEFERRED_INSTALL_PROMPT || isIOS();
@@ -4621,7 +4545,7 @@ function homeDeadlinesCard(){
 }
 function homeLatestMockCard(lt){
   if(!lt) return `<div class="hx-card"><div class="hx-h" style="margin-bottom:6px">Latest mock test</div><div class="hx-extra" style="margin:0 0 12px;text-align:left">No tests added yet.</div><button class="btn sm" onclick="handleQuickAction('test')">+ Add test</button></div>`;
-  const rk=estRank(lt.percentile,lt.type);
+  const rk=estRank(lt.percentile);
   const tile=(v,l,c)=>`<div class="dl-tile" style="background:${c}"><b>${v}</b><span>${l}</span></div>`;
   return `<div class="hx-card" onclick="switchView('tests')" style="cursor:pointer">
     <div class="hd-head"><div class="hx-h" style="margin:0">Latest mock test</div><span class="hd-more">All tests</span></div>
@@ -4912,7 +4836,7 @@ let CHAPTER_SUBJECT = 'Physics';
 let CHAPTER_FILTER = { status:'', confidence:'', weightage:'', important:false, pyqPending:false, search:'', deadline:'' };   // deadline: '' | 'overdue' | 'upcoming'
 let CHAPTER_SORT = 'order';   // 'order' | 'deadline'
 function chapterListFiltered(){
-  let chs = activeChapters().filter(c=>c.subject===CHAPTER_SUBJECT);
+  let chs = DATA.chapters.filter(c=>c.subject===CHAPTER_SUBJECT);
   if(CHAPTER_FILTER.status) chs = chs.filter(c=>c.status===CHAPTER_FILTER.status);
   if(CHAPTER_FILTER.confidence) chs = chs.filter(c=>c.confidence===CHAPTER_FILTER.confidence);
   if(CHAPTER_FILTER.weightage) chs = chs.filter(c=>(c.weightage||'Medium')===CHAPTER_FILTER.weightage);
@@ -5521,7 +5445,7 @@ function renderTests(){
   const avgAcc = tests.length ? Math.round(tests.reduce((s,t)=>s+testAccuracy(t),0)/tests.length) : 0;
   const avgScore = tests.length ? Math.round(tests.reduce((s,t)=>s+Number(t.total||0),0)/tests.length) : 0;
   const best = tests.length ? Math.max(...tests.map(t=>Number(t.total||0))) : 0;
-  const rkTests = tests.filter(t=>t.type!=='JEE Advanced' && t.percentile!=null && t.percentile!=='' && !isNaN(Number(t.percentile)));
+  const rkTests = tests.filter(t=>t.percentile!=null && t.percentile!=='' && !isNaN(Number(t.percentile)));
   const avgPct = rkTests.length ? rkTests.reduce((a,t)=>a+Number(t.percentile),0)/rkTests.length : null;
   const avgRank = avgPct==null ? null : estRank(avgPct);
   const avgRankCard = avgPct==null ? '' : `<div class="hx-card"><div class="hx-k">Average rank</div><div class="hx-big2">~${avgRank.toLocaleString('en-IN')}</div><div class="hx-extra" style="text-align:left;margin-top:6px;">Avg percentile ${avgPct.toFixed(2)} · out of 17,00,000 candidates · ${rkTests.length} test${rkTests.length>1?'s':''}</div></div>`;
@@ -5595,10 +5519,10 @@ function renderTests(){
     else if(act==='view') viewTestDetails(id);
   }));
 }
-function estRank(p,type){ if(type==='JEE Advanced'||p==null||p===''||isNaN(Number(p))) return null; return Math.max(1, Math.round((100-Number(p))/100*1700000)); }
+function estRank(p){ return (p==null||p===''||isNaN(Number(p))) ? null : Math.max(1, Math.round((100-Number(p))/100*1700000)); }
 function testRowHtml(t){
   const totalQ = t.totalQuestions ? ` · ${Number(t.correct||0)+Number(t.wrong||0)}/${t.totalQuestions} attempted` : '';
-  const rk = estRank(t.percentile, t.type);
+  const rk = estRank(t.percentile);
   const pctTxt = t.percentile!=null ? ` · ${t.percentile}%ile${t.percentileEstimated?' (est.)':''}${rk?' · Rank ~'+rk.toLocaleString('en-IN'):''}` : '';
   return `
   <div class="row-item tt-row" data-id="${t.id}" style="cursor:pointer;">
@@ -5619,7 +5543,7 @@ function viewTestDetails(id){
   const attempted = Number(t.correct||0)+Number(t.wrong||0);
   const totalQ = t.totalQuestions || null;
   const attemptRate = totalQ ? pct(attempted, totalQ) : null;
-  const rk = estRank(t.percentile, t.type);
+  const rk = estRank(t.percentile);
   const tile = (col,val,lbl)=>`<div class="dl-tile" style="background:${col}"><b>${val}</b><span>${lbl}</span></div>`;
   const hasSubj = t.physics!=null || t.chemistry!=null || t.maths!=null;
   openModal(`
@@ -6207,8 +6131,8 @@ function renderSettings(){
 
     <div class="section-title">Study streak</div>
     <div class="card" style="margin-bottom:16px;">
-      <p class="muted" style="margin-bottom:12px;">A day counts toward your study streak once you study at least this long. Minimum is 60 min (1 hour); you can set it higher.</p>
-      <div class="field"><label>Min. study minutes / day (min 60)</label><input type="number" min="60" max="720" id="st-minStudy" value="${Math.max(60, Number(s.minStudyMinutesForStreak)||60)}"></div>
+      <p class="muted" style="margin-bottom:12px;">A day counts toward your study streak once you study at least this long. Set to 0 to count any study time.</p>
+      <div class="field"><label>Min. study minutes / day</label><input type="number" min="0" id="st-minStudy" value="${s.minStudyMinutesForStreak}"></div>
     </div>
 
     <div class="section-title">Study timer</div>
@@ -6259,7 +6183,7 @@ function renderSettings(){
       const FLAG=SVGW('<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>');
       const PAL=SVGW('<path d="M12 3a9 9 0 1 0 0 18 2 2 0 0 0 2-2c0-1.2-.8-1.6-.8-2.6 0-.9.7-1.4 1.6-1.4H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>');
       const ICM={'Account':USR,'Profile':USR,'Goal':ICONS.goal,'Target college':CAP,'Daily targets':FLAG,'Revision schedule':ICONS.revision,'Study streak':ICONS.flame,'Study timer':ICONS.timer,'Appearance':PAL,'Danger zone':ICONS.trash};
-      const SUBM={'Account':accountLabel(),'Profile':s.targetExam||'','Goal':s.goal?goalText(s.goal):'Not set','Target college':'Compare mocks with cutoffs','Daily targets':`${s.dailyStudyHours}h study · ${s.dailyQuestionTarget} questions`,'Revision schedule':(s.revisionIntervals||[1,3,7,15]).join(', ')+' days','Study streak':`${Math.max(60, Number(s.minStudyMinutesForStreak)||60)} min per day`,'Study timer':`${s.pomodoroMinutes} min focus · ${s.pomodoroBreak} min break`,'Appearance':((s.theme==='black'?'Black':s.theme==='dark'?'Dark':'Light')+' · '+((ACCENTS[s.accent||'royal']||{}).name||'Coral')),'Danger zone':(fbUser?'Reset data or delete account':'Reset all data')};
+      const SUBM={'Account':accountLabel(),'Profile':s.targetExam||'','Goal':s.goal?goalText(s.goal):'Not set','Target college':'Compare mocks with cutoffs','Daily targets':`${s.dailyStudyHours}h study · ${s.dailyQuestionTarget} questions`,'Revision schedule':(s.revisionIntervals||[1,3,7,15]).join(', ')+' days','Study streak':`${s.minStudyMinutesForStreak||0} min per day`,'Study timer':`${s.pomodoroMinutes} min focus · ${s.pomodoroBreak} min break`,'Appearance':((s.theme==='black'?'Black':s.theme==='dark'?'Dark':'Light')+' · '+((ACCENTS[s.accent||'royal']||{}).name||'Coral')),'Danger zone':(fbUser?'Reset data or delete account':'Reset all data')};
       h.innerHTML=`<span class="st-ico${danger?' dng':''}">${ICM[title]||''}</span><span class="st-t"><b>${esc(title)}</b><small>${esc(SUBM[title]||'')}</small></span><span class="st-chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>`;
       card.classList.remove('card'); card.classList.add('hx-card','st-acc'); card.style.removeProperty('border-color');
       const body=document.createElement('div'); body.className='st-body';
@@ -6305,7 +6229,7 @@ function saveSettings(){
       .sort((a,b)=>a-b);
     d.settings.revisionIntervals = parsedIntervals.length ? parsedIntervals : [1,3,7,15];
 
-    d.settings.minStudyMinutesForStreak = Math.round(pos($('#st-minStudy').value, 60, 60, 720));
+    d.settings.minStudyMinutesForStreak = Math.round(pos($('#st-minStudy').value, 0, 0, 720));
 
     d.settings.targetCollegeId = $('#st-targetCollege').value;
     d.settings.customCollegeName = $('#st-customCollegeName') ? $('#st-customCollegeName').value.trim() : d.settings.customCollegeName;
@@ -7509,8 +7433,7 @@ function renderMore(){
       ['group','Study Group','Private leaderboard with friends',ICONS.analytics],
       ['invite','Invite Friends','Share the app on WhatsApp',ICO.share],
       ['share','Share Progress',"Send today's summary",ICO.share],
-      ['requests','Requests', reqUnreadCount()? reqUnreadCount()+' unread update'+(reqUnreadCount()===1?'':'s') : 'Feature requests, issues & status chat',ICONS.add_task, reqUnreadCount()],
-      ['admnotices','Admin Notices','View past notices & replies',ICONS.clock],
+      ['requests','Requests','Feature requests, issues & status chat',ICONS.add_task],
       ['reviews','Reviews','Rate each feature of the app',ICONS.star],
       ['guide','App Guide','Replay the quick walkthrough',ICONS.goal],
     ]],
@@ -7537,7 +7460,6 @@ function renderMore(){
     else if(k==='privacy'||k==='terms') window.open('legal.html#'+k,'_blank','noopener');
     else if(k==='contact') location.href='mailto:jeettracker@gmail.com?subject=JEE%20Tracker';
     else if(k==='deadlines') openDeadlinePanel();
-    else if(k==='admnotices') openAdminNoticesHistory();
     else if(k==='guide') onbStart(true);
     else if(k==='invite') shareInvite();
     else if(k==='group'){ BOARD_TAB='group'; switchView('board'); }
@@ -7565,7 +7487,7 @@ function liveCountHtml(rows){ const n=rows.filter(isLive).length; return n?`<div
 var _liveSent=null, _liveT=null;
 function liveSync(){
   const on=liveNow();
-  if(on!==_liveSent){ _liveSent=on; try{ if(_presStarted) pingPresence(!document.hidden, true); }catch(e){} if(fbDb&&fbUid&&(DATA.settings.lbOn||grpState())) lbPush(); else if(on) _liveSent=null; }
+  if(on!==_liveSent){ _liveSent=on; if(fbDb&&fbUid&&(DATA.settings.lbOn||grpState())) lbPush(); else if(on) _liveSent=null; }
   if(on&&!_liveT) _liveT=setInterval(()=>{ if(liveNow()){ if(fbDb&&fbUid&&(DATA.settings.lbOn||grpState())) lbPush(); } else liveSync(); },120000);
   if(!on&&_liveT){ clearInterval(_liveT); _liveT=null; }
 }
@@ -7821,10 +7743,7 @@ async function renderGroupBoard(root){
   fbDb.collection('groups').doc(g.code).get().then(gs=>{
     const ob=document.getElementById('gbOwnerBox'); if(!ob||!gs.exists) return;
     if(gs.data().owner===fbUid){
-      const pend=_reqList.find(r=>r.category==='Group Delete'&&r.groupCode===g.code&&r.status==='Pending');
-      ob.innerHTML = pend
-        ? '<div class="rq-st Pending" style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:12px"><span>Deletion requested · Pending admin approval</span><button type="button" class="btn ghost sm" onclick="switchView(\'requests\')" style="padding:2px 8px">View</button></div>'
-        : '<button type="button" class="btn secondary block" style="color:var(--red)" onclick="gbRequestDeleteModal()">Request group deletion</button>';
+      ob.innerHTML='<button type="button" class="btn secondary block" style="color:var(--red)" onclick="gbRequestDeleteModal()">Request group deletion</button>';
     }
   }).catch(()=>{});
   await gbPush();
@@ -7890,7 +7809,7 @@ function consentShow(done){
     <p style="color:var(--ink-soft);margin:10px 0 18px">JEE Tracker is made for students, and many of you are under 18. Please confirm both points to continue.</p>
     <label class="cns-row"><input type="checkbox" id="cns1"><span>I am 18 or older, or my parent or guardian knows about and agrees to my using JEE Tracker.</span></label>
     <label class="cns-row" style="margin-top:10px"><input type="checkbox" id="cns2"><span>I agree to the <a href="legal.html#terms" target="_blank" rel="noopener">Terms of Use</a> and I consent to my personal data being used as described in the <a href="legal.html#privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
-    <p class="cns-note">Your display name, weekly Study Timer time and “Studying now” status are shown on the weekly leaderboard (you can use a nickname in Profile). We save the version, date/time and your confirmation with your account. You can delete your account any time in Settings.</p>
+    <p class="cns-note">We save the version of the Terms, the date and time and your confirmation with your account. You can delete your account any time in Settings.</p>
   </div>
   <div class="onb-foot"><button type="button" class="btn block" id="cnsGo" disabled>Agree and continue</button><button type="button" class="onb-link" id="cnsOut">I do not agree, log out</button></div>`;
   document.body.appendChild(o); document.body.style.overflow='hidden';
@@ -7920,7 +7839,7 @@ const ONB_STEPS=[
  {e:'⏱️',t:'Timetable and Study Timer',p:'Plan your day, then study with the timer.',pts:[['🗓️','Timetable','Add slots for each subject.'],['⏱️','Timer','Start it when you study. Timer time is saved automatically and counts as verified.']]},
  {e:'📝',t:'Practice and Mock tests',p:'Know your accuracy, not just your hours.',pts:[['🧮','Practice','Log questions attempted and correct.'],['📊','Tests','Add mock scores and see weak areas and trends.']]},
  {e:'🔁',t:'Revision on autopilot',p:'Chapters you finish are scheduled for revision at day 1, 3, 7 and 15. You only have to show up.'},
- {e:'🔥',t:'Build a streak',p:'Log at least 1 hour (60 min) of study every day (timer, manual or practice) to grow your streak. From 6 PM the app shows a reminder if your streak is at risk.'},
+ {e:'🔥',t:'Build a streak',p:'Log at least 15 minutes of study every day (timer, manual or practice) to grow your streak. From 6 PM the app shows a reminder if your streak is at risk.'},
  {e:'👥',t:'Study with friends',p:'Studying is easier when your friends can see your streak.',pts:[['🔒','Private group','Create a group and share the invite link on WhatsApp. Only people with the code can join.'],['🖼️','Progress card','Share your daily progress or streak as an image.'],['🔥','Stay accountable','See who studied the most this week.']]},
  {lb:true,e:'🏆',t:'Weekly leaderboard',p:'You are automatically part of the weekly leaderboard with aspirants across India. Rankings reset every Monday.',pts:[['⏱️','Fair play','Only timer-verified study time counts. Manual entries do not.'],['🔒','Display only','Only your display name and weekly study time are shown.'],['📈','Stay consistent','See exactly how many minutes you need to pass the next rank.']]}
 ];
@@ -8085,37 +8004,6 @@ const REVIEW_FEATURES=[
   ['design','Design & Speed']
 ];
 let _reqUnsub=null, _reqList=[];
-function reqUnreadCount(){ return _reqList.filter(r=>r.sRead===false).length; }
-function startReqListener(){
-  if(_reqUnsub||!fbDb||!fbUid) return;
-  _reqUnsub=fbDb.collection('requests').where('uid','==',fbUid).onSnapshot(sn=>{
-    _reqList=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.updated||0)-(a.updated||0));
-    updateNotifDot();
-    if(CURRENT_VIEW==='requests') drawRequestsList();
-    else if(CURRENT_VIEW==='more') renderMore();
-    else if(CURRENT_VIEW==='board' && BOARD_TAB==='group') renderBoard();
-  },()=>{});
-}
-async function openAdminNoticesHistory(){
-  if(!fbDb||!fbUid){ toast('Log in to view notices'); return; }
-  openModal('<div class="modal-head"><h3>Admin Notices</h3><button class="modal-close" onclick="closeModal()">&times;</button></div><p class="muted">Loading…</p>');
-  try{
-    const sn=await fbDb.collection('notices').where('uid','==',fbUid).get();
-    const list=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.updated||0)-(a.updated||0));
-    if(!list.length){ openModal('<div class="modal-head"><h3>Admin Notices</h3><button class="modal-close" onclick="closeModal()">&times;</button></div><p class="muted">No notices from admin yet.</p>'); return; }
-    openModal(`<div class="modal-head"><h3>Admin Notices</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
-      ${list.map(n=>`<div class="rq-card"><b>${esc(n.title||'Notice')}</b><div class="muted" style="margin-bottom:6px">${new Date(n.updated||n.created||Date.now()).toLocaleString()}</div>
-        ${(n.thread||[]).map(m=>`<div class="rq-msg ${m.from==='student'?'me':''}">${esc(m.text)}<small>${m.from==='admin'?'Admin':'You'} · ${new Date(m.t).toLocaleString()}</small></div>`).join('')}
-        <div style="display:flex;gap:8px;margin-top:8px"><input data-nhi="${n.id}" placeholder="Write a reply…" style="flex:1;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper-2);color:var(--ink)"><button type="button" class="btn sm" data-nhs="${n.id}">Send</button></div>
-      </div>`).join('')}`);
-    $all('[data-nhs]', $('#modalBody')).forEach(b=>b.addEventListener('click', async ()=>{
-      const id=b.dataset.nhs, inp=$('#modalBody').querySelector(`[data-nhi="${id}"]`), txt=(inp?.value||'').trim();
-      if(!txt) return;
-      try{ await fbDb.collection('notices').doc(id).update({thread:firebase.firestore.FieldValue.arrayUnion({from:'student',text:txt,t:Date.now()}),updated:Date.now(),sRead:true,aRead:false}); toast('Reply sent'); openAdminNoticesHistory(); }
-      catch(e){ toast('Could not send reply'); }
-    }));
-  }catch(e){ openModal('<div class="modal-head"><h3>Admin Notices</h3><button class="modal-close" onclick="closeModal()">&times;</button></div><p class="muted">Could not load notices.</p>'); }
-}
 function reqStatusCls(s){ return String(s||'Pending').replace(/\s+/g,''); }
 function renderRequests(){
   const v=view('requests');
@@ -8126,8 +8014,12 @@ function renderRequests(){
       <button type="button" class="btn sm" onclick="openNewRequestModal()">+ New</button>
     </div>
     <div id="reqListBox"><div class="hx-card muted">Loading requests…</div></div>`;
-  startReqListener();
-  drawRequestsList();
+  if(!_reqUnsub){
+    _reqUnsub=fbDb.collection('requests').where('uid','==',fbUid).onSnapshot(sn=>{
+      _reqList=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.updated||0)-(a.updated||0));
+      if(CURRENT_VIEW==='requests') drawRequestsList();
+    },e=>{ const b=$('#reqListBox'); if(b) b.innerHTML='<div class="hx-card muted">Could not load requests. Check Firestore rules.</div>'; });
+  } else drawRequestsList();
 }
 function drawRequestsList(){
   const box=$('#reqListBox'); if(!box) return;
@@ -8324,7 +8216,7 @@ function pageHero(id){
       ${chips([chip(od,'overdue'),chip(all.filter(r=>!r.completed).length,'pending'),chip(all.filter(r=>r.completed).length,'done')])}`;
   } else {
     const o=overallSyllabusPct();
-    const ac=activeChapters(); h=`<div class="pgb-top"><div class="pgb-l"><small>Syllabus done</small><div class="pgb-big">${o}%<i>${ac.filter(c=>c.status==='Completed'||c.status==='Revised').length}/${ac.length} chapters</i></div></div></div>
+    h=`<div class="pgb-top"><div class="pgb-l"><small>Syllabus done</small><div class="pgb-big">${o}%<i>${DATA.chapters.filter(c=>c.status==='Completed'||c.status==='Revised').length}/${DATA.chapters.length} chapters</i></div></div></div>
       <div class="pgb-sj">${['Physics','Chemistry','Mathematics'].map(sb=>{const q=chapterCompletionPct(sb);return `<div><em>${sb}</em><u><i style="width:${q}%"></i></u><b>${q}%</b></div>`;}).join('')}</div>`;
   }
   v.insertAdjacentHTML('afterbegin',`<div class="pg-banner">${h}</div>`);
