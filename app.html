@@ -434,326 +434,6 @@ body.nofab .fab-alert{bottom:28px;}}
 }
 /* bar chart (css based) */
 .barchart{display:flex; align-items:flex-end; gap:8px; height:140px; padding-top:10px;}
-.barchart .bcol{flex:1; display:flex; flex-diar(--indigo);}
-.badge.notstarted{background:var(--paper-2); color:var(--slate);}
-.badge.revised{background:var(--amber-tint); color:var(--amber);}
-.badge.overdue{background:var(--red-tint); color:var(--red);}
-.badge.duetoday{background:var(--amber-tint); color:var(--amber);}
-.badge.upcoming{background:var(--indigo-tint); color:var(--indigo);}
-.badge.weak{background:var(--red-tint); color:var(--red);}
-.badge.average{background:var(--amber-tint); color:var(--amber);}
-.badge.strong{background:var(--green-tint); color:var(--green);}
-.checkline{display:flex; align-items:center; gap:8px; font-size:14px; color:var(--ink-soft);}
-.checkline input{width:16px; height:16px;}
-.cal-header{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
-.cal-title{font-weight:700; font-size:16px;}
-.cal-weekdays{display:grid; grid-template-columns:repeat(7,1fr); text-align:center; font-size:11px; color:var(--ink-soft); font-weight:600; margin-bottom:4px;}
-.cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:4px;}
-.cal-cell{aspect-ratio:1; border-radius:10px; border:1px solid var(--line); background:var(--card); padding:4px; display:flex; flex-direction:column; cursor:pointer; overflow:hidden;}
-.cal-cell.cal-empty{border:none; background:transparent; cursor:default;}
-.cal-cell.cal-today{border-color:var(--indigo); border-width:2px;}
-.cal-cell.cal-future{opacity:0.45; cursor:default;}
-.cal-cell.cal-lv0{background:var(--paper-2);}
-.cal-cell.cal-lv1{background:var(--indigo-tint);}
-.cal-cell.cal-lv2{background:#F5B9A6;}
-.cal-cell.cal-lv3{background:#EE8A6E;}
-.cal-cell.cal-lv4{background:var(--indigo); border-color:var(--indigo);}
-.cal-cell.cal-lv3 .cal-daynum, .cal-cell.cal-lv4 .cal-daynum{color:#fff;}
-.cal-daynum{font-size:12px; font-weight:700; color:var(--ink);}
-.cal-dot{width:6px; height:6px; border-radius:50%; display:inline-block;}
-.cal-legend{display:flex; align-items:center; gap:4px; justify-content:flex-end; margin-top:10px; font-size:11px; color:var(--ink-soft);}
-.cal-legend .cal-dot{width:12px; height:12px; border-radius:3px; background:var(--paper-2);}
-.cal-legend .cal-lv0{background:var(--paper-2);}
-.cal-legend .cal-lv1{background:var(--indigo-tint);}
-.cal-legend .cal-lv2{background:#F5B9A6;}
-.cal-legend .cal-lv3{background:#EE8A6E;}
-.cal-legend .cal-lv4{background:var(--indigo);}
-.tab{
-  flex:0 0 auto; padding:8px 15px; border-radius:20px; background:var(--paper-2); border:1px solid var(--line);
-  font-size:14px; font-weight:600; color:var(--ink-soft); cursor:pointer; white-space:nowrap;
-}
-.tab.active{background:var(--indigo); color:#fff; border-color:var(--indigo);}
-.pill-searchbar{
-  display:flex; align-items:center; gap:8px; margin-bottom:12px;
-  background:var(--card); border:1px solid var(--line); border-radius:24px;
-  padding:10px 16px; box-shadow:var(--shadow);
-}
-.pill-searchbar .ps-ico{display:flex; color:var(--ink-soft); flex:0 0 auto;}
-.pill-searchbar .ps-ico svg{width:16px; height:16px;}
-.pill-searchbar input{flex:1; border:none; outline:none; background:transparent; font-size:14px; color:var(--ink); padding:0;}
-.pill-searchbar:focus-within{border-color:var(--indigo);}
-.pill-searchbar .ps-clear{
-  flex:0 0 auto; border:none; background:var(--paper-2); color:var(--ink-soft); width:20px; height:20px;
-  border-radius:50%; font-size:14px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center;
-}
-.filter-row select.pill-select{
-  appearance:none; -webkit-appearance:none;
-  flex:0 0 auto; min-width:0; padding:8px 30px 8px 15px; border-radius:20px;
-  background:var(--paper-2) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%235B6178" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>') no-repeat right 10px center/12px;
-  border:1px solid var(--line); font-size:14px; font-weight:600; color:var(--ink-soft); cursor:pointer;
-}
-.filter-row select.pill-select.active{background-color:var(--indigo-tint); border-color:var(--indigo); color:var(--indigo);}
-.filter-row .pill-toggle{
-  flex:0 0 auto; display:flex; align-items:center; gap:6px; padding:8px 14px; border-radius:20px;
-  background:var(--paper-2); border:1px solid var(--line); font-size:14px; font-weight:600; color:var(--ink-soft); cursor:pointer;
-}
-.filter-row .pill-toggle svg{width:14px; height:14px;}
-.filter-row .pill-toggle.active{background:var(--amber-tint); border-color:var(--amber); color:var(--amber);}
-.star-mark{color:var(--amber);}
-.filter-row{display:flex; gap:8px; overflow-x:auto; margin-bottom:12px;}
-.filter-row select{flex:0 0 auto; min-width:120px;}
-/* empty state */
-.empty{
-  text-align:center; padding:38px 20px; color:var(--ink-soft);
-}
-.empty .ee{font-size:40px; margin-bottom:10px;}
-.empty h4{color:var(--ink); font-size:16px; margin-bottom:4px;}
-.empty p{font-size:14px;}
-/* modal */
-.modal-backdrop{
-  position:fixed; inset:0; background:rgba(20,22,35,.45); z-index:100; display:none;
-  align-items:flex-end; justify-content:center;
-}
-.modal-backdrop.open{display:flex;}
-.modal{
-  background:var(--paper); width:100%; max-width:520px; border-radius:22px 22px 0 0;
-  padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px)) 18px; max-height:88vh; overflow-y:auto;
-  animation:slideup .25s ease;
-}
-@media (min-width:640px){
-.modal-backdrop{align-items:center;}
-.modal{border-radius:22px; max-height:82vh;}
-}
-@keyframes slideup{from{transform:translateY(30px); opacity:.6;} to{transform:translateY(0); opacity:1;}}
-.modal-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;}
-.modal-head h3{font-size:18px;}
-.modal-close{width:30px; height:30px; border-radius:50%; border:none; background:var(--paper-2); color:var(--ink-soft); cursor:pointer; display:flex; align-items:center; justify-content:center;}
-.modal-actions{display:flex; gap:10px; margin-top:6px;}
-.modal-actions .btn{flex:1;}
-/* toast */
-.toast{
-  position:fixed; bottom:90px; left:50%; transform:translateX(-50%);
-  background:var(--ink); color:var(--paper); padding:11px 18px; border-radius:24px; font-size:14px;
-  font-weight:600; z-index:200; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s;
-  box-shadow:0 8px 24px rgba(0,0,0,.25); display:flex; align-items:center; gap:10px; white-space:nowrap;
-}
-:root[data-theme="dark"] .toast{background:#F7EEEA; color:#150D0B;}
-.toast.show{opacity:1; transform:translateX(-50%) translateY(-6px); pointer-events:auto;}
-.toast-action{background:none; border:none; color:#FF8F66; font-weight:700; font-size:14px; cursor:pointer; padding:0;}
-:root[data-theme="dark"] .toast-action{color:var(--accent);}
-@media (min-width:900px){
-.toast{bottom:24px;}}
-/* bottom nav mobile */
-.bottomnav{
-  position:fixed; left:0; right:0; bottom:0; z-index:50;
-  background:var(--card); border-top:1px solid var(--line);
-  display:flex; padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px)) 4px;
-}
-.bn-item{
-  flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 2px;
-  border:none; background:none; color:var(--ink-soft); font-size:11px; font-weight:600; cursor:pointer;
-}
-.bn-item svg{width:20px; height:20px;}
-.bn-item.active{color:var(--indigo);}
-@media (min-width:900px){
-.bottomnav{display:none;}
-.sidebar{display:flex;}
-.main{padding:28px 34px 40px 34px;}
-}
-@media (max-width:899px){
-.main{padding-bottom:88px;}
-}
-/* timer */
-.timer-mode-label{text-align:center; font-size:12px; color:var(--ink-soft); font-weight:600;}
-.timer-controls{display:flex; gap:10px; justify-content:center; margin-top:14px; flex-wrap:wrap;}
-.timer-controls .btn{min-width:96px;}
-.timer-ring{position:relative; width:min(290px,78vw); aspect-ratio:1; margin:6px auto 4px; color:var(--indigo); transition:color .4s;}
-.timer-ring.brk{color:var(--green);}
-.timer-ring svg{position:absolute; inset:0; width:100%; height:100%; overflow:visible;}
-.timer-glow{position:absolute; inset:14%; border-radius:50%; background:currentColor; filter:blur(30px); opacity:.10; transition:opacity .4s;}
-.timer-ring.running .timer-glow{animation:tbreathe 3.6s ease-in-out infinite;}
-.timer-track{fill:none; stroke:var(--line); stroke-width:10;}
-.timer-prog{fill:none; stroke:url(#timerGrad); stroke-width:10; stroke-linecap:round; transition:stroke-dashoffset .3s linear, opacity .3s;}
-.timer-dot{fill:var(--card); stroke:currentColor; stroke-width:3.5; transition:opacity .3s;}
-.timer-ring.running .timer-dot{animation:tdot 1.6s ease-in-out infinite; transform-box:fill-box; transform-origin:center;}
-.timer-tick{stroke:var(--line); stroke-width:2; stroke-linecap:round; transition:stroke .25s;}
-.timer-tick.on{stroke:currentColor; opacity:.85;}
-.timer-tick.now{stroke:currentColor; stroke-width:3.6;}
-.timer-ring.paused .timer-prog{opacity:.5;}
-.timer-center{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; pointer-events:none;}
-.timer-digits{font-family:var(--font-mono); font-size:40px; font-weight:600; letter-spacing:.5px; color:var(--ink); font-variant-numeric:tabular-nums;}
-.timer-digits.long{font-size:40px;}
-.timer-ring.paused .timer-digits{animation:tblink 1.6s ease-in-out infinite;}
-.timer-ring.done{animation:tdone .8s ease-out;}
-@keyframes tbreathe{0%,100%{transform:scale(.9); opacity:.10;} 50%{transform:scale(1.08); opacity:.28;}}
-@keyframes tdot{0%,100%{transform:scale(1);} 50%{transform:scale(1.28);}}
-@keyframes tblink{0%,100%{opacity:1;} 50%{opacity:.4;}}
-@keyframes tdone{0%{transform:scale(1);} 30%{transform:scale(1.07);} 60%{transform:scale(.98);} 100%{transform:scale(1);}}
-@media (prefers-reduced-motion:reduce){
-.timer-ring.running .timer-glow, .timer-ring.running .timer-dot, .timer-ring.paused .timer-digits, .timer-ring.done{animation:none;}
-}
-/* bar chart (css based) */
-.barchart{display:flex; align-items:flex-end; gap:8px; height:140px; padding-top:10px;}
-.barchart .bcol{flex:1; display:flex; flex-diar(--indigo);}
-.badge.notstarted{background:var(--paper-2); color:var(--slate);}
-.badge.revised{background:var(--amber-tint); color:var(--amber);}
-.badge.overdue{background:var(--red-tint); color:var(--red);}
-.badge.duetoday{background:var(--amber-tint); color:var(--amber);}
-.badge.upcoming{background:var(--indigo-tint); color:var(--indigo);}
-.badge.weak{background:var(--red-tint); color:var(--red);}
-.badge.average{background:var(--amber-tint); color:var(--amber);}
-.badge.strong{background:var(--green-tint); color:var(--green);}
-.checkline{display:flex; align-items:center; gap:8px; font-size:14px; color:var(--ink-soft);}
-.checkline input{width:16px; height:16px;}
-.cal-header{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
-.cal-title{font-weight:700; font-size:16px;}
-.cal-weekdays{display:grid; grid-template-columns:repeat(7,1fr); text-align:center; font-size:11px; color:var(--ink-soft); font-weight:600; margin-bottom:4px;}
-.cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:4px;}
-.cal-cell{aspect-ratio:1; border-radius:10px; border:1px solid var(--line); background:var(--card); padding:4px; display:flex; flex-direction:column; cursor:pointer; overflow:hidden;}
-.cal-cell.cal-empty{border:none; background:transparent; cursor:default;}
-.cal-cell.cal-today{border-color:var(--indigo); border-width:2px;}
-.cal-cell.cal-future{opacity:0.45; cursor:default;}
-.cal-cell.cal-lv0{background:var(--paper-2);}
-.cal-cell.cal-lv1{background:var(--indigo-tint);}
-.cal-cell.cal-lv2{background:#F5B9A6;}
-.cal-cell.cal-lv3{background:#EE8A6E;}
-.cal-cell.cal-lv4{background:var(--indigo); border-color:var(--indigo);}
-.cal-cell.cal-lv3 .cal-daynum, .cal-cell.cal-lv4 .cal-daynum{color:#fff;}
-.cal-daynum{font-size:12px; font-weight:700; color:var(--ink);}
-.cal-dot{width:6px; height:6px; border-radius:50%; display:inline-block;}
-.cal-legend{display:flex; align-items:center; gap:4px; justify-content:flex-end; margin-top:10px; font-size:11px; color:var(--ink-soft);}
-.cal-legend .cal-dot{width:12px; height:12px; border-radius:3px; background:var(--paper-2);}
-.cal-legend .cal-lv0{background:var(--paper-2);}
-.cal-legend .cal-lv1{background:var(--indigo-tint);}
-.cal-legend .cal-lv2{background:#F5B9A6;}
-.cal-legend .cal-lv3{background:#EE8A6E;}
-.cal-legend .cal-lv4{background:var(--indigo);}
-.tab{
-  flex:0 0 auto; padding:8px 15px; border-radius:20px; background:var(--paper-2); border:1px solid var(--line);
-  font-size:14px; font-weight:600; color:var(--ink-soft); cursor:pointer; white-space:nowrap;
-}
-.tab.active{background:var(--indigo); color:#fff; border-color:var(--indigo);}
-.pill-searchbar{
-  display:flex; align-items:center; gap:8px; margin-bottom:12px;
-  background:var(--card); border:1px solid var(--line); border-radius:24px;
-  padding:10px 16px; box-shadow:var(--shadow);
-}
-.pill-searchbar .ps-ico{display:flex; color:var(--ink-soft); flex:0 0 auto;}
-.pill-searchbar .ps-ico svg{width:16px; height:16px;}
-.pill-searchbar input{flex:1; border:none; outline:none; background:transparent; font-size:14px; color:var(--ink); padding:0;}
-.pill-searchbar:focus-within{border-color:var(--indigo);}
-.pill-searchbar .ps-clear{
-  flex:0 0 auto; border:none; background:var(--paper-2); color:var(--ink-soft); width:20px; height:20px;
-  border-radius:50%; font-size:14px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center;
-}
-.filter-row select.pill-select{
-  appearance:none; -webkit-appearance:none;
-  flex:0 0 auto; min-width:0; padding:8px 30px 8px 15px; border-radius:20px;
-  background:var(--paper-2) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%235B6178" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>') no-repeat right 10px center/12px;
-  border:1px solid var(--line); font-size:14px; font-weight:600; color:var(--ink-soft); cursor:pointer;
-}
-.filter-row select.pill-select.active{background-color:var(--indigo-tint); border-color:var(--indigo); color:var(--indigo);}
-.filter-row .pill-toggle{
-  flex:0 0 auto; display:flex; align-items:center; gap:6px; padding:8px 14px; border-radius:20px;
-  background:var(--paper-2); border:1px solid var(--line); font-size:14px; font-weight:600; color:var(--ink-soft); cursor:pointer;
-}
-.filter-row .pill-toggle svg{width:14px; height:14px;}
-.filter-row .pill-toggle.active{background:var(--amber-tint); border-color:var(--amber); color:var(--amber);}
-.star-mark{color:var(--amber);}
-.filter-row{display:flex; gap:8px; overflow-x:auto; margin-bottom:12px;}
-.filter-row select{flex:0 0 auto; min-width:120px;}
-/* empty state */
-.empty{
-  text-align:center; padding:38px 20px; color:var(--ink-soft);
-}
-.empty .ee{font-size:40px; margin-bottom:10px;}
-.empty h4{color:var(--ink); font-size:16px; margin-bottom:4px;}
-.empty p{font-size:14px;}
-/* modal */
-.modal-backdrop{
-  position:fixed; inset:0; background:rgba(20,22,35,.45); z-index:100; display:none;
-  align-items:flex-end; justify-content:center;
-}
-.modal-backdrop.open{display:flex;}
-.modal{
-  background:var(--paper); width:100%; max-width:520px; border-radius:22px 22px 0 0;
-  padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px)) 18px; max-height:88vh; overflow-y:auto;
-  animation:slideup .25s ease;
-}
-@media (min-width:640px){
-.modal-backdrop{align-items:center;}
-.modal{border-radius:22px; max-height:82vh;}
-}
-@keyframes slideup{from{transform:translateY(30px); opacity:.6;} to{transform:translateY(0); opacity:1;}}
-.modal-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;}
-.modal-head h3{font-size:18px;}
-.modal-close{width:30px; height:30px; border-radius:50%; border:none; background:var(--paper-2); color:var(--ink-soft); cursor:pointer; display:flex; align-items:center; justify-content:center;}
-.modal-actions{display:flex; gap:10px; margin-top:6px;}
-.modal-actions .btn{flex:1;}
-/* toast */
-.toast{
-  position:fixed; bottom:90px; left:50%; transform:translateX(-50%);
-  background:var(--ink); color:var(--paper); padding:11px 18px; border-radius:24px; font-size:14px;
-  font-weight:600; z-index:200; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s;
-  box-shadow:0 8px 24px rgba(0,0,0,.25); display:flex; align-items:center; gap:10px; white-space:nowrap;
-}
-:root[data-theme="dark"] .toast{background:#F7EEEA; color:#150D0B;}
-.toast.show{opacity:1; transform:translateX(-50%) translateY(-6px); pointer-events:auto;}
-.toast-action{background:none; border:none; color:#FF8F66; font-weight:700; font-size:14px; cursor:pointer; padding:0;}
-:root[data-theme="dark"] .toast-action{color:var(--accent);}
-@media (min-width:900px){
-.toast{bottom:24px;}}
-/* bottom nav mobile */
-.bottomnav{
-  position:fixed; left:0; right:0; bottom:0; z-index:50;
-  background:var(--card); border-top:1px solid var(--line);
-  display:flex; padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px)) 4px;
-}
-.bn-item{
-  flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 2px;
-  border:none; background:none; color:var(--ink-soft); font-size:11px; font-weight:600; cursor:pointer;
-}
-.bn-item svg{width:20px; height:20px;}
-.bn-item.active{color:var(--indigo);}
-@media (min-width:900px){
-.bottomnav{display:none;}
-.sidebar{display:flex;}
-.main{padding:28px 34px 40px 34px;}
-}
-@media (max-width:899px){
-.main{padding-bottom:88px;}
-}
-/* timer */
-.timer-mode-label{text-align:center; font-size:12px; color:var(--ink-soft); font-weight:600;}
-.timer-controls{display:flex; gap:10px; justify-content:center; margin-top:14px; flex-wrap:wrap;}
-.timer-controls .btn{min-width:96px;}
-.timer-ring{position:relative; width:min(290px,78vw); aspect-ratio:1; margin:6px auto 4px; color:var(--indigo); transition:color .4s;}
-.timer-ring.brk{color:var(--green);}
-.timer-ring svg{position:absolute; inset:0; width:100%; height:100%; overflow:visible;}
-.timer-glow{position:absolute; inset:14%; border-radius:50%; background:currentColor; filter:blur(30px); opacity:.10; transition:opacity .4s;}
-.timer-ring.running .timer-glow{animation:tbreathe 3.6s ease-in-out infinite;}
-.timer-track{fill:none; stroke:var(--line); stroke-width:10;}
-.timer-prog{fill:none; stroke:url(#timerGrad); stroke-width:10; stroke-linecap:round; transition:stroke-dashoffset .3s linear, opacity .3s;}
-.timer-dot{fill:var(--card); stroke:currentColor; stroke-width:3.5; transition:opacity .3s;}
-.timer-ring.running .timer-dot{animation:tdot 1.6s ease-in-out infinite; transform-box:fill-box; transform-origin:center;}
-.timer-tick{stroke:var(--line); stroke-width:2; stroke-linecap:round; transition:stroke .25s;}
-.timer-tick.on{stroke:currentColor; opacity:.85;}
-.timer-tick.now{stroke:currentColor; stroke-width:3.6;}
-.timer-ring.paused .timer-prog{opacity:.5;}
-.timer-center{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; pointer-events:none;}
-.timer-digits{font-family:var(--font-mono); font-size:40px; font-weight:600; letter-spacing:.5px; color:var(--ink); font-variant-numeric:tabular-nums;}
-.timer-digits.long{font-size:40px;}
-.timer-ring.paused .timer-digits{animation:tblink 1.6s ease-in-out infinite;}
-.timer-ring.done{animation:tdone .8s ease-out;}
-@keyframes tbreathe{0%,100%{transform:scale(.9); opacity:.10;} 50%{transform:scale(1.08); opacity:.28;}}
-@keyframes tdot{0%,100%{transform:scale(1);} 50%{transform:scale(1.28);}}
-@keyframes tblink{0%,100%{opacity:1;} 50%{opacity:.4;}}
-@keyframes tdone{0%{transform:scale(1);} 30%{transform:scale(1.07);} 60%{transform:scale(.98);} 100%{transform:scale(1);}}
-@media (prefers-reduced-motion:reduce){
-.timer-ring.running .timer-glow, .timer-ring.running .timer-dot, .timer-ring.paused .timer-digits, .timer-ring.done{animation:none;}
-}
-/* bar chart (css based) */
-.barchart{display:flex; align-items:flex-end; gap:8px; height:140px; padding-top:10px;}
 .barchart .bcol{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:6px;}
 .barchart .bcol .bar{width:100%; max-width:26px; border-radius:6px 6px 3px 3px; background:var(--indigo); min-height:3px;}
 .barchart .bcol .blabel{font-size:11px; color:var(--ink-soft);}
@@ -1894,6 +1574,24 @@ html[data-look="wa"] .mr-card .mr-row + .mr-row{border-top:1px solid var(--line)
 html[data-look="wa"] .mr-ic{background:transparent !important;color:var(--accent) !important}
 html[data-look="wa"] .btn:not(.secondary):not(.danger),html[data-look="wa"] .hm-cta{background:#128C7E !important;border-radius:24px !important;box-shadow:none}
 html[data-look="wa"] .bottomnav{border-top:1px solid var(--line);box-shadow:none;border-radius:0}
+
+/* ===== Requests & Reviews ===== */
+.rq-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:12px;box-shadow:var(--shadow)}
+.rq-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px}
+.rq-st{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.rq-st.Pending{background:var(--amber-tint);color:var(--amber)}
+.rq-st.InProgress{background:var(--indigo-tint);color:var(--accent-ink)}
+.rq-st.Approved,.rq-st.Resolved{background:var(--green-tint);color:var(--green)}
+.rq-st.Rejected{background:var(--red-tint);color:var(--red)}
+.rq-msg{padding:9px 12px;border-radius:14px;margin:6px 0;font-size:13.5px;max-width:86%;background:var(--paper-2)}
+.rq-msg.me{background:var(--indigo-tint);margin-left:auto}
+.rq-msg small{display:block;font-size:11px;color:var(--ink-soft);margin-top:3px}
+.rv-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.rv-row:first-of-type{border-top:0}
+.rv-stars{display:flex;gap:4px}
+.rv-stars button{border:0;background:none;font-size:22px;line-height:1;padding:2px 3px;cursor:pointer;color:var(--line);transition:transform .12s}
+.rv-stars button.on{color:#E8A04C}
+.rv-stars button:active{transform:scale(1.2)}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -2023,6 +1721,10 @@ body:has(#view-home.active) .topbar{padding-top:calc(12px + env(safe-area-inset-
     <section class="view" id="view-deadlines"></section>
     <!-- TIMER -->
     <section class="view" id="view-timer"></section>
+    <!-- REQUESTS -->
+    <section class="view" id="view-requests"></section>
+    <!-- REVIEWS -->
+    <section class="view" id="view-reviews"></section>
 
   </main>
 </div>
@@ -2564,10 +2266,12 @@ async function deleteAccount(){
   const quiet = p=>p.catch(e=>console.warn('delete skipped', e && e.code));
   const g = grpState(), me = fbUid;
   try{
-    if(g) await quiet(fbDb.collection('groups').doc(g.code).collection('members').doc(me).delete());
+    if(g){ await quiet(fbDb.collection('groups').doc(g.code).collection('members').doc(me).delete()); await quiet(gbRecalcGroup(g.code)); }
     await quiet(fbDb.collection('leaderboard').doc(me).delete());
     await quiet(fbDb.collection('gboards').doc(me).delete());
+    await quiet(fbDb.collection('reviews').doc(me).delete());
     try{ const ns=await fbDb.collection('notices').where('uid','==',me).get(); for(const d of ns.docs) await quiet(d.ref.delete()); }catch(e){}
+    try{ const rqs=await fbDb.collection('requests').where('uid','==',me).get(); for(const d of rqs.docs) await quiet(d.ref.delete()); }catch(e){}
     const ge = googleEmail(); if(ge) await quiet(fbDb.collection('emails').doc(await emailKey(ge)).delete());
     await fbDb.collection('users').doc(me).delete();
     await u.delete();
@@ -2964,6 +2668,7 @@ function defaultData(){
       targetCollegeId: '',
       customCollegeName: '',
       customCollegePercentile: null,
+      lbOn: true,
     },
     timeBlocks:[],
     chapters,
@@ -3059,6 +2764,7 @@ let REWARDS_PURGED=false;
 function normalizeData(){
   if(Object.prototype.hasOwnProperty.call(DATA,'rewards')){ delete DATA.rewards; REWARDS_PURGED=true; }
   DATA.streaks = {study: Object.assign({current:0,longest:0,lastDate:null,startDate:null,bestStart:null,bestEnd:null}, (DATA.streaks&&DATA.streaks.study)||{})};
+  DATA.settings.lbOn = true;
   delete DATA.settings.minQuestionsForStreak; delete DATA.settings.minRevisionsForStreak;
   ['timeBlocks','practiceSessions','tests','revisions','studySessions'].forEach(k=>{ if(!Array.isArray(DATA[k])) DATA[k]=[]; });
   mergeAtomsNuclei();
@@ -3161,8 +2867,19 @@ function chapterProgress(c){
   if(c.notesDone && c.questionsDone) study = 1;
   return (study*55 + (c.notesDone?15:0) + (c.questionsDone?15:0) + (c.pyqsDone?15:0))/100;
 }
+const JEE_MAIN_DELETED = new Set([
+  'States of Matter','Hydrogen','s-Block Elements','Environmental Chemistry',
+  'Solid State','Surface Chemistry','General Principles of Isolation of Elements',
+  'Polymers','Chemistry in Everyday Life','Mathematical Reasoning'
+]);
+function activeChapters(){
+  if(DATA && DATA.settings && DATA.settings.targetExam==='JEE Main only'){
+    return DATA.chapters.filter(c=>!JEE_MAIN_DELETED.has(c.name));
+  }
+  return DATA ? DATA.chapters : [];
+}
 function chapterCompletionPct(subject){
-  const chs = DATA.chapters.filter(c=> !subject || c.subject===subject);
+  const chs = activeChapters().filter(c=> !subject || c.subject===subject);
   if(chs.length===0) return 0;
   return pct(chs.reduce((sum,c)=>sum+chapterProgress(c),0), chs.length);
 }
@@ -3170,7 +2887,7 @@ function overallSyllabusPct(){
   return chapterCompletionPct(null);
 }
 function importantSyllabusPct(){
-  const chs = DATA.chapters.filter(c=>c.important);
+  const chs = activeChapters().filter(c=>c.important);
   if(chs.length===0) return 0;
   return pct(chs.reduce((sum,c)=>sum+chapterProgress(c),0), chs.length);
 }
@@ -3227,7 +2944,7 @@ function computeRecords(){
   };
 }
 function subjectStats(subject){
-  const chs = DATA.chapters.filter(c=>c.subject===subject);
+  const chs = activeChapters().filter(c=>c.subject===subject);
   return {
     total: chs.length,
     completed: chs.filter(c=>c.status==='Completed'||c.status==='Revised').length,
@@ -3347,9 +3064,14 @@ const PLAN_COLORS = {Physics:ACC.fill, Chemistry:'var(--green)', Mathematics:'va
 // year with difficulty, seat count and category — treat this as a rough benchmark, not
 // a guarantee.
 const TARGET_COLLEGES = [
+  {id:'nitt',   name:'NIT Trichy (CSE)',        percentile:99.9, rankNote:'~1,500 (2026)'},
+  {id:'nitk',   name:'NIT Surathkal (CSE)',     percentile:99.85,rankNote:'~2,200 (2026)'},
+  {id:'nitw',   name:'NIT Warangal (CSE)',      percentile:99.8, rankNote:'~2,800 (2026)'},
   {id:'mnnit',  name:'MNNIT Allahabad (CSE)',   percentile:99.7, rankNote:'~5,000 (2026)'},
   {id:'iiita',  name:'IIIT Allahabad (CSE)',    percentile:99.5, rankNote:'~7,000-9,000 (2026)'},
   {id:'iiitl',  name:'IIIT Lucknow (CSE)',      percentile:99.5, rankNote:'~9,000 (2026)'},
+  {id:'dtu',    name:'DTU Delhi (CSE)',         percentile:99.5, rankNote:'~8,000-13,000 (2026)'},
+  {id:'nsut',   name:'NSUT Delhi (CSE)',        percentile:99.4, rankNote:'~10,000-14,000 (2026)'},
   {id:'hbtu',   name:'HBTU Kanpur (CSE)',       percentile:98.3, rankNote:'~29,000 (2026)'},
   {id:'ietl',   name:'IET Lucknow (CSE)',       percentile:97.5, rankNote:'~40,000-47,000 (2026)'},
   {id:'mmmut',  name:'MMMUT Gorakhpur (CSE)',   percentile:95.9, rankNote:'~70,000 (2025)'},
@@ -3379,7 +3101,7 @@ function goalText(g){
   return `Rank under ${v.toLocaleString('en-IN')} in JEE Advanced`;
 }
 function remainingChapterWork(subject){
-  return DATA.chapters
+  return activeChapters()
     .filter(c=>!subject || c.subject===subject)
     .reduce((sum,c)=> sum + (1-chapterProgress(c)), 0);
 }
@@ -3706,6 +3428,8 @@ const NAV_ITEMS = [
   {id:'board', label:'Leaderboard', icon:'analytics'},
   {id:'analytics', label:'Progress', icon:'analytics'},
   {id:'profile', label:'Profile', icon:'user'},
+  {id:'requests', label:'Requests', icon:'add_task'},
+  {id:'reviews', label:'Reviews', icon:'star'},
   {id:'settings', label:'Settings', icon:'settings'},
   {id:'more', label:'More', icon:'more'},
 ];
@@ -3838,7 +3562,7 @@ function switchView(viewId, fromBack){
   const target = $('#view-'+viewId);
   if(target) target.classList.add('active');
   const item = NAV_ITEMS.find(n=>n.id===viewId);
-  $('#viewTitle').innerHTML = viewId==='home' ? homeTitle() : esc(item ? item.label : (viewId==='timer'?'Study Timer':viewId==='profile'?'Profile':viewId==='analytics'?'Analytics':viewId==='deadlines'?'Deadlines':viewId==='notifications'?'Notifications':'JEE Tracker'));
+  $('#viewTitle').innerHTML = viewId==='home' ? homeTitle() : esc(item ? item.label : (viewId==='timer'?'Study Timer':viewId==='profile'?'Profile':viewId==='analytics'?'Analytics':viewId==='deadlines'?'Deadlines':viewId==='notifications'?'Notifications':viewId==='requests'?'Requests':viewId==='reviews'?'Reviews':'JEE Tracker'));
   $all('.nav-item').forEach(b=>b.classList.toggle('active', b.dataset.view===viewId));
   $all('.bn-item').forEach(b=>b.classList.toggle('active', b.dataset.view===viewId));
   updateFab();
@@ -3909,6 +3633,8 @@ function renderView(viewId){
   else if(viewId==='more') renderMore();
   else if(viewId==='deadlines') renderDeadlinesPage();
   else if(viewId==='timer') renderTimer();
+  else if(viewId==='requests') renderRequests();
+  else if(viewId==='reviews') renderReviews();
 }
 function renderAll(){
   try{ ensureRevisionBlocks(); }catch(e){ console.error(e); }
@@ -4012,7 +3738,7 @@ async function startSession(user){
   }
   const fastStart = !!(cloudP && hadLocal);   // app opens instantly from the local copy; cloud is applied in the background
 
-  if(!user || (!fastStart && fbReady)) jee27Run();   // offline-with-account: wait until the cloud copy has been read
+  if(!user || (!fastStart && fbReady)){ jee27Run(); if(fbReady){ lbPush(); startReqListener(); } }   // offline-with-account: wait until the cloud copy has been read
   hideAuthScreen();
   applyTheme();
   buildSidebar();
@@ -4033,7 +3759,7 @@ async function startSession(user){
   $('#moreMenuBtn').addEventListener('click', ()=>{ if(CURRENT_VIEW==='home') switchView('profile'); else goBack(); });
   $('#tbGear').addEventListener('click', ()=>switchView('settings'));
   $('#tbBell').addEventListener('click', ()=>switchView('notifications'));
-  if(fastStart) cloudP.then(()=>{ if(fbReady){ jee27Run(); applyTheme(); renderAll(); updateNotifDot(); } });
+  if(fastStart) cloudP.then(()=>{ if(fbReady){ jee27Run(); lbPush(); startReqListener(); applyTheme(); renderAll(); updateNotifDot(); } });
 }
 function saveDataLocalOnly(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify(DATA)); }catch(e){ console.error('Save failed', e); }
@@ -4117,9 +3843,11 @@ function buildNotifications(){
   if(installPossible()) add('install-app', 2, BLU, 'Install JEE Tracker', 'Open it like a real app from your home screen', {fn:'install'});
   { const ob=onbState(), dow=new Date().getDay();
     if(ob.done && !grpState()) add('grp-join', 4, BLU, 'Study with friends', 'Create a private group and invite your friends', {view:'board'});
-    if(ob.done && !s.lbOn) add('lb-join', 3, BLU, 'Join the weekly leaderboard', 'Compete with serious aspirants. Free.', {view:'board'});
     if(s.lbOn && dow===0 && hr>=17) add('lb-end', 3, AMB, 'Leaderboard resets tonight', 'Study now to finish higher this week', {view:'timer'});
     if(s.lbOn && dow===1 && hr>=6) add('lb-new', 4, BLU, 'New leaderboard week', 'Everyone starts from zero. Be first today', {view:'board'}); }
+  // 8b. unread admin reply/status update on requests
+  if(reqUnreadCount()>0) add('req-reply', 2, BLU, `${reqUnreadCount()} update${reqUnreadCount()===1?'':'s'} on your requests`, 'Admin replied or updated status', {view:'requests'});
+
   // 9. mock test
   if(s.goal){
     const p = buildDailyPlan();
@@ -4836,7 +4564,7 @@ function homeDeadlinesCard(){
 }
 function homeLatestMockCard(lt){
   if(!lt) return `<div class="hx-card"><div class="hx-h" style="margin-bottom:6px">Latest mock test</div><div class="hx-extra" style="margin:0 0 12px;text-align:left">No tests added yet.</div><button class="btn sm" onclick="handleQuickAction('test')">+ Add test</button></div>`;
-  const rk=estRank(lt.percentile);
+  const rk=estRank(lt.percentile,lt.type);
   const tile=(v,l,c)=>`<div class="dl-tile" style="background:${c}"><b>${v}</b><span>${l}</span></div>`;
   return `<div class="hx-card" onclick="switchView('tests')" style="cursor:pointer">
     <div class="hd-head"><div class="hx-h" style="margin:0">Latest mock test</div><span class="hd-more">All tests</span></div>
@@ -5127,7 +4855,7 @@ let CHAPTER_SUBJECT = 'Physics';
 let CHAPTER_FILTER = { status:'', confidence:'', weightage:'', important:false, pyqPending:false, search:'', deadline:'' };   // deadline: '' | 'overdue' | 'upcoming'
 let CHAPTER_SORT = 'order';   // 'order' | 'deadline'
 function chapterListFiltered(){
-  let chs = DATA.chapters.filter(c=>c.subject===CHAPTER_SUBJECT);
+  let chs = activeChapters().filter(c=>c.subject===CHAPTER_SUBJECT);
   if(CHAPTER_FILTER.status) chs = chs.filter(c=>c.status===CHAPTER_FILTER.status);
   if(CHAPTER_FILTER.confidence) chs = chs.filter(c=>c.confidence===CHAPTER_FILTER.confidence);
   if(CHAPTER_FILTER.weightage) chs = chs.filter(c=>(c.weightage||'Medium')===CHAPTER_FILTER.weightage);
@@ -5736,7 +5464,7 @@ function renderTests(){
   const avgAcc = tests.length ? Math.round(tests.reduce((s,t)=>s+testAccuracy(t),0)/tests.length) : 0;
   const avgScore = tests.length ? Math.round(tests.reduce((s,t)=>s+Number(t.total||0),0)/tests.length) : 0;
   const best = tests.length ? Math.max(...tests.map(t=>Number(t.total||0))) : 0;
-  const rkTests = tests.filter(t=>t.percentile!=null && t.percentile!=='' && !isNaN(Number(t.percentile)));
+  const rkTests = tests.filter(t=>t.type!=='JEE Advanced' && t.percentile!=null && t.percentile!=='' && !isNaN(Number(t.percentile)));
   const avgPct = rkTests.length ? rkTests.reduce((a,t)=>a+Number(t.percentile),0)/rkTests.length : null;
   const avgRank = avgPct==null ? null : estRank(avgPct);
   const avgRankCard = avgPct==null ? '' : `<div class="hx-card"><div class="hx-k">Average rank</div><div class="hx-big2">~${avgRank.toLocaleString('en-IN')}</div><div class="hx-extra" style="text-align:left;margin-top:6px;">Avg percentile ${avgPct.toFixed(2)} · out of 17,00,000 candidates · ${rkTests.length} test${rkTests.length>1?'s':''}</div></div>`;
@@ -5810,10 +5538,10 @@ function renderTests(){
     else if(act==='view') viewTestDetails(id);
   }));
 }
-function estRank(p){ return (p==null||p===''||isNaN(Number(p))) ? null : Math.max(1, Math.round((100-Number(p))/100*1700000)); }
+function estRank(p,type){ if(type==='JEE Advanced'||p==null||p===''||isNaN(Number(p))) return null; return Math.max(1, Math.round((100-Number(p))/100*1700000)); }
 function testRowHtml(t){
   const totalQ = t.totalQuestions ? ` · ${Number(t.correct||0)+Number(t.wrong||0)}/${t.totalQuestions} attempted` : '';
-  const rk = estRank(t.percentile);
+  const rk = estRank(t.percentile, t.type);
   const pctTxt = t.percentile!=null ? ` · ${t.percentile}%ile${t.percentileEstimated?' (est.)':''}${rk?' · Rank ~'+rk.toLocaleString('en-IN'):''}` : '';
   return `
   <div class="row-item tt-row" data-id="${t.id}" style="cursor:pointer;">
@@ -5834,7 +5562,7 @@ function viewTestDetails(id){
   const attempted = Number(t.correct||0)+Number(t.wrong||0);
   const totalQ = t.totalQuestions || null;
   const attemptRate = totalQ ? pct(attempted, totalQ) : null;
-  const rk = estRank(t.percentile);
+  const rk = estRank(t.percentile, t.type);
   const tile = (col,val,lbl)=>`<div class="dl-tile" style="background:${col}"><b>${val}</b><span>${lbl}</span></div>`;
   const hasSubj = t.physics!=null || t.chemistry!=null || t.maths!=null;
   openModal(`
@@ -7717,13 +7445,16 @@ function renderMore(){
     ['Track', [
       ['analytics','Progress','Hours, accuracy and trends',ICONS.analytics],
       ['goal','My Goal','Target and daily plan',ICONS.goal],
-      ['board','Leaderboard',DATA.settings.lbOn?'See your weekly rank':'Join · see where you rank',ICONS.analytics],
+      ['board','Leaderboard','See your weekly rank',ICONS.analytics],
       ['deadlines','Deadlines', od ? od+' chapter'+(od===1?'':'s')+' need attention' : 'Chapter due dates',ICO.deadline, od],
     ]],
     ['Extras', [
       ['group','Study Group','Private leaderboard with friends',ICONS.analytics],
       ['invite','Invite Friends','Share the app on WhatsApp',ICO.share],
       ['share','Share Progress',"Send today's summary",ICO.share],
+      ['requests','Requests', reqUnreadCount()? reqUnreadCount()+' unread update'+(reqUnreadCount()===1?'':'s') : 'Feature requests, issues & status chat',ICONS.add_task, reqUnreadCount()],
+      ['admnotices','Admin Notices','View past notices & replies',ICONS.clock],
+      ['reviews','Reviews','Rate each feature of the app',ICONS.star],
       ['guide','App Guide','Replay the quick walkthrough',ICONS.goal],
     ]],
     ['About', [
@@ -7749,6 +7480,7 @@ function renderMore(){
     else if(k==='privacy'||k==='terms') window.open('legal.html#'+k,'_blank','noopener');
     else if(k==='contact') location.href='mailto:jeettracker@gmail.com?subject=JEE%20Tracker';
     else if(k==='deadlines') openDeadlinePanel();
+    else if(k==='admnotices') openAdminNoticesHistory();
     else if(k==='guide') onbStart(true);
     else if(k==='invite') shareInvite();
     else if(k==='group'){ BOARD_TAB='group'; switchView('board'); }
@@ -7782,14 +7514,12 @@ function liveSync(){
 }
 async function lbPush(){
   if(!fbDb||!fbUid) return;
-  if(DATA.settings.lbOn){
-    try{ await fbDb.collection('leaderboard').doc(fbUid).set({name:lbMyName(), weekMinutes:lbWeekMinutes(), updated:Date.now(), week:lbWeekStart(), live:liveStamp()}); }
-    catch(e){ console.error('Leaderboard update failed', e); }
-  }
+  try{ await fbDb.collection('leaderboard').doc(fbUid).set({name:lbMyName(), weekMinutes:lbWeekMinutes(), updated:Date.now(), week:lbWeekStart(), live:liveStamp()}); }
+  catch(e){ console.error('Leaderboard update failed', e); }
   await gbPush();
 }
 let _lbT=null;
-function lbSoon(){ if((!DATA.settings.lbOn&&!grpState())||!fbDb||!fbUid) return; clearTimeout(_lbT); _lbT=setTimeout(lbPush, 45000); }
+function lbSoon(){ if(!fbDb||!fbUid) return; clearTimeout(_lbT); _lbT=setTimeout(lbPush, 45000); }
 
 
 /* =====================================================================
@@ -7803,8 +7533,11 @@ function grpGenCode(){ const C='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', a=new Uint32A
 async function gbPush(){
   const g=grpState(); if(!g||!fbDb||!fbUid) return;
   window._gbPushErr=null;
-  try{ await fbDb.collection('groups').doc(g.code).collection('members').doc(fbUid).set({name:lbMyName(), weekMinutes:lbWeekMinutes(), updated:Date.now(), live:liveStamp()}); }
-  catch(e){ window._gbPushErr=(e&&e.code)||'error'; console.error('Group board update failed', e); }
+  try{
+    const gDoc=await fbDb.collection('groups').doc(g.code).get();
+    if(!gDoc.exists){ updateData(d=>{ d.settings.grp=null; }); _gbCache=null; toast('Your group was deleted by admin'); if(CURRENT_VIEW==='board') renderBoard(); return; }
+    await fbDb.collection('groups').doc(g.code).collection('members').doc(fbUid).set({name:lbMyName(), weekMinutes:lbWeekMinutes(), updated:Date.now(), live:liveStamp()});
+  }catch(e){ window._gbPushErr=(e&&e.code)||'error'; console.error('Group board update failed', e); }
   gbLegacyClean();
   gbSyncTotal();
 }
@@ -7860,10 +7593,20 @@ async function gbPreviewJoin(code){
       <div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Not now</button><button class="btn" onclick="gbConfirmJoin()">Join group</button></div>`);
   }catch(e){ console.error(e); toast('Could not open the invite. Check your connection.'); }
 }
+async function gbRecalcGroup(code){
+  if(!code||!fbDb||!fbUid) return;
+  try{
+    const snap=await fbDb.collection('groups').doc(code).collection('members').limit(100).get();
+    const wk=lbWeekStart(), ws=new Date(wk+'T00:00:00').getTime(), active=[];
+    snap.forEach(d=>{ const v=d.data(); if(Number(v.updated)>=ws) active.push(Number(v.weekMinutes)||0); });
+    await fbDb.collection('groups').doc(code).update({memberCount:active.length, weekTotal:active.reduce((a,m)=>a+m,0), weekOf:wk, totalAt:Date.now()});
+  }catch(e){ console.error('Group recalc failed', e); }
+}
 async function gbConfirmJoin(){
   if(!_gbJ) return; const j=_gbJ; _gbJ=null;
   try{
-    if(grpState()&&grpState().code!==j.code){ try{ await fbDb.collection('groups').doc(grpState().code).collection('members').doc(fbUid).delete(); }catch(e){} }
+    const prev=grpState();
+    if(prev&&prev.code!==j.code){ try{ await fbDb.collection('groups').doc(prev.code).collection('members').doc(fbUid).delete(); await gbRecalcGroup(prev.code); }catch(e){} }
     await gbSetGroup(j.code,j.nm); BOARD_TAB='group'; closeModal(); toast('You joined '+j.nm);
     switchView('board'); renderAll();
   }catch(e){ console.error(e); toast('Could not join the group. Try again.'); }
@@ -7873,8 +7616,35 @@ function gbLeave(){
 }
 async function gbLeaveNow(){
   closeModal();
-  try{ const g=grpState(); if(g) await fbDb.collection('groups').doc(g.code).collection('members').doc(fbUid).delete(); }catch(e){ console.error(e); }
+  const g=grpState();
+  try{ if(g){ await fbDb.collection('groups').doc(g.code).collection('members').doc(fbUid).delete(); await gbRecalcGroup(g.code); } }catch(e){ console.error(e); }
   updateData(d=>{ d.settings.grp=null; }); _gbCache=null; renderAll();
+}
+function gbRequestDeleteModal(){
+  const g=grpState(); if(!g) return;
+  openModal(`<div class="modal-head"><h3>Request group deletion</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+   <p class="muted" style="margin-bottom:12px">Only the app admin can delete <b>${esc(g.name)}</b> (${esc(g.code)}). Send a deletion request and track its status in More → Requests.</p>
+   <div class="field"><label>Reason (optional)</label><textarea id="gbDelReason" rows="3" placeholder="Why do you want to delete this group?"></textarea></div>
+   <div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn danger" onclick="gbSubmitDeleteRequest()">Send request</button></div>`);
+}
+async function gbSubmitDeleteRequest(){
+  const g=grpState(); if(!g||!fbDb||!fbUid) return;
+  const reason=(document.getElementById('gbDelReason')?.value||'').trim()||'Please delete this group.';
+  try{
+    const ex=await fbDb.collection('requests').where('uid','==',fbUid).get();
+    const dup=ex.docs.some(d=>{ const v=d.data(); return v.category==='Group Delete'&&v.groupCode===g.code&&v.status==='Pending'; });
+    if(dup){ closeModal(); toast('A deletion request for this group is already pending'); return; }
+    const now=Date.now();
+    await fbDb.collection('requests').add({
+      uid:fbUid, name:lbMyName(), category:'Group Delete',
+      title:'Delete group: '+g.name+' ('+g.code+')',
+      groupCode:g.code, groupName:g.name, status:'Pending',
+      created:now, updated:now, aRead:false, sRead:true,
+      thread:[{from:'student', text:reason, t:now}]
+    });
+    closeModal(); toast('Deletion request sent to admin');
+    renderBoard();
+  }catch(e){ console.error(e); toast('Could not send request. Check your connection.'); }
 }
 function gbInviteText(){ const g=grpState(); return 'Join my study group "'+g.name+'" on JEE Tracker. Code: '+g.code+'\n'+APP_URL+'app.html?g='+g.code; }
 function gbInviteModal(){
@@ -7987,10 +7757,19 @@ async function renderGroupBoard(root){
     gbTopFill();
     return;
   }
-  root.innerHTML=`<div class="lb-card"><div class="gs-h"><b>👥 ${esc(g.name)}</b><span>Code ${esc(g.code)}</span></div><div id="gbMe" class="muted">Loading your rank…</div><button class="btn block" style="margin-top:12px" onclick="gbInviteModal()">Invite friends</button></div>
+  root.innerHTML=`<div class="lb-card"><div class="gs-h"><b>👥 ${esc(g.name)}</b><span>Code ${esc(g.code)}</span></div><div id="gbMe" class="muted">Loading your rank…</div><button class="btn block" style="margin-top:12px" onclick="gbInviteModal()">Invite friends</button><div id="gbOwnerBox" style="margin-top:8px"></div></div>
    <div class="lb-card" id="gbList" style="padding:6px 16px"><p class="muted" style="padding:10px 0">Loading…</p></div>
    <div id="gbTop"></div>
    <p class="lb-note">⏱️ Only time recorded with the Study Timer counts. Resets every Monday. <a href="#" onclick="gbLeave();return false" style="color:var(--indigo)">Leave group</a></p>`;
+  fbDb.collection('groups').doc(g.code).get().then(gs=>{
+    const ob=document.getElementById('gbOwnerBox'); if(!ob||!gs.exists) return;
+    if(gs.data().owner===fbUid){
+      const pend=_reqList.find(r=>r.category==='Group Delete'&&r.groupCode===g.code&&r.status==='Pending');
+      ob.innerHTML = pend
+        ? '<div class="rq-st Pending" style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:12px"><span>Deletion requested · Pending admin approval</span><button type="button" class="btn ghost sm" onclick="switchView(\'requests\')" style="padding:2px 8px">View</button></div>'
+        : '<button type="button" class="btn secondary block" style="color:var(--red)" onclick="gbRequestDeleteModal()">Request group deletion</button>';
+    }
+  }).catch(()=>{});
   await gbPush();
   const box=document.getElementById('gbList'); if(!box) return;
   try{
@@ -8054,7 +7833,7 @@ function consentShow(done){
     <p style="color:var(--ink-soft);margin:10px 0 18px">JEE Tracker is made for students, and many of you are under 18. Please confirm both points to continue.</p>
     <label class="cns-row"><input type="checkbox" id="cns1"><span>I am 18 or older, or my parent or guardian knows about and agrees to my using JEE Tracker.</span></label>
     <label class="cns-row" style="margin-top:10px"><input type="checkbox" id="cns2"><span>I agree to the <a href="legal.html#terms" target="_blank" rel="noopener">Terms of Use</a> and I consent to my personal data being used as described in the <a href="legal.html#privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
-    <p class="cns-note">We save the version of the Terms, the date and time and your confirmation with your account. You can delete your account any time in Settings.</p>
+    <p class="cns-note">Your display name, weekly Study Timer time and “Studying now” status are shown on the weekly leaderboard (you can use a nickname in Profile). We save the version, date/time and your confirmation with your account. You can delete your account any time in Settings.</p>
   </div>
   <div class="onb-foot"><button type="button" class="btn block" id="cnsGo" disabled>Agree and continue</button><button type="button" class="onb-link" id="cnsOut">I do not agree, log out</button></div>`;
   document.body.appendChild(o); document.body.style.overflow='hidden';
@@ -8086,7 +7865,7 @@ const ONB_STEPS=[
  {e:'🔁',t:'Revision on autopilot',p:'Chapters you finish are scheduled for revision at day 1, 3, 7 and 15. You only have to show up.'},
  {e:'🔥',t:'Build a streak',p:'Log at least 15 minutes of study every day (timer, manual or practice) to grow your streak. From 6 PM the app shows a reminder if your streak is at risk.'},
  {e:'👥',t:'Study with friends',p:'Studying is easier when your friends can see your streak.',pts:[['🔒','Private group','Create a group and share the invite link on WhatsApp. Only people with the code can join.'],['🖼️','Progress card','Share your daily progress or streak as an image.'],['🔥','Stay accountable','See who studied the most this week.']]},
- {lb:true,e:'🏆',t:'Join the weekly leaderboard',p:'Study with serious aspirants across India. Rankings reset every Monday, so everyone gets a fresh start.',pts:[['⏱️','Fair play','Only timer-verified study time counts. Manual entries do not.'],['🔒','Private','Only your display name and weekly study time are shared. Leave any time.'],['📈','Stay consistent','See exactly how many minutes you need to pass the next rank.']]}
+ {lb:true,e:'🏆',t:'Weekly leaderboard',p:'You are automatically part of the weekly leaderboard with aspirants across India. Rankings reset every Monday.',pts:[['⏱️','Fair play','Only timer-verified study time counts. Manual entries do not.'],['🔒','Display only','Only your display name and weekly study time are shown.'],['📈','Stay consistent','See exactly how many minutes you need to pass the next rank.']]}
 ];
 var ONB_I=0, ONB_L=ONB_STEPS;
 function onbSteps(){
@@ -8111,7 +7890,6 @@ function onbSaveName(){
 }
 function onbNext(){ if(ONB_L[ONB_I].name && !onbSaveName()) return; if(ONB_I<ONB_L.length-1){ ONB_I++; onbRender(); } else onbFinish(); }
 function onbBack(){ if(ONB_I>0){ ONB_I--; onbRender(); } }
-async function onbJoin(){ onbClose(); onbSave({done:true}); await lbJoinFlow(true); if(CURRENT_VIEW!=='home') switchView('home'); else renderAll(); }
 function onbRender(replay){
   let o=document.getElementById('onbOv'); if(!o){ o=document.createElement('div'); o.id='onbOv'; o.className='onb-ov'; document.body.appendChild(o); document.body.style.overflow='hidden'; }
   const st=ONB_L[ONB_I], last=ONB_I===ONB_L.length-1;
@@ -8124,7 +7902,7 @@ function onbRender(replay){
      ${st.pts?`<ul class="onb-pts">${st.pts.map(x=>`<li><span class="e">${x[0]}</span><div><b>${x[1]}</b>${x[2]}</div></li>`).join('')}</ul>`:''}</div>
    <div class="onb-foot">
      ${last?(replay?`<button class="btn" onclick="onbClose();switchView('board')">Open leaderboard</button><button class="onb-link" onclick="onbClose()">Close</button>`
-        :`<button class="btn" onclick="onbJoin()">Join leaderboard</button><button class="onb-link" onclick="onbFinish()">Maybe later</button>`)
+        :`<button class="btn" onclick="onbFinish()">Start tracking</button>`)
        :(st.inst?`<button class="btn" onclick="onbInstallNow()">Install app</button><button class="onb-link" onclick="onbNext()">Not now</button>`
        :`<button class="btn" onclick="onbNext()">${ONB_I===0?'Show me around':'Next'}</button>${ONB_I>0?'<button class="onb-link" onclick="onbBack()">Back</button>':''}`)}
    </div>`;
@@ -8143,8 +7921,7 @@ function onbTasks(){
    {t:'Add a mock test result',ok:d.tests.length>0,go:"switchView('tests')"},
    {t:'Reach a 3-day streak',ok:(d.streaks.study.current||0)>=3||(d.streaks.study.longest||0)>=3,go:"switchView('timer')"},
    {t:'Create or join a study group',ok:!!grpState(),go:"BOARD_TAB='group';switchView('board')"},
-   {t:'Share your progress card',ok:!!s.shared,go:"openShareCardModal()"},
-   {t:'Join the weekly leaderboard',ok:!!s.lbOn,go:"lbJoinFlow()"}
+   {t:'Share your progress card',ok:!!s.shared,go:"openShareCardModal()"}
   ];
 }
 function onbChecklistHtml(){
@@ -8179,37 +7956,7 @@ function lbMyRank(rows){
   const me=rows[i], up=i>0?rows[i-1]:null;
   return {rank:i+1,total:rows.length,m:me.m,gap:up?Math.max(1,up.m-me.m+1):0};
 }
-/* ---- Join / leave ---- */
-async function lbJoinFlow(fromTour){
-  if(!fbDb||!fbUid){ toast('Log in to join the leaderboard'); return; }
-  const nm=(DATA.settings.studentName||'').trim();
-  if(nm.length<2){
-    openModal(`<div class="modal-head"><h3>Pick your display name</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
-      <p class="muted" style="margin-bottom:12px">Use your real first name or a clean nickname. Other students will see it.</p>
-      <div class="field"><input id="lbNameIn" maxlength="24" placeholder="e.g. Rahul"></div>
-      <div class="modal-actions"><button class="btn" onclick="lbNameSave()">Join leaderboard</button></div>`);
-    return;
-  }
-  await lbSet(true);
-}
-async function lbNameSave(){
-  const v=(document.getElementById('lbNameIn').value||'').trim().slice(0,24);
-  if(v.length<2){ toast('Please enter a name'); return; }
-  updateData(d=>{ d.settings.studentName=v; }); closeModal(); await lbSet(true);
-}
-async function lbSet(on){
-  try{
-    if(on){ DATA.settings.lbOn=true; saveData(); await lbPush(); toast('You are on the leaderboard'); }
-    else{ await fbDb.collection('leaderboard').doc(fbUid).delete(); DATA.settings.lbOn=false; saveData(); }
-    _lbCache=null;
-  }catch(e){ console.error(e); DATA.settings.lbOn=!on; toast('Could not update the leaderboard. Check your connection.'); }
-  renderAll();
-}
-function lbToggle(){
-  if(DATA.settings.lbOn){
-    openModal(`<div class="modal-head"><h3>Leave the leaderboard?</h3></div><p class="muted" style="margin-bottom:14px">You will lose your rank for this week. Staying on only shares your name and weekly study time.</p><div class="modal-actions"><button class="btn" onclick="closeModal()">Stay on board</button><button class="btn secondary" onclick="closeModal();lbSet(false)">Leave</button></div>`);
-  } else lbJoinFlow();
-}
+
 /* ---- Install card on Home ---- */
 function installHomeCardHtml(){
   if(!installPossible()) return '';
@@ -8219,60 +7966,196 @@ function installHomeCardHtml(){
 /* ---- Home card ---- */
 function lbHomeCardHtml(){
   const ob=onbState(); if(!ob.done||!fbUid) return '';
-  if(DATA.settings.lbOn) return `<div class="lb-card" id="lbHome" onclick="switchView('board')" style="cursor:pointer"><div class="gs-h"><b>🏆 This week</b><span>Leaderboard ›</span></div><div id="lbHomeTxt" class="muted">Loading your rank…</div></div>`;
-  return `<div class="lb-card promo" id="lbHome"><h3 style="font-size:17px">🏆 Weekly leaderboard</h3><p id="lbHomeTxt">Students across India are studying right now. Join and see where you rank.</p><button class="btn block" onclick="lbJoinFlow()">Join leaderboard</button></div>`;
+  return `<div class="lb-card" id="lbHome" onclick="switchView('board')" style="cursor:pointer"><div class="gs-h"><b>🏆 This week</b><span>Leaderboard ›</span></div><div id="lbHomeTxt" class="muted">Loading your rank…</div></div>`;
 }
 async function lbHomeFill(){
   const el=document.getElementById('lbHomeTxt'); if(!el) return;
-  if(DATA.settings.lbOn && !lbHomeFill._p){ lbHomeFill._p=1; lbPush(); }
+  if(!lbHomeFill._p){ lbHomeFill._p=1; await lbPush(); }
   try{
     const rows=await lbPeek(); const e2=document.getElementById('lbHomeTxt'); if(!e2) return;
-    if(DATA.settings.lbOn){
-      const r=lbMyRank(rows);
-      e2.innerHTML=r?`<b style="color:var(--ink);font-size:18px">#${r.rank}</b> of ${r.total} · ${lbFmt(r.m)} studied${r.gap?`<br>Study <b>${lbFmt(r.gap)}</b> more with the timer to reach #${r.rank-1}`:'<br>You are leading. Keep it up!'}`:'Study with the timer to appear on the board.';
-    } else if(rows.length){ e2.textContent=`${rows.length} students are competing this week. Top: ${lbFmt(rows[0].m)}. Where would you rank?`; }
+    const r=lbMyRank(rows);
+    e2.innerHTML=r?`<b style="color:var(--ink);font-size:18px">#${r.rank}</b> of ${r.total} · ${lbFmt(r.m)} studied${r.gap?`<br>Study <b>${lbFmt(r.gap)}</b> more with the timer to reach #${r.rank-1}`:'<br>You are leading. Keep it up!'}`:'Study with the timer to climb the board.';
   }catch(e){}
 }
 function lbPopupHtml(){
   if(!fbUid||!onbState().done) return '';
-  if(DATA.settings.lbOn) return `<div class="card-flat" style="margin-top:14px;text-align:center"><b>🏆 Leaderboard</b><div class="muted" style="margin:4px 0 10px">New week, fresh ranks. Studying is easier with friends.</div><button class="btn secondary block" onclick="closeModal();setTimeout(shareInvite,250)">Invite friends</button></div>`;
-  return `<div class="card-flat" style="margin-top:14px;text-align:center"><b>🏆 Join the weekly leaderboard</b><div class="muted" style="margin:4px 0 10px">Students who compete study more consistently.</div><button class="btn block" onclick="closeModal();setTimeout(lbJoinFlow,250)">Join now</button></div>`;
+  return `<div class="card-flat" style="margin-top:14px;text-align:center"><b>🏆 Leaderboard</b><div class="muted" style="margin:4px 0 10px">New week, fresh ranks. Studying is easier with friends.</div><button class="btn secondary block" onclick="closeModal();setTimeout(shareInvite,250)">Invite friends</button></div>`;
 }
-/* ---- nudge after a timer session ---- */
+/* ---- milestone after a timer session ---- */
 var _autoSave0=autoSaveTimerSession;
 autoSaveTimerSession=function(){
   const r=_autoSave0.apply(this,arguments);
   setTimeout(()=>{ try{
     try{ const n=DATA.studySessions.filter(x=>x.src==='timer').length; track('timer_session'); if(n===1) track('first_timer_session'); }catch(e){}
-    if(growthMilestone()) return;
-    const ob=onbState(); if(DATA.settings.lbOn||!ob.done||!fbUid) return;
-    if(Date.now()<(ob.lbSnooze||0)) return;
-    onbSave({lbSnooze:Date.now()+2*864e5});
-    toast('Nice session! See where you rank this week',{label:'Join leaderboard',onClick:()=>lbJoinFlow()});
+    growthMilestone();
   }catch(e){} },1500);
   return r;
 };
-/* ---- Leaderboard page ---- */
+/* ---- Leaderboard page (auto-joined, no opt-out) ---- */
 async function renderBoardGlobal(root){
   if(!fbDb||!fbUid){ root.innerHTML='<div class="card"><p>Log in to see the weekly leaderboard.</p></div>'; return; }
-  const on=!!DATA.settings.lbOn, wk=lbFmt(lbWeekMinutes())||'0m';
-  root.innerHTML=(on
-   ?`<div class="lb-card"><div class="gs-h"><b>🏆 Weekly leaderboard</b><span>Resets Monday</span></div><div id="lbMe" class="muted">Loading your rank…</div></div>`
-   :`<div class="lb-card promo"><h3 style="font-size:19px">🏆 Compete this week</h3><p>See where you stand among serious JEE aspirants. Rankings reset every Monday. Only your name and weekly study time are shared.</p><button class="btn block" onclick="lbJoinFlow()">Join leaderboard</button></div>`)
-   +`<div class="lb-card" id="lbList" style="padding:6px 16px"><p class="muted" style="padding:10px 0">Loading…</p></div>
-   <p class="lb-note">⏱️ Only study time recorded with the Study Timer counts (max 16h per day). Manual entries are not ranked. This week you have <b>${wk}</b> verified.${on?' <a href="#" onclick="lbToggle();return false" style="color:var(--indigo)">Leave leaderboard</a>':''}</p>`;
-  if(on) await lbPush();
+  DATA.settings.lbOn=true;
+  const wk=lbFmt(lbWeekMinutes())||'0m';
+  root.innerHTML=`<div class="lb-card"><div class="gs-h"><b>🏆 Weekly leaderboard</b><span>Resets Monday</span></div><div id="lbMe" class="muted">Loading your rank…</div></div>
+   <div class="lb-card" id="lbList" style="padding:6px 16px"><p class="muted" style="padding:10px 0">Loading…</p></div>
+   <p class="lb-note">⏱️ Only study time recorded with the Study Timer counts (max 16h per day). Manual entries are not ranked. This week you have <b>${wk}</b> verified.</p>`;
+  await lbPush();
   const box=$('#lbList'); if(!box) return;
   try{
-    const rows=await lbPeek(on);
+    const rows=await lbPeek(true);
     const row=(r,i)=>`<div class="lb-row ${r.id===fbUid?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm">${esc(r.name||'Student')}${r.id===fbUid?' (you)':''}${liveBadge(r)}</span><span>${lbFmt(r.m)}</span></div>`;
-    if(!rows.length){ box.innerHTML='<p class="muted" style="padding:10px 0">Nobody has studied yet this week. Be the first!</p>'; }
-    else if(on) box.innerHTML=rows.map(row).join('');
-    else box.innerHTML=rows.slice(0,3).map(row).join('')+(rows.length>3?`<div class="lb-blur">${rows.slice(3,8).map((r,i)=>row(r,i+3)).join('')}</div><div class="lb-lock"><b>Join to see all ${rows.length} ranks and where you stand</b><button class="btn block" style="margin-top:10px" onclick="lbJoinFlow()">Join leaderboard</button></div>`:'');
+    box.innerHTML=rows.length ? rows.map(row).join('') : '<p class="muted" style="padding:10px 0">Nobody has studied yet this week. Be the first!</p>';
     const me=document.getElementById('lbMe');
-    if(me&&on){ const lc=liveCountHtml(rows); if(lc) me.insertAdjacentHTML('afterend',lc); }
-    if(me){ const r=lbMyRank(rows); me.innerHTML=r?`<span style="font-size:26px;font-weight:800;color:var(--indigo)">#${r.rank}</span> <span>of ${r.total} · ${lbFmt(r.m)}</span>${r.gap?`<div style="margin-top:6px">Study <b>${lbFmt(r.gap)}</b> more with the timer to reach #${r.rank-1}</div>`:'<div style="margin-top:6px">You are #1 this week. Keep going!</div>'}<button class="btn block" style="margin-top:12px" onclick="switchView('timer')">Start timer</button>`:'Start the Study Timer to appear on the board.'; }
+    if(me){ const lc=liveCountHtml(rows); if(lc) me.insertAdjacentHTML('afterend',lc);
+      const r=lbMyRank(rows);
+      me.innerHTML=r?`<span style="font-size:26px;font-weight:800;color:var(--indigo)">#${r.rank}</span> <span>of ${r.total} · ${lbFmt(r.m)}</span>${r.gap?`<div style="margin-top:6px">Study <b>${lbFmt(r.gap)}</b> more with the timer to reach #${r.rank-1}</div>`:'<div style="margin-top:6px">You are #1 this week. Keep going!</div>'}<button class="btn block" style="margin-top:12px" onclick="switchView('timer')">Start timer</button>`:'Start the Study Timer to climb the board.';
+    }
   }catch(e){ console.error(e); box.innerHTML='<p class="muted" style="padding:10px 0">Could not load the leaderboard. Check your connection.</p>'; }
+}
+
+/* =====================================================================
+   REQUESTS (chat-style + live status) & FEATURE REVIEWS
+   ===================================================================== */
+const REVIEW_FEATURES=[
+  ['home','Home & Dashboard'],
+  ['chapters','Chapters & Syllabus'],
+  ['timetable','Timetable & Planner'],
+  ['timer','Study Timer'],
+  ['practice','Practice Tracker'],
+  ['tests','Mock Tests'],
+  ['revision','Spaced Revision'],
+  ['board','Leaderboard & Groups'],
+  ['design','Design & Speed']
+];
+let _reqUnsub=null, _reqList=[];
+function reqUnreadCount(){ return _reqList.filter(r=>r.sRead===false).length; }
+function startReqListener(){
+  if(_reqUnsub||!fbDb||!fbUid) return;
+  _reqUnsub=fbDb.collection('requests').where('uid','==',fbUid).onSnapshot(sn=>{
+    _reqList=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.updated||0)-(a.updated||0));
+    updateNotifDot();
+    if(CURRENT_VIEW==='requests') drawRequestsList();
+    else if(CURRENT_VIEW==='more') renderMore();
+    else if(CURRENT_VIEW==='board' && BOARD_TAB==='group') renderBoard();
+  },()=>{});
+}
+async function openAdminNoticesHistory(){
+  if(!fbDb||!fbUid){ toast('Log in to view notices'); return; }
+  openModal('<div class="modal-head"><h3>Admin Notices</h3><button class="modal-close" onclick="closeModal()">&times;</button></div><p class="muted">Loading…</p>');
+  try{
+    const sn=await fbDb.collection('notices').where('uid','==',fbUid).get();
+    const list=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.updated||0)-(a.updated||0));
+    if(!list.length){ openModal('<div class="modal-head"><h3>Admin Notices</h3><button class="modal-close" onclick="closeModal()">&times;</button></div><p class="muted">No notices from admin yet.</p>'); return; }
+    openModal(`<div class="modal-head"><h3>Admin Notices</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+      ${list.map(n=>`<div class="rq-card"><b>${esc(n.title||'Notice')}</b><div class="muted" style="margin-bottom:6px">${new Date(n.updated||n.created||Date.now()).toLocaleString()}</div>
+        ${(n.thread||[]).map(m=>`<div class="rq-msg ${m.from==='student'?'me':''}">${esc(m.text)}<small>${m.from==='admin'?'Admin':'You'} · ${new Date(m.t).toLocaleString()}</small></div>`).join('')}
+        <div style="display:flex;gap:8px;margin-top:8px"><input data-nhi="${n.id}" placeholder="Write a reply…" style="flex:1;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper-2);color:var(--ink)"><button type="button" class="btn sm" data-nhs="${n.id}">Send</button></div>
+      </div>`).join('')}`);
+    $all('[data-nhs]', $('#modalBody')).forEach(b=>b.addEventListener('click', async ()=>{
+      const id=b.dataset.nhs, inp=$('#modalBody').querySelector(`[data-nhi="${id}"]`), txt=(inp?.value||'').trim();
+      if(!txt) return;
+      try{ await fbDb.collection('notices').doc(id).update({thread:firebase.firestore.FieldValue.arrayUnion({from:'student',text:txt,t:Date.now()}),updated:Date.now(),sRead:true,aRead:false}); toast('Reply sent'); openAdminNoticesHistory(); }
+      catch(e){ toast('Could not send reply'); }
+    }));
+  }catch(e){ openModal('<div class="modal-head"><h3>Admin Notices</h3><button class="modal-close" onclick="closeModal()">&times;</button></div><p class="muted">Could not load notices.</p>'); }
+}
+function reqStatusCls(s){ return String(s||'Pending').replace(/\s+/g,''); }
+function renderRequests(){
+  const v=view('requests');
+  if(!fbDb||!fbUid){ v.innerHTML='<div class="hx-card"><p>Log in to send and track requests.</p></div>'; return; }
+  v.innerHTML=`
+    <div class="hx-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <div><div class="hx-h" style="margin:0 0 2px">Your Requests</div><div class="muted">Request a feature, report an issue, or chat with admin. Status updates live.</div></div>
+      <button type="button" class="btn sm" onclick="openNewRequestModal()">+ New</button>
+    </div>
+    <div id="reqListBox"><div class="hx-card muted">Loading requests…</div></div>`;
+  startReqListener();
+  drawRequestsList();
+}
+function drawRequestsList(){
+  const box=$('#reqListBox'); if(!box) return;
+  if(!_reqList.length){ box.innerHTML='<div class="hx-card" style="text-align:center;color:var(--ink-soft)">No requests yet. Tap <b>+ New</b> to ask for a feature or help.</div>'; return; }
+  box.innerHTML=_reqList.map(r=>{
+    const st=r.status||'Pending';
+    return `<div class="rq-card" data-rq="${r.id}">
+      <div class="rq-top"><div><b>${esc(r.title||'Request')}</b><div class="muted">${esc(r.category||'General')} · Updated ${new Date(r.updated||r.created||Date.now()).toLocaleString()}</div></div><span class="rq-st ${reqStatusCls(st)}">${esc(st)}</span></div>
+      <div>${(r.thread||[]).map(m=>`<div class="rq-msg ${m.from==='student'?'me':''}">${esc(m.text)}<small>${m.from==='admin'?'Admin':'You'} · ${new Date(m.t).toLocaleString()}</small></div>`).join('')}</div>
+      <div style="display:flex;gap:8px;margin-top:10px"><input data-rqi="${r.id}" placeholder="Write a follow-up message…" style="flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper-2);color:var(--ink)"><button type="button" class="btn sm" data-rqs="${r.id}">Send</button></div>
+    </div>`;
+  }).join('');
+  $all('[data-rqi]', box).forEach(inp=>inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ const btn=box.querySelector(`[data-rqs="${inp.dataset.rqi}"]`); if(btn) btn.click(); } }));
+  $all('[data-rqs]', box).forEach(b=>b.addEventListener('click', async ()=>{
+    const id=b.dataset.rqs, inp=box.querySelector(`[data-rqi="${id}"]`), txt=(inp?.value||'').trim();
+    if(!txt) return;
+    inp.value='';
+    try{
+      await fbDb.collection('requests').doc(id).update({
+        thread:firebase.firestore.FieldValue.arrayUnion({from:'student',text:txt,t:Date.now()}),
+        updated:Date.now(), aRead:false, sRead:true
+      });
+    }catch(e){ console.error(e); toast('Could not send message'); }
+  }));
+  _reqList.filter(r=>!r.sRead).forEach(r=>fbDb.collection('requests').doc(r.id).update({sRead:true}).catch(()=>{}));
+}
+function openNewRequestModal(){
+  openModal(`<div class="modal-head"><h3>New Request</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <div class="field"><label>Category</label><select id="nr-cat"><option>Feature Request</option><option>Bug Report</option><option>Account / Group Help</option><option>Other</option></select></div>
+    <div class="field"><label>Title</label><input id="nr-title" maxlength="80" placeholder="Short summary of your request"></div>
+    <div class="field"><label>Details</label><textarea id="nr-msg" rows="4" placeholder="Explain what you need…"></textarea></div>
+    <div class="modal-actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button type="button" class="btn" onclick="submitNewRequest()">Submit</button></div>`);
+}
+async function submitNewRequest(){
+  const cat=$('#nr-cat').value, title=($('#nr-title').value||'').trim(), msg=($('#nr-msg').value||'').trim();
+  if(!title||!msg){ toast('Enter title and details'); return; }
+  try{
+    const now=Date.now();
+    await fbDb.collection('requests').add({
+      uid:fbUid, name:lbMyName(), category:cat, title, status:'Pending',
+      created:now, updated:now, aRead:false, sRead:true,
+      thread:[{from:'student',text:msg,t:now}]
+    });
+    closeModal(); toast('Request submitted');
+  }catch(e){ console.error(e); toast('Could not submit request'); }
+}
+
+let _myRevRatings={};
+async function renderReviews(){
+  const v=view('reviews');
+  if(!fbDb||!fbUid){ v.innerHTML='<div class="hx-card"><p>Log in to rate features and leave a review.</p></div>'; return; }
+  v.innerHTML='<div class="hx-card muted">Loading your review…</div>';
+  let existing=null;
+  try{ const snap=await fbDb.collection('reviews').doc(fbUid).get(); if(snap.exists) existing=snap.data(); }catch(e){ console.error(e); }
+  _myRevRatings=Object.assign({}, (existing&&existing.ratings)||{});
+  const calcAvg=()=>{ const vals=Object.values(_myRevRatings).filter(n=>n>=1&&n<=5); return vals.length ? (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1) : '—'; };
+  v.innerHTML=`
+    <div class="hx-card">
+      <div class="hx-h" style="margin-bottom:4px">Rate Every Feature</div>
+      <p class="muted" style="margin-bottom:12px">Tap stars (1–5) for each feature. Your overall average is calculated automatically and helps us improve.</p>
+      <div class="dl-sum" style="grid-template-columns:1fr 1fr;margin-bottom:12px">
+        <div class="dl-tile" style="background:var(--accent)"><b id="rvAvgVal">${calcAvg()}</b><span>Your overall avg / 5</span></div>
+        <div class="dl-tile" style="background:#3DBE7E"><b id="rvCntVal">${Object.keys(_myRevRatings).length}/${REVIEW_FEATURES.length}</b><span>Features rated</span></div>
+      </div>
+      <div>${REVIEW_FEATURES.map(([k,l])=>`<div class="rv-row"><b>${esc(l)}</b><div class="rv-stars" data-rf="${k}">${[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" class="${(_myRevRatings[k]||0)>=n?'on':''}" aria-label="${n} stars">★</button>`).join('')}</div></div>`).join('')}</div>
+      <div class="field" style="margin-top:14px"><label>Comments or suggestions (optional)</label><textarea id="rvComment" rows="3" maxlength="500" placeholder="What do you love or want improved?">${esc((existing&&existing.comment)||'')}</textarea></div>
+      <button type="button" class="btn block" id="rvSaveBtn">${existing?'Update review':'Submit review'}</button>
+    </div>`;
+  $all('.rv-stars button', v).forEach(b=>b.addEventListener('click', ()=>{
+    const wrap=b.closest('.rv-stars'), k=wrap.dataset.rf, n=Number(b.dataset.n);
+    _myRevRatings[k]=n;
+    $all('button', wrap).forEach(x=>x.classList.toggle('on', Number(x.dataset.n)<=n));
+    $('#rvAvgVal').textContent=calcAvg();
+    $('#rvCntVal').textContent=Object.keys(_myRevRatings).length+'/'+REVIEW_FEATURES.length;
+  }));
+  $('#rvSaveBtn').addEventListener('click', async ()=>{
+    const vals=Object.values(_myRevRatings).filter(n=>n>=1&&n<=5);
+    if(!vals.length){ toast('Rate at least one feature first'); return; }
+    const overall=Math.round((vals.reduce((a,b)=>a+b,0)/vals.length)*100)/100;
+    const comment=($('#rvComment').value||'').trim();
+    try{
+      await fbDb.collection('reviews').doc(fbUid).set({uid:fbUid, name:lbMyName(), ratings:_myRevRatings, overall, comment, updated:Date.now()});
+      toast('Review saved! Thank you');
+    }catch(e){ console.error(e); toast('Could not save review. Check Firestore rules.'); }
+  });
 }
 
 var AN_TAB='week';
@@ -8384,7 +8267,7 @@ function pageHero(id){
       ${chips([chip(od,'overdue'),chip(all.filter(r=>!r.completed).length,'pending'),chip(all.filter(r=>r.completed).length,'done')])}`;
   } else {
     const o=overallSyllabusPct();
-    h=`<div class="pgb-top"><div class="pgb-l"><small>Syllabus done</small><div class="pgb-big">${o}%<i>${DATA.chapters.filter(c=>c.status==='Completed'||c.status==='Revised').length}/${DATA.chapters.length} chapters</i></div></div></div>
+    const ac=activeChapters(); h=`<div class="pgb-top"><div class="pgb-l"><small>Syllabus done</small><div class="pgb-big">${o}%<i>${ac.filter(c=>c.status==='Completed'||c.status==='Revised').length}/${ac.length} chapters</i></div></div></div>
       <div class="pgb-sj">${['Physics','Chemistry','Mathematics'].map(sb=>{const q=chapterCompletionPct(sb);return `<div><em>${sb}</em><u><i style="width:${q}%"></i></u><b>${q}%</b></div>`;}).join('')}</div>`;
   }
   v.insertAdjacentHTML('afterbegin',`<div class="pg-banner">${h}</div>`);

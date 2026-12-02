@@ -212,107 +212,6 @@ function weekStart(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 
 function ask(title,fields,ok='Save'){return new Promise(res=>{const f=$('#mf');
- f.innerHTML=`<h3 style="margin:0 0 6px">${esc(title)}</none}
-details.card.sec>summary:hover{background:var(--paper-2)}
-details.card.sec>summary small{font-size:12px;font-weight:500;color:var(--ink-soft)}
-details.card.sec[open]>summary{border-bottom:1px solid var(--line)}
-details.card.sec>.sec-body{padding:14px 16px 16px}
-.st.sel{border-color:var(--accent);box-shadow:0 0 0 2px rgba(var(--accent-rgb),.22)}
-.st .chk{width:18px;height:18px;accent-color:var(--accent);cursor:pointer;flex:0 0 auto;margin:0}
-.pill-btn{border:1px solid var(--line);background:var(--paper-2);color:var(--ink-soft);border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer}
-.pill-btn.on{background:var(--green-tint);color:var(--green);border-color:transparent}
-.bulk{background:var(--accent-tint);border:1px solid var(--accent);border-radius:18px;padding:10px 14px;margin-bottom:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-
-/* notices */
-.msg{padding:9px 12px;border-radius:16px;margin:6px 0;max-width:85%;background:var(--paper-2)}
-.msg.a{background:var(--accent-tint);margin-left:auto}.msg small{display:block;color:var(--ink-soft);font-size:11px}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:6px}
-
-/* modal, toast */
-#md{position:fixed;inset:0;background:rgba(8,14,34,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:60;padding:14px}
-#mf{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;width:100%;max-width:420px;max-height:90vh;overflow:auto;box-shadow:0 24px 60px rgba(8,14,34,.35)}
-#mf label{display:block;margin:10px 0 4px;color:var(--ink-soft);font-size:12px;font-weight:600}
-#mf select{width:100%}
-.sw{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
-.sw button{width:36px;height:36px;border-radius:50%;padding:0;border:3px solid transparent}.sw button.on{border-color:var(--ink)}
-#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;display:none;z-index:70;font-weight:600}
-@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
-@media (max-width:520px){header h1{font-size:19px}.hero h2{font-size:19px}}
-</style></head><body>
-
-<div id="login"><div class="box"><div class="logo">J</div><h1>JEE <b>Tracker</b></h1><p>Admin sign in</p>
-<input id="em" type="email" placeholder="Admin email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password">
-<button class="p" id="go" style="width:100%">Sign in</button><p id="le" style="color:var(--red);margin:10px 0 0"></p></div></div>
-
-<div id="app" hidden>
-<header><div class="hrow"><h1>JEE <b>Tracker</b><em>Admin</em></h1><span class="sp"></span><button class="ib" id="rf">Refresh</button><button class="ib" id="lk">Look</button><button class="ib" id="out">Sign out</button></div><nav id="nav"></nav></header>
-<main id="v"></main></div>
-<div id="md"><form id="mf"></form></div><div id="toast"></div>
-
-<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
-<script>
-/* ===== Same look system as the student app (accents + light / dark / black) ===== */
-const ACCENTS={
- royal:{name:'Royal',fill:'#2F55D4',deep:'#2443B0',text:'#2443B0',textDk:'#9DB4FF',light:'#6C8CF0',a2:'#4A74E6',a3:'#2443B0',a4:'#1B3280',tint:'#DCE5FB',tile:'#E4EBFB',hero:'#0B1630',glow:'#1E3A8A',heroAcc:'#A9C0FF',rgb:'47,85,212',dk:{paper:'#090E1C',paper2:'#0F1630',card:'#131B38',line:'#232D52',tile:'#1A2448',tint:'#1B2A5C'}},
- coral:{name:'Coral',fill:'#CC492B',deep:'#A83A20',text:'#B83C1B',textDk:'#F4896A',light:'#E8643F',a2:'#E26A3D',a3:'#A83A20',a4:'#7A3A2A',tint:'#F7DDD3',tile:'#F4D5CB',hero:'#2B1511',glow:'#5E2B1F',heroAcc:'#FF8F66',rgb:'204,73,43',dk:{paper:'#150D0B',paper2:'#1E1411',card:'#241816',line:'#35251F',tile:'#2E1D18',tint:'#3A1F18'}},
- blue:{name:'Blue',fill:'#2F5FD0',deep:'#234EB5',text:'#234EB5',textDk:'#8FB0FF',light:'#6C93F0',a2:'#4C86E8',a3:'#234EB5',a4:'#1E3A80',tint:'#CBD9F5',tile:'#D6E1F7',hero:'#0F1B3D',glow:'#243E86',heroAcc:'#B8CCFF',rgb:'47,95,208',dk:{paper:'#0B1020',paper2:'#121830',card:'#161D38',line:'#26304F',tile:'#1C2646',tint:'#1B2A55'}},
- green:{name:'Green',fill:'#1F7A50',deep:'#176B44',text:'#176B44',textDk:'#5FD29A',light:'#3FA876',a2:'#2E9B66',a3:'#176B44',a4:'#0F4D30',tint:'#C4E3D2',tile:'#CFE8DA',hero:'#0E2A1E',glow:'#1E5A3F',heroAcc:'#7FE0B2',rgb:'31,122,80',dk:{paper:'#08140F',paper2:'#0F1D16',card:'#13241B',line:'#1F3A2C',tile:'#183225',tint:'#173A2A'}},
- purple:{name:'Purple',fill:'#7141C8',deep:'#5F32B0',text:'#5F32B0',textDk:'#C0A4FF',light:'#9B72E6',a2:'#8F63DC',a3:'#5F32B0',a4:'#43237F',tint:'#D9CCF3',tile:'#E0D5F6',hero:'#1E1236',glow:'#47288A',heroAcc:'#D0B8FF',rgb:'113,65,200',dk:{paper:'#100B1C',paper2:'#181128',card:'#1D1530',line:'#2F2548',tile:'#261C3F',tint:'#2C2050'}}
-};
-Object.assign(ACCENTS,{
- teal:{name:'Teal',fill:'#0E8A8A',deep:'#0A6F6F',text:'#0A6F6F',textDk:'#6FE0DA',light:'#35B3AE',a2:'#1FA39C',a3:'#0A6F6F',a4:'#075252',tint:'#CBEBE8',tile:'#D5F0ED',hero:'#082B2B',glow:'#0F5F5C',heroAcc:'#8FEDE5',rgb:'14,138,138',dk:{paper:'#071414',paper2:'#0D1E1E',card:'#112626',line:'#1D3B3B',tile:'#163030',tint:'#143B3A'}},
- rose:{name:'Rose',fill:'#C2275B',deep:'#A11C49',text:'#A11C49',textDk:'#FF9CBC',light:'#E0568A',a2:'#D6457A',a3:'#A11C49',a4:'#721133',tint:'#F8D3E0',tile:'#F9DCE6',hero:'#2E0B18',glow:'#6E1A3A',heroAcc:'#FFA6C4',rgb:'194,39,91',dk:{paper:'#14090D',paper2:'#1F0F15',card:'#26131B',line:'#3A1E29',tile:'#2F1822',tint:'#3D1A28'}},
- gold:{name:'Gold',fill:'#A86B12',deep:'#8A560B',text:'#8A560B',textDk:'#F2C46A',light:'#D9A441',a2:'#C98A2B',a3:'#8A560B',a4:'#6B440A',tint:'#F6E6C6',tile:'#F8EBD0',hero:'#14110A',glow:'#4A3A12',heroAcc:'#F2C46A',rgb:'168,107,18',dk:{paper:'#0E0C08',paper2:'#17140D',card:'#1D1911',line:'#322B1A',tile:'#251F13',tint:'#33290F'}}
-});
-Object.assign(ACCENTS,{
- pw:{name:'PW Blue',fill:'#5A4BDA',deep:'#4838C0',text:'#4838C0',textDk:'#B3AAFF',light:'#8479EE',a2:'#6E60E6',a3:'#4838C0',a4:'#352A94',tint:'#E1DEFA',tile:'#E8E6FB',hero:'#231B6B',glow:'#4A3DB8',heroAcc:'#C4BEFF',rgb:'90,75,218',dk:{paper:'#0D0B1C',paper2:'#141129',card:'#191536',line:'#2A2550',tile:'#201B42',tint:'#2A2360'}},
- wa:{name:'WhatsApp',fill:'#128C7E',deep:'#075E54',text:'#075E54',textDk:'#5FD8B0',light:'#25D366',a2:'#1FA67A',a3:'#075E54',a4:'#054740',tint:'#D4F1E4',tile:'#DDF4E8',hero:'#075E54',glow:'#128C7E',heroAcc:'#A6F2CE',rgb:'18,140,126',dk:{paper:'#0B141A',paper2:'#111B21',card:'#1F2C34',line:'#2A3942',tile:'#202C33',tint:'#12372F'}}
-});
-
-function applyLooks(theme,accent){
-  const A=ACCENTS[accent]||ACCENTS.royal,r=document.documentElement,st=r.style,dark=theme==='dark'||theme==='black';
-  r.setAttribute('data-theme',dark?'dark':'light');
-  if(theme==='black')r.setAttribute('data-oled','1');else r.removeAttribute('data-oled');
-  const set=(k,v)=>st.setProperty(k,v);
-  set('--accent',A.fill);set('--accent-deep',A.deep);set('--accent-ink',dark?A.textDk:A.text);set('--accent-rgb',A.rgb);set('--hero',A.hero);set('--hero-glow',A.glow);set('--hero-acc',A.heroAcc);
-  const dk=Object.assign({},A.dk);if(theme==='black')Object.assign(dk,{paper:'#000000',paper2:'#0A0A0A',card:'#121212',line:'#262626',tile:'#1C1C1C'});
-  if(dark){set('--paper',dk.paper);set('--paper-2',dk.paper2);set('--card',dk.card);set('--line',dk.line);set('--tile',dk.tile);set('--accent-tint',dk.tint)}
-  else{['--paper','--paper-2','--card','--line'].forEach(k=>st.removeProperty(k));set('--tile',A.tile);set('--accent-tint',A.tint)}
-  const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute('content',dark?dk.paper:A.hero);
-}
-const LOOK={t:'light',a:'royal'};
-try{LOOK.t=localStorage.getItem('jeeAdminTheme')||'light';LOOK.a=localStorage.getItem('jeeAdminAccent')||'royal'}catch(e){}
-applyLooks(LOOK.t,LOOK.a);
-
-/* ===== Firebase (this file is fully standalone: it does not need app.html) ===== */
-const CFG={
-  apiKey:"AIzaSyDeqgWmnjwLzgBtUxJEQ2nm4-RFjr5CVx4",
-  authDomain:"jee-tracker-27722.firebaseapp.com",
-  projectId:"jee-tracker-27722",
-  storageBucket:"jee-tracker-27722.firebasestorage.app",
-  messagingSenderId:"1053298189603",
-  appId:"1:1053298189603:web:c0183fc01b6091953b5896"
-};
-/* Only these emails get in. Keep the same list in your Firestore rules. */
-const ADMINS=['jeettracker@gmail.com'];
-firebase.initializeApp(CFG);const auth=firebase.auth(),db=firebase.firestore();
-
-const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const S={users:{},lb:[],groups:[],notices:[],tab:'overview',open:null,q:'',sort:'week',flt:'all',nflt:'all',sel:new Set()};
-const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
-const dur=m=>{m=Math.round(+m||0);return Math.floor(m/60)+'h '+pad(m%60)+'m'};
-const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
-const dayAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return ymd(d)};
-const gap=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
-const pct=(a,b)=>b>0?Math.round(a*100/b):0;
-const num=x=>x==null||x===''?'—':x;
-function weekStart(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)}
-function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
-
-function ask(title,fields,ok='Save'){return new Promise(res=>{const f=$('#mf');
  f.innerHTML=`<h3 style="margin:0 0 6px">${esc(title)}</h3>`+fields.map((x,i)=>`<label for="f${i}">${esc(x.l)}</label>`+(x.t==='area'?`<textarea id="f${i}" rows="4"></textarea>`:x.o?`<select id="f${i}">${x.o.map(o=>typeof o==='object'?`<option value="${esc(o.v)}">${esc(o.l)}</option>`:`<option>${esc(o)}</option>`).join('')}</select>`:`<input id="f${i}" type="${x.t||'text'}">`)).join('')+
  `<div class="row" style="margin-top:16px"><span class="sp"></span><button type="button" id="x">Cancel</button><button class="p">${ok}</button></div>`;
  fields.forEach((x,i)=>{if(x.v!=null)f['f'+i].value=x.v});$('#md').style.display='flex';
@@ -349,6 +248,9 @@ async function addUserToGroup(uid,gid,customMins){const d=S.users[uid],g=S.group
  await db.collection('groups').doc(gid).collection('members').doc(uid).set({name:nm(uid,d).slice(0,30),weekMinutes:mins,updated:Date.now(),live:0});
  await mutate(uid,x=>setSet(x,'grp',{code:gid,name:g.name}));
  await syncGroupTotals(gid)}
+async function deleteGroupById(id){const m=await db.collection('groups').doc(id).collection('members').get();
+ for(const x of m.docs){if(S.users[x.id]&&S.users[x.id].settings&&S.users[x.id].settings.grp&&S.users[x.id].settings.grp.code===id)await mutate(x.id,u=>setSet(u,'grp',null)).catch(()=>{});await x.ref.delete()}
+ await db.collection('groups').doc(id).delete()}
 async function removeUserFromGroup(uid,gid){await db.collection('groups').doc(gid).collection('members').doc(uid).delete().catch(()=>{});
  if(S.users[uid]&&S.users[uid].settings&&S.users[uid].settings.grp&&S.users[uid].settings.grp.code===gid)await mutate(uid,x=>setSet(x,'grp',null)).catch(()=>{});
  await syncGroupTotals(gid)}
@@ -368,7 +270,7 @@ function importStudentJson(uid){const inp=document.createElement('input');inp.ty
   await db.collection('users').doc(uid).set(parsed);S.users[uid]=parsed;toast('Student backup restored');render()}catch(e){toast('Import failed: '+e.message)}};inp.click()}
 
 /* ===== Per-student numbers ===== */
-const COLLEGES={mnnit:'MNNIT Allahabad (CSE)',iiita:'IIIT Allahabad (CSE)',iiitl:'IIIT Lucknow (CSE)',hbtu:'HBTU Kanpur (CSE)',ietl:'IET Lucknow (CSE)',mmmut:'MMMUT Gorakhpur (CSE)'};
+const COLLEGES={nitt:'NIT Trichy (CSE)',nitk:'NIT Surathkal (CSE)',nitw:'NIT Warangal (CSE)',mnnit:'MNNIT Allahabad (CSE)',iiita:'IIIT Allahabad (CSE)',iiitl:'IIIT Lucknow (CSE)',dtu:'DTU Delhi (CSE)',nsut:'NSUT Delhi (CSE)',hbtu:'HBTU Kanpur (CSE)',ietl:'IET Lucknow (CSE)',mmmut:'MMMUT Gorakhpur (CSE)'};
 const GOAL_LABELS={main_pct:'JEE Main percentile',main_rank:'JEE Main AIR',adv_rank:'JEE Advanced AIR'};
 const PCT_TBL=[[300,100],[280,99.99],[250,99.95],[220,99.85],[200,99.65],[180,99.3],[160,98.6],[140,97.2],[120,94.5],[100,90],[90,86],[80,80.5],[70,74],[60,66],[50,56],[40,45],[30,33],[20,21],[10,10],[0,0]];
 function estPct(marks){const m=Math.max(0,Math.min(300,+marks||0));for(let i=0;i<PCT_TBL.length-1;i++){const[m1,p1]=PCT_TBL[i],[m2,p2]=PCT_TBL[i+1];if(m<=m1&&m>=m2)return Math.round((p2+(m-m2)/(m1-m2)*(p1-p2))*100)/100}return m>=300?100:0}
@@ -392,13 +294,16 @@ function tbl(h,rows){return `<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th
 function bars(vals,labels,target){const mx=Math.max(...vals,target||0,1);
  return `<div class="chart">${target?`<div class="tl" style="bottom:${target/mx*100}%"></div>`:''}${vals.map(v=>`<div class="b" title="${dur(v)}"><i class="${v?'':'z'}" style="height:${v/mx*100}%"></i></div>`).join('')}</div><div class="xl">${labels.map(l=>`<span>${l}</span>`).join('')}</div>`}
 
-async function load(){const[u,l,g]=await Promise.all([db.collection('users').limit(500).get(),db.collection('leaderboard').limit(500).get(),db.collection('groups').limit(200).get()]);
- S.users={};u.forEach(x=>S.users[x.id]=x.data());S.lb=l.docs.map(x=>({id:x.id,...x.data()}));S.groups=g.docs.map(x=>({id:x.id,...x.data()}))}
+async function load(){const[u,l,g,rv]=await Promise.all([db.collection('users').limit(2000).get(),db.collection('leaderboard').limit(2000).get(),db.collection('groups').limit(500).get(),db.collection('reviews').limit(2000).get().catch(()=>({docs:[]}))]);
+ S.users={};u.forEach(x=>S.users[x.id]=x.data());S.lb=l.docs.map(x=>({id:x.id,...x.data()}));S.groups=g.docs.map(x=>({id:x.id,...x.data()}));S.reviews=rv.docs.map(x=>({id:x.id,...x.data()}))}
+const REVIEW_FEATURES=[['home','Home & Dashboard'],['chapters','Chapters & Syllabus'],['timetable','Timetable & Planner'],['timer','Study Timer'],['practice','Practice Tracker'],['tests','Mock Tests'],['revision','Spaced Revision'],['board','Leaderboard & Groups'],['design','Design & Speed']];
+const isCurWeekLb=x=>{const w=weekStart(),ws=new Date(w+'T00:00:00').getTime();return x.week===w||(!x.week&&Number(x.updated)>=ws)};
 const unread=()=>S.notices.filter(n=>!n.aRead).length;
-function nav(){const t=[['overview','Overview'],['students','Students'],['groups','Groups'],['board','Leaderboard'],['notices','Notices']];
- $('#nav').innerHTML=t.map(([k,l])=>`<button data-k="${k}" class="${S.tab===k&&!S.open?'on':''}">${l}${k==='notices'&&unread()?`<i>${unread()}</i>`:''}</button>`).join('')}
+const unreadReq=()=>S.requests.filter(r=>!r.aRead||r.status==='Pending').length;
+function nav(){const t=[['overview','Overview'],['students','Students'],['groups','Groups'],['board','Leaderboard'],['requests','Requests'],['reviews','Reviews'],['notices','Notices']];
+ $('#nav').innerHTML=t.map(([k,l])=>`<button data-k="${k}" class="${S.tab===k&&!S.open?'on':''}">${l}${k==='notices'&&unread()?`<i>${unread()}</i>`:k==='requests'&&unreadReq()?`<i>${unreadReq()}</i>`:''}</button>`).join('')}
 $('#nav').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k){S.tab=k;S.open=null;render();scrollTo(0,0)}};
-function render(){nav();const v=$('#v');if(S.open)return student(v);({overview:overview,students:students,groups:groups,board:board,notices:notices})[S.tab](v)}
+function render(){nav();const v=$('#v');if(S.open)return student(v);({overview:overview,students:students,groups:groups,board:board,requests:requestsView,reviews:reviewsView,notices:notices})[S.tab](v)}
 
 /* ===== Overview dashboard ===== */
 function overview(v){const all=Object.entries(S.users).map(([u,d])=>({u,d,n:nm(u,d),s:sum(d)}));
@@ -412,7 +317,7 @@ function overview(v){const all=Object.entries(S.users).map(([u,d])=>({u,d,n:nm(u
  const totSub=Object.values(bySub).reduce((a,b)=>a+b,0)||1;
  const top5=all.slice().sort((a,b)=>b.s.wk-a.s.wk).slice(0,5);
  const needHelp=all.map(r=>({...r,over:(r.d.revisions||[]).filter(x=>!x.completed&&x.dueDate<t0).length})).filter(r=>r.s.idle===null||r.s.idle>=3||r.over>=5).sort((a,b)=>(b.s.idle??999)-(a.s.idle??999)||b.over-a.over).slice(0,8);
- v.innerHTML=`<div class="hero"><h2>Platform Overview</h2><p>Live pulse across ${all.length} students, ${S.groups.length} groups, and ${S.lb.filter(x=>x.week===weekStart()).length} ranked this week.</p>
+ v.innerHTML=`<div class="hero"><h2>Platform Overview</h2><p>Live pulse across ${all.length} students, ${S.groups.length} groups, and ${S.lb.filter(isCurWeekLb).length} ranked this week.</p>
   <div class="chips"><span>${actT} active today</span><span>${actW} active this week</span><span>${inact.length} inactive 3d+</span><span>${unread()} unread notices</span></div></div>
  <div class="card"><div class="tiles">
   <div class="tile"><b>${dur(wkMins)}</b><span>Studied this week</span><small>across all students</small></div>
@@ -497,7 +402,7 @@ function student(v){const u=S.open,d=S.users[u];if(!d){S.open=null;return render
  /* revisions */
  const open=rv.filter(r=>!r.completed).sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')),over=open.filter(r=>r.dueDate<t0).length,dueT=open.filter(r=>r.dueDate===t0).length;
  const fld=x=>Object.entries(x).filter(([k,v])=>!['id','_u'].includes(k)&&v!==''&&v!=null&&typeof v!=='object').map(([k,v])=>`<span class="mut">${esc(k)}</span> ${esc(v)}`).join(' · ');
- const lbRow=S.lb.find(x=>x.id===u&&x.week===weekStart()),onLb=!!(se.lbOn||lbRow),curGrp=se.grp&&se.grp.code?se.grp:null;
+ const lbRow=S.lb.find(x=>x.id===u&&isCurWeekLb(x)),onLb=!!(se.lbOn||lbRow),curGrp=se.grp&&se.grp.code?se.grp:null;
  v.innerHTML=`<div class="row" style="margin-bottom:12px"><button id="bk">← All students</button><span class="sp"></span><button id="nt" class="p">Send notice</button><button id="rn">Rename</button><button id="dl" class="d">Delete</button></div>
  <div class="hero"><div class="row" style="flex-wrap:nowrap"><div class="av" style="background:rgba(255,255,255,.2);width:52px;height:52px;flex-basis:52px;font-size:20px">${esc(nm(u,d).trim().charAt(0).toUpperCase()||'S')}</div><div class="sp"><h2>${esc(nm(u,d))}</h2><p>${esc(se.targetExam||'—')} · ID ${u}</p></div></div>
  <div class="chips"><span>${stl}</span><span>Last active ${s.last||'never'}</span><span>${s.n} sessions</span><span>${onLb?'On leaderboard':'Not on leaderboard'}</span>${curGrp?`<span>Group: ${esc(curGrp.name||curGrp.code)}</span>`:''}${g?`<span>Goal: ${esc(GOAL_LABELS[g.type]||g.type)} ${esc(g.value)}</span>`:''}${d.updatedAt?`<span>Synced ${new Date(d.updatedAt).toLocaleString()}</span>`:''}</div></div>
@@ -554,8 +459,11 @@ function student(v){const u=S.open,d=S.users[u];if(!d){S.open=null;return render
   else if((c.notesDone||c.questionsDone||c.pyqsDone)&&c.status==='Not Started')c.status='Studying'}))});
  $('#dl').onclick=async()=>{if(!await sure('Delete this student’s data, leaderboard entry and group membership? This cannot be undone.'))return;
   try{await db.collection('leaderboard').doc(u).delete().catch(()=>{});await db.collection('gboards').doc(u).delete().catch(()=>{});
-  for(const g of S.groups)await db.collection('groups').doc(g.id).collection('members').doc(u).delete().catch(()=>{});
-  const n=await db.collection('notices').where('uid','==',u).get();for(const x of n.docs)await x.ref.delete();await db.collection('users').doc(u).delete();delete S.users[u];S.open=null;await load();toast('Student deleted');render()}catch(e){toast('Failed: '+e.message)}};
+  for(const g of S.groups){await db.collection('groups').doc(g.id).collection('members').doc(u).delete().catch(()=>{});if(se.grp&&se.grp.code===g.id)await syncGroupTotals(g.id)}
+  const n=await db.collection('notices').where('uid','==',u).get();for(const x of n.docs)await x.ref.delete();
+  const rq=await db.collection('requests').where('uid','==',u).get().catch(()=>({docs:[]}));for(const x of rq.docs)await x.ref.delete();
+  await db.collection('reviews').doc(u).delete().catch(()=>{});
+  await db.collection('users').doc(u).delete();delete S.users[u];S.open=null;await load();toast('Student deleted');render()}catch(e){toast('Failed: '+e.message)}};
  $('#as').onclick=async()=>{const r=await ask('Add study session',[{l:'Date',t:'date',v:ymd(new Date())},{l:'Minutes',t:'number'},{l:'Subject',o:SUBS},{l:'Chapter (optional)'},{l:'Type',o:['Study','Practice','Revision','Mock']}]);
   if(r&&+r[1]>0)go(()=>add(u,'studySessions',{date:r[0],minutes:+r[1],subject:r[2],chapter:r[3],type:r[4],src:'admin'}))};
  $('#at').onclick=async()=>{const r=await ask('Add test',[{l:'Date',t:'date',v:ymd(new Date())},{l:'Test name'},{l:'Type',o:['JEE Main','JEE Advanced','Chapter Test','Full Syllabus','Custom']},{l:'Physics marks',t:'number'},{l:'Chemistry marks',t:'number'},{l:'Maths marks',t:'number'},{l:'Total marks (if no subject marks)',t:'number'},{l:'Percentile (optional)',t:'number'}]);
@@ -573,9 +481,9 @@ function student(v){const u=S.open,d=S.users[u];if(!d){S.open=null;return render
   else{c.questionsDone=false;c.completedOn=null}})))}
 
 /* ===== Leaderboard / groups ===== */
-function board(v){const w=weekStart(),ws=new Date(w+'T00:00:00').getTime(),rows=S.lb.filter(x=>x.week===w||(!x.week&&Number(x.updated)>=ws)).sort((a,b)=>(b.weekMinutes||0)-(a.weekMinutes||0));
+function board(v){const w=weekStart(),rows=S.lb.filter(isCurWeekLb).sort((a,b)=>(b.weekMinutes||0)-(a.weekMinutes||0));
  const onSet=new Set(rows.map(x=>x.id));
- v.innerHTML=`<div class="card"><div class="row" style="margin-bottom:12px"><h3 class="sp" style="margin:0">Weekly leaderboard<small>week of ${w} · ${rows.length} ranked</small></h3><button class="s" id="lbSync">Sync verified mins</button><button class="s" id="lbAll">Force-add all</button><button class="s p" id="lbAdd">Add student</button><button class="s d" id="lbClr">Reset board</button></div>${tbl(['#','Student','Time',''],rows.map((x,i)=>`<tr><td>${i+1}</td><td>${S.users[x.id]?`<a href="#" data-o="${x.id}" style="color:var(--accent-ink);font-weight:600">${esc(x.name)}</a>`:esc(x.name)}<br><span class="mut">${x.id.slice(0,8)}</span></td><td>${dur(x.weekMinutes||0)}</td><td><button class="s" data-e="${x.id}">Edit</button> <button class="s d" data-r="${x.id}">Remove</button></td></tr>`))}</div>`;
+ v.innerHTML=`<div class="card"><div class="row" style="margin-bottom:12px"><h3 class="sp" style="margin:0">Weekly leaderboard<small>week of ${w} · ${rows.length} ranked</small></h3><button class="s" id="lbSync">Sync all mins</button><button class="s" id="lbAll">Add all (${Object.keys(S.users).filter(u=>!onSet.has(u)).length} missing)</button><button class="s p" id="lbAdd">Add student</button><button class="s d" id="lbClr">Reset board</button></div>${tbl(['#','Student','Time',''],rows.map((x,i)=>`<tr><td>${i+1}</td><td>${S.users[x.id]?`<a href="#" data-o="${x.id}" style="color:var(--accent-ink);font-weight:600">${esc(x.name)}</a>`:esc(x.name)}<br><span class="mut">${x.id.slice(0,8)}</span></td><td>${dur(x.weekMinutes||0)}</td><td><button class="s" data-e="${x.id}">Edit</button> <button class="s d" data-r="${x.id}">Remove</button></td></tr>`))}</div>`;
  v.querySelectorAll('[data-o]').forEach(a=>a.onclick=e=>{e.preventDefault();S.open=a.dataset.o;render();scrollTo(0,0)});
  $('#lbAdd').onclick=async()=>{const opts=studentOpts();if(!opts.length){toast('No students found');return}
   const r=await ask('Add student to leaderboard',[{l:'Select student',o:opts},{l:'Weekly minutes (leave blank for auto timer mins)',t:'number'}],'Add to Leaderboard');
@@ -612,7 +520,52 @@ async function groups(v){const w=weekStart(),ws=new Date(w+'T00:00:00').getTime(
   box.innerHTML=tbl(['Member','Time',''],m.docs.map(x=>{const md=x.data(),act=Number(md.updated)>=ws;return `<tr><td>${S.users[x.id]?`<a href="#" data-go="${x.id}" style="color:var(--accent-ink);font-weight:600">${esc(md.name)}</a>`:esc(md.name)}</td><td>${dur(act?(md.weekMinutes||0):0)}</td><td><button class="s d" data-u="${x.id}">Remove</button></td></tr>`}));
   box.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();S.open=a.dataset.go;render();scrollTo(0,0)});
   box.querySelectorAll('[data-u]').forEach(r=>r.onclick=async()=>{if(await sure('Remove member from group?')){await removeUserFromGroup(r.dataset.u,id);await load();render()}})});
- v.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(!await sure('Delete this group and all its members?'))return;const id=b.dataset.x,m=await db.collection('groups').doc(id).collection('members').get();for(const x of m.docs){if(S.users[x.id]&&S.users[x.id].settings&&S.users[x.id].settings.grp&&S.users[x.id].settings.grp.code===id)await mutate(x.id,u=>{u.settings.grp=null}).catch(()=>{});await x.ref.delete()}await db.collection('groups').doc(id).delete();await load();render()})}
+ v.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(!await sure('Delete this group and all its members?'))return;await deleteGroupById(b.dataset.x);await load();toast('Group deleted');render()})}
+
+/* ===== Requests (feature requests, bug reports, group delete approvals) ===== */
+function requestsView(v){let list=S.requests.slice().sort((a,b)=>(b.updated||0)-(a.updated||0));
+ if(S.rflt!=='all')list=list.filter(r=>(r.status||'Pending')===S.rflt);
+ const sts=['Pending','In Progress','Approved','Resolved','Rejected'];
+ const stBadge=s=>s==='Approved'||s==='Resolved'?'g':s==='Rejected'?'r':s==='Pending'?'a':'';
+ v.innerHTML=`<div class="card"><div class="row" style="margin-bottom:8px"><h3 class="sp" style="margin:0">Student Requests<small>${S.requests.length} total</small></h3>
+  <div class="seg">${[['all','All'],...sts.map(s=>[s,s])].map(([k,l])=>`<button data-rf="${k}" class="${S.rflt===k?'on':''}">${l}</button>`).join('')}</div></div>
+  <p class="mut" style="margin:0">Update status, chat back with students, and approve or reject Group Deletion requests.</p></div>`+
+ (list.map(r=>{const d=S.users[r.uid],st=r.status||'Pending',isGd=r.category==='Group Delete'&&r.groupCode&&st==='Pending';
+  return `<div class="card"><div class="row" style="margin-bottom:8px"><div class="sp">${r.aRead?'':'<span class="dot"></span>'}<b>${esc(r.title||'Request')}</b> <span class="badge">${esc(r.category||'General')}</span> <span class="badge ${stBadge(st)}">${esc(st)}</span><br><span class="mut">from ${d?`<a href="#" data-o="${r.uid}" style="color:var(--accent-ink)">${esc(nm(r.uid,d))}</a>`:esc(r.name||r.uid?.slice(0,8)||'—')} · ${new Date(r.updated||r.created||Date.now()).toLocaleString()}</span></div>
+   <select data-rst="${r.id}">${sts.map(o=>`<option${o===st?' selected':''}>${o}</option>`).join('')}</select>
+   <button class="s d" data-rdel="${r.id}">Delete</button></div>
+   ${isGd?`<div class="bulk" style="margin-bottom:10px"><b>Group deletion requested: ${esc(r.groupName||r.groupCode)} (${esc(r.groupCode)})</b><span class="sp"></span><button class="s d" data-gdok="${r.id}">Approve &amp; Delete Group</button><button class="s" data-gdno="${r.id}">Reject</button></div>`:''}
+   ${(r.thread||[]).map(m=>`<div class="msg ${m.from==='admin'?'a':''}">${esc(m.text)}<small>${m.from==='admin'?'You':'Student'} · ${new Date(m.t).toLocaleString()}</small></div>`).join('')}
+   <div class="row" style="margin-top:8px"><input data-rqi="${r.id}" placeholder="Write a reply to student…" style="flex:1"><button class="s p" data-rqs="${r.id}">Send</button></div></div>`}).join('')||'<div class="card mut">No requests match this filter.</div>');
+ v.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{S.rflt=b.dataset.rf;requestsView(v)});
+ v.querySelectorAll('[data-o]').forEach(a=>a.onclick=e=>{e.preventDefault();S.open=a.dataset.o;render();scrollTo(0,0)});
+ v.querySelectorAll('[data-rst]').forEach(s=>s.onchange=async()=>{try{await db.collection('requests').doc(s.dataset.rst).update({status:s.value,updated:Date.now(),sRead:false,aRead:true});toast('Status updated to '+s.value)}catch(e){toast('Failed: '+e.message)}});
+ v.querySelectorAll('[data-rqs]').forEach(b=>b.onclick=async()=>{const txt=v.querySelector(`[data-rqi="${b.dataset.rqs}"]`).value.trim();if(!txt)return;
+  try{await db.collection('requests').doc(b.dataset.rqs).update({thread:firebase.firestore.FieldValue.arrayUnion({from:'admin',text:txt,t:Date.now()}),updated:Date.now(),sRead:false,aRead:true})}catch(e){toast('Failed: '+e.message)}});
+ v.querySelectorAll('[data-rdel]').forEach(b=>b.onclick=async()=>{if(await sure('Delete this request thread?'))db.collection('requests').doc(b.dataset.rdel).delete()});
+ v.querySelectorAll('[data-gdok]').forEach(b=>b.onclick=async()=>{const r=S.requests.find(x=>x.id===b.dataset.gdok);if(!r)return;
+  if(!await sure(`Approve deletion and permanently delete group "${r.groupName||r.groupCode}" (${r.groupCode}) and remove all members?`))return;
+  try{await deleteGroupById(r.groupCode);
+   await db.collection('requests').doc(r.id).update({status:'Approved',updated:Date.now(),sRead:false,aRead:true,thread:firebase.firestore.FieldValue.arrayUnion({from:'admin',text:'Approved: Group has been deleted.',t:Date.now()})});
+   await load();toast('Group deleted and request approved');render()}catch(e){toast('Failed: '+e.message)}});
+ v.querySelectorAll('[data-gdno]').forEach(b=>b.onclick=async()=>{const r=S.requests.find(x=>x.id===b.dataset.gdno);if(!r)return;
+  try{await db.collection('requests').doc(r.id).update({status:'Rejected',updated:Date.now(),sRead:false,aRead:true,thread:firebase.firestore.FieldValue.arrayUnion({from:'admin',text:'Group deletion request was rejected.',t:Date.now()})});toast('Request rejected')}catch(e){toast('Failed: '+e.message)}});
+ list.filter(r=>!r.aRead).forEach(r=>db.collection('requests').doc(r.id).update({aRead:true}).catch(()=>{}))}
+
+/* ===== Reviews (feature-wise averages + every student's review) ===== */
+function reviewsView(v){const revs=S.reviews.slice().sort((a,b)=>(b.updated||0)-(a.updated||0));
+ const featStats=REVIEW_FEATURES.map(([k,l])=>{const vals=revs.map(r=>r.ratings&&+r.ratings[k]).filter(n=>n>=1&&n<=5);
+  return{k,l,n:vals.length,avg:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0}});
+ const allOv=revs.map(r=>+r.overall).filter(n=>n>0);
+ const platAvg=allOv.length?(allOv.reduce((a,b)=>a+b,0)/allOv.length).toFixed(2):'—';
+ v.innerHTML=`<div class="hero"><h2>${platAvg} ★ <small style="font-size:15px;font-weight:500;opacity:.85">/ 5.0</small></h2><p>Feature-wise ratings from ${revs.length} student${revs.length===1?'':'s'}.</p></div>
+ <div class="card"><h3>Feature-wise averages</h3>${featStats.map(f=>`<div style="margin:0 0 10px"><div class="row"><b class="sp">${esc(f.l)}</b><span class="mut">${f.n?f.avg.toFixed(2)+' ★ ('+f.n+')':'No ratings yet'}</span></div><div class="bar"><i style="width:${f.avg/5*100}%;background:${f.avg>=4?'var(--green)':f.avg>=3?'var(--amber)':'var(--red)'}"></i></div></div>`).join('')}</div>
+ <div class="card"><h3>All student reviews<small>${revs.length} total</small></h3>${revs.map(r=>{const d=S.users[r.id],rt=r.ratings||{};
+  return `<div style="border-top:1px solid var(--line);padding:12px 0"><div class="row"><div class="sp"><b>${d?`<a href="#" data-o="${r.id}" style="color:var(--accent-ink)">${esc(nm(r.id,d))}</a>`:esc(r.name||r.id.slice(0,8))}</b> <span class="badge g">${Number(r.overall||0).toFixed(1)} ★</span> <span class="mut" style="font-size:12px">${r.updated?new Date(r.updated).toLocaleString():''}</span></div><button class="s d" data-rvdel="${r.id}">Delete</button></div>
+   <div class="row" style="margin-top:8px;gap:6px">${REVIEW_FEATURES.filter(([k])=>rt[k]).map(([k,l])=>`<span class="badge">${esc(l)}: ${rt[k]}★</span>`).join('')}</div>
+   ${r.comment?`<p style="margin:8px 0 0">${esc(r.comment)}</p>`:''}</div>`}).join('')||'<p class="mut" style="margin:0">No reviews submitted yet.</p>'}</div>`;
+ v.querySelectorAll('[data-o]').forEach(a=>a.onclick=e=>{e.preventDefault();S.open=a.dataset.o;render();scrollTo(0,0)});
+ v.querySelectorAll('[data-rvdel]').forEach(b=>b.onclick=async()=>{if(await sure('Delete this student’s review?')){await db.collection('reviews').doc(b.dataset.rvdel).delete();await load();render()}})}
 
 /* ===== Notices (what students see: a popup in their app, they can reply here) ===== */
 function notices(v){let ns=S.notices.slice().sort((a,b)=>(b.updated||0)-(a.updated||0));
@@ -640,11 +593,12 @@ $('#lk').onclick=()=>{const f=$('#mf');
  $('#lx').onclick=()=>{$('#md').style.display='none'};f.onsubmit=e=>e.preventDefault()};
 
 /* ===== Boot / auth ===== */
-let unsub=null;
+let unsub=null,unsubReq=null;
 async function boot(){$('#login').hidden=true;$('#app').hidden=false;$('#v').innerHTML='<p class="mut">Loading…</p>';
  try{await load()}catch(e){$('#v').innerHTML='<div class="card">Could not load data: '+esc(e.message)+'. Check the Firestore rules for the admin email.</div>';return}
- unsub=db.collection('notices').onSnapshot(s=>{S.notices=s.docs.map(x=>({id:x.id,...x.data()}));nav();if(S.tab==='notices'&&!S.open&&!document.activeElement.matches('input'))render()});render()}
-auth.onAuthStateChanged(u=>{if(u&&ADMINS.includes((u.email||'').toLowerCase()))boot();else{if(u){$('#le').textContent='This account is not an admin.';auth.signOut()}$('#login').hidden=false;$('#app').hidden=true;unsub&&unsub()}});
+ unsub=db.collection('notices').onSnapshot(s=>{S.notices=s.docs.map(x=>({id:x.id,...x.data()}));nav();if(S.tab==='notices'&&!S.open&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()});
+ unsubReq=db.collection('requests').onSnapshot(s=>{S.requests=s.docs.map(x=>({id:x.id,...x.data()}));nav();if(S.tab==='requests'&&!S.open&&!(document.activeElement&&document.activeElement.matches('input,select,textarea')))render()},()=>{});render()}
+auth.onAuthStateChanged(u=>{if(u&&ADMINS.includes((u.email||'').toLowerCase()))boot();else{if(u){$('#le').textContent='This account is not an admin.';auth.signOut()}$('#login').hidden=false;$('#app').hidden=true;unsub&&unsub();unsubReq&&unsubReq()}});
 $('#go').onclick=()=>auth.signInWithEmailAndPassword($('#em').value.trim(),$('#pw').value).catch(e=>$('#le').textContent='Sign-in failed: '+e.code);
 $('#pw').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};$('#out').onclick=()=>auth.signOut();
 $('#rf').onclick=async()=>{toast('Refreshing…');try{await load();render();toast('Data refreshed')}catch(e){toast('Refresh failed: '+e.message)}};

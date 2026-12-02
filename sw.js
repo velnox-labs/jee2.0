@@ -18,4 +18,3 @@ self.addEventListener('fetch',e=>{
   return Response.error();
  })));
 });
-```
