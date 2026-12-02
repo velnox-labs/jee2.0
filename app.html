@@ -507,6 +507,16 @@ body.nofab .fab-alert{bottom:28px;}}
 .ch-badge{position:absolute; top:-7px; right:-7px; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center;
   color:#fff; border:2.5px solid var(--paper); box-shadow:0 1px 4px rgba(0,0,0,.18); z-index:2; pointer-events:none;}
 .ch-badge svg{width:14px; height:14px;}
+.ch-pw .ch-pct{text-align:center}
+.ch-pw{position:relative; width:100%; padding:0 26px; box-sizing:border-box}
+.ch-more{position:absolute; right:-4px; top:50%; margin-top:-16px; width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:transparent; color:var(--ink-soft); border:none; z-index:3; padding:0; cursor:pointer}
+.ch-more svg{width:16px; height:16px}
+.ch-more:active{background:var(--paper-2)}
+.ch-row .ch-more{position:static; margin:0; flex:none; width:36px; height:36px; background:var(--paper-2)}
+.cd-field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.cd-field:last-child{margin-bottom:0}
+.cd-field>label{font:700 12px var(--font-body);color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em}
+.cd-field select{width:100%}
 .ch-badge.done{background:var(--green);}
 .ch-badge.rev{background:var(--indigo);}
 .ch-pct.done{color:var(--green);}
@@ -1307,7 +1317,7 @@ body.nofab .fab.fab-alert{bottom:28px}
 .hm-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .hm-top small{font:500 13px var(--font-body);color:rgba(255,255,255,.62)}
 .hm-top h2{color:#fff;font:700 28px/1.15 var(--font-head);margin-top:2px}
-.hm-fire{display:flex;align-items:center;gap:6px;border:none;background:rgba(var(--accent-rgb),.28);color:var(--hero-acc);border-radius:999px;padding:8px 14px;font:700 15px var(--font-body);cursor:pointer}
+.hm-fire{display:flex;flex:none;white-space:nowrap;align-items:center;gap:6px;border:none;background:rgba(var(--accent-rgb),.28);color:var(--hero-acc);border-radius:999px;padding:8px 14px;font:700 15px var(--font-body);cursor:pointer}
 .hm-fire svg{width:18px;height:18px}.hm-fire span{font-weight:600;font-size:12px;opacity:.85}
 .hm-main{display:flex;align-items:center;gap:18px;margin:18px 0}
 .hm-ring{position:relative;width:128px;flex:0 0 128px;aspect-ratio:1}
@@ -1553,6 +1563,14 @@ html[data-look="wa"] .bottomnav{border-top:1px solid var(--line);box-shadow:none
 
 <style id="onbCss">
 .onb-ov{position:fixed;inset:0;z-index:9000;background:var(--paper);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 14px) 20px calc(env(safe-area-inset-bottom,0px) + 18px)}
+.cns-ov{z-index:9500}
+.cns-row{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;font-size:14.5px;line-height:1.5;color:var(--ink)}
+.cns-row input{flex:none;width:22px;height:22px;margin-top:1px}
+.cns-row a{color:inherit;font-weight:700;text-decoration:underline}
+.cns-note{font-size:12.5px;color:var(--ink-soft);margin-top:12px;text-align:center;line-height:1.5}
+.cns-ov .btn:disabled{opacity:.45;cursor:not-allowed}
+.cns-ov .onb-body{justify-content:flex-start}.cns-ov .onb-body>.onb-ic{margin-top:auto}.cns-ov .onb-body>.cns-note{margin-bottom:auto}
+@media(max-height:700px){.cns-ov .onb-ic{width:60px;height:60px;font-size:28px;margin-bottom:12px;border-radius:20px}}
 .onb-top{display:flex;align-items:center;justify-content:space-between;min-height:34px}
 .onb-dots{display:flex;gap:6px}.onb-dots i{width:7px;height:7px;border-radius:9px;background:var(--line);transition:all .25s}.onb-dots i.on{width:22px;background:var(--indigo)}
 .onb-skip{background:none;border:0;color:var(--ink-soft);font-weight:600;font-size:14px;padding:8px 4px;cursor:pointer}
@@ -1754,7 +1772,8 @@ h1,h2,h3{letter-spacing:-.015em}
 .auth-logo{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--accent-deep),var(--accent));color:#fff;box-shadow:0 8px 20px rgba(var(--accent-rgb),.35)}
 .auth-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:10px;border:2px solid var(--paper)}
+@media (hover:hover) and (pointer:fine){::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:10px;border:2px solid var(--paper)}}
+@media (hover:none),(pointer:coarse){html,body,#main,.modal-backdrop,.modal-backdrop *{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar,#main::-webkit-scrollbar,.modal-backdrop::-webkit-scrollbar,.modal-backdrop *::-webkit-scrollbar{width:0;height:0;display:none;background:transparent}}
 :root{--shadow:0 1px 2px rgba(14,26,54,.05),0 8px 24px rgba(14,26,54,.07)}
 :root:not([data-theme="dark"]){--paper:#F5F7FB;--paper-2:#ECF0F7;--card:#fff;--ink:#0E1A36;--ink-soft:#58627D;--line:#E1E6F0}
 :root[data-theme="dark"]{--shadow:0 1px 2px rgba(0,0,0,.25),0 10px 28px rgba(0,0,0,.35);--ink:#EAF0FF;--ink-soft:#9AA8CC}
@@ -2175,6 +2194,54 @@ async function savePassword(){
     msg.textContent = ['auth/wrong-password','auth/invalid-credential','auth/invalid-login-credentials'].includes(err.code) ? 'Current password is wrong.' : (AUTH_ERRORS[err.code] || 'Could not save the password. Please try again.');
   }
 }
+/* ---------------- Delete account (removes cloud data, leaderboard/group entries and the login itself) ---------------- */
+function openDeleteModal(){
+  const hasPw = hasProvider('password');
+  openModal(`
+    <div class="modal-head"><h3>Delete account?</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <p class="muted" style="margin-bottom:10px;">This permanently deletes your account and all your data: chapters, tests, study sessions, streaks, and your leaderboard and group entries. It cannot be undone.</p>
+    ${hasPw ? '<div class="field"><label for="del-pw">Enter your password to confirm</label><input id="del-pw" type="password" autocomplete="current-password"></div>' : '<p class="muted" style="margin-bottom:10px;">You will be asked to confirm with Google.</p>'}
+    <p class="muted" id="del-msg" style="margin-bottom:10px;"></p>
+    <div class="modal-actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button type="button" class="btn danger" id="del-go" onclick="deleteAccount()">Delete</button></div>`);
+}
+async function deleteAccount(){
+  const u = fbAuth && fbAuth.currentUser, msg = $('#del-msg'), btn = $('#del-go');
+  const say = t=>{ if(msg) msg.textContent = t; };
+  if(!u || !fbUid) return;
+  if(!navigator.onLine){ say('You are offline. Connect to the internet and try again.'); return; }
+  try{   // confirm it is really the owner first
+    if(hasProvider('password')){
+      const pw = ($('#del-pw')||{}).value;
+      if(!pw){ say('Enter your password.'); return; }
+      await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, pw));
+    } else {
+      await u.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());
+    }
+  }catch(err){
+    if(err.code==='auth/popup-closed-by-user' || err.code==='auth/cancelled-popup-request') return;
+    say(['auth/wrong-password','auth/invalid-credential','auth/invalid-login-credentials'].includes(err.code) ? 'Password is wrong.' : (AUTH_ERRORS[err.code] || 'Could not confirm. Please try again.'));
+    return;
+  }
+  if(btn){ btn.disabled = true; btn.textContent = 'Deleting…'; }
+  fbReady = false; fbSave._pending = false; clearTimeout(fbSave._t); clearTimeout(_lbT);   // stop background sync so nothing re-creates the data
+  const quiet = p=>p.catch(e=>console.warn('delete skipped', e && e.code));
+  const g = grpState(), me = fbUid;
+  try{
+    if(g) await quiet(fbDb.collection('groups').doc(g.code).collection('members').doc(me).delete());
+    await quiet(fbDb.collection('leaderboard').doc(me).delete());
+    await quiet(fbDb.collection('gboards').doc(me).delete());
+    const ge = googleEmail(); if(ge) await quiet(fbDb.collection('emails').doc(await emailKey(ge)).delete());
+    await fbDb.collection('users').doc(me).delete();
+    await u.delete();
+  }catch(err){
+    console.error('Account delete failed', err);
+    fbReady = true; if(btn){ btn.disabled = false; btn.textContent = 'Delete'; }
+    say('Could not delete everything. Check your connection and try again.');
+    return;
+  }
+  try{ [LS_KEY, revKey(), dirtyKey(), 'jt_auth', 'jt_gb_legacy_'+me].forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  location.reload();
+}
 function accountCardHtml(){
   const ge = googleEmail();
   return `
@@ -2315,7 +2382,7 @@ function esc(str){
 function toast(msg, action){
   const t = $('#toast');
   clearTimeout(toast._tm);
-  const bad = /could not|failed|error|offline|no streak|invalid|need |not /i.test(msg);
+  const bad = /could not|failed|error|offline|no streak|invalid|need |not |^(enter|please|pick|set|log in|stop)\b|must |cannot|negative|at least/i.test(msg);
   const ic = `<span class="toast-i${bad?' bad':''}">${bad?'!':ICONS.check}</span>`;
   if(action){
     t.innerHTML = `${ic}<span>${esc(msg)}</span><button type="button" class="toast-action" id="toastActionBtn">${esc(action.label)}</button>`;
@@ -2720,7 +2787,9 @@ function deleteData(collection, id){
   return {item, idx};
 }
 function resetAllData(){
+  const keepConsent = DATA.settings && DATA.settings.consent;
   DATA = defaultData();
+  if(keepConsent) DATA.settings.consent = keepConsent;
   saveData();
   applyTheme();
   renderAll();
@@ -3616,7 +3685,8 @@ async function startSession(user){
   switchView('home');
   restoreTimer();
   updateDeadlineFab();
-  if(!onbMaybeStart()){ if(!gbHandlePending()) maybeShowDailyPopup(); }
+  const goOn=()=>{ if(!onbMaybeStart()){ if(!gbHandlePending()) maybeShowDailyPopup(); } };
+  if(user && consentNeeded()) consentShow(goOn); else goOn();
   scheduleInstallPopup();
   setInterval(()=>{ updateTopDate(); tickCountdowns(); checkDateRollover(); }, 30000);
   setInterval(()=>{ if(CURRENT_VIEW==='home') renderHomeCountdownOnly(); }, 1000);
@@ -3959,7 +4029,7 @@ function scheduleInstallPopup(){ INSTALL_READY = true; setTimeout(tryInstallPopu
 function tryInstallPopup(){
   if(INSTALL_SHOWN || !installPossible() || installSnoozed()) return;
   const bd = document.getElementById('modalBackdrop');
-  if(document.getElementById('onbOv')){ if(++INSTALL_TRIES < 80) setTimeout(tryInstallPopup, 2000); return; }
+  if(document.getElementById('onbOv') || document.getElementById('consentOv')){ if(++INSTALL_TRIES < 80) setTimeout(tryInstallPopup, 2000); return; }
   if(bd && bd.classList.contains('open')){   // another popup (e.g. the daily one) is open: wait for it to close
     if(++INSTALL_TRIES < 40) setTimeout(tryInstallPopup, 1500);
     return;
@@ -4151,7 +4221,7 @@ function confirmRevisionReset(chapterId){
   });
   closeModal();
   renderAll();
-  openChapterDetail(chapterId);
+  openChapterMenu(chapterId);
   toast('Revisions rescheduled');
 }
 function confirmReschedule(chapterId){
@@ -4383,7 +4453,7 @@ function homeHeroHtml(){
   const name=esc((profileName().split(/\s+/)[0])||'Student'), st=DATA.streaks.study.current, C=289.03;
   const mini=(l,v,tot,go)=>`<div class="hm-st" onclick="${go}"><span>${l}</span><b>${v}<i>/ ${tot}</i></b><div class="hh-bar"><div style="width:${tot>0?Math.min(100,Math.round(v/tot*100)):0}%"></div></div></div>`;
   return `<div class="home-hero hm-hero">
-    <div class="hm-top"><div><small>Good ${homeGreeting().toLowerCase()} · ${esc(new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'}))}</small><h2>${name}</h2></div>
+    <div class="hm-top"><div><small>Good ${homeGreeting().toLowerCase()} · ${esc(new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}))}</small><h2>${name}</h2></div>
       <button type="button" class="hm-fire" onclick="openStreakDetails('current')">${ICONS.flame}<b>${st}</b><span>day streak</span></button></div>
     <div class="hm-main">
       <div class="hm-ring"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" class="rt"/><circle cx="55" cy="55" r="46" class="rf" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}" transform="rotate(-90 55 55)"/></svg><div><b>${hoursToHM(hrs)}</b><span>of ${target}h · ${p}%</span></div></div>
@@ -4883,6 +4953,8 @@ const WEIGHTAGE_COLORS = {
   Low: 'color:var(--green); background:var(--green-tint);',
 };
 function chapterProgressPct(c){ return Math.round(chapterProgress(c)*100); }
+const CH_DOTS_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+function chMoreBtn(c){ return `<button type="button" class="ch-more" aria-label="Edit ${esc(c.name)}" onclick="event.stopPropagation();openChapterMenu('${c.id}')">${CH_DOTS_SVG}</button>`; }
 function chapterRowHtml(c){
   const pctV = chapterProgressPct(c);
   if(CHAPTER_VIEW==='list'){
@@ -4896,6 +4968,7 @@ function chapterRowHtml(c){
         <div class="pbar chr-bar"><div style="width:${pctV}%"></div></div>
       </div>
       <div class="chr-pct">${pctV}<small>%</small></div>
+      ${chMoreBtn(c)}
     </div>`;
   }
   const isRev = c.status==='Revised', isDone = c.status==='Completed';
@@ -4911,7 +4984,7 @@ function chapterRowHtml(c){
     <div class="ch-tile ${c.important?'gold':''} ${pctV===100?'full':''}" style="--p:${pctV}" role="button" tabindex="0">
       <div class="ch-tile-in"><span>${esc(c.name)}</span></div>
     </div>
-    <div class="ch-pct ${isRev?'rev':isDone?'done':''}">${pctV}%${isRev?' · Revised':isDone?' · Completed':''}${(isDone||isRev)&&!c.pyqsDone?' · PYQ pending':''}</div>
+    <div class="ch-pw"><div class="ch-pct ${isRev?'rev':isDone?'done':''}">${pctV}%${isRev?' · Revised':isDone?' · Completed':''}${(isDone||isRev)&&!c.pyqsDone?' · PYQ pending':''}</div>${chMoreBtn(c)}</div>
     ${c.completeByDate?`<div style="text-align:center;margin-top:3px">${deadlineChipHtml(c)}</div>`:''}
   </div>`;
 }
@@ -4962,7 +5035,7 @@ function setChapterField(id, field, val){
     syncChapterRevisions(d, ch);
   });
   renderAll();
-  openChapterDetail(id);
+  openChapterMenu(id);
   if(field==='status') toast('Chapter status updated');
   else if(toastMsg) toast(toastMsg);
 }
@@ -4999,17 +5072,6 @@ function openChapterDetail(id){
       <div class="cd-hero-top"><span class="hx-k">${esc(c.subject)}</span><span class="cd-st" style="background:${stCol}">${esc(c.status)}</span></div>
       <div class="hx-big2">${p}%<span> complete</span></div>
       <div class="pbar"><div style="width:${p}%;background:${stCol}"></div></div>
-      <div class="chip-row" style="margin-top:14px;">
-        <select class="pill-select" onchange="setChapterField('${c.id}','status',this.value)">
-          ${['Not Started','Studying','Completed','Revised'].map(x=>`<option ${c.status===x?'selected':''}>${x}</option>`).join('')}
-        </select>
-        <select class="pill-select" onchange="setChapterField('${c.id}','confidence',this.value)">
-          ${['Weak','Average','Strong'].map(x=>`<option value="${x}" ${c.confidence===x?'selected':''}>${x==='Average'?'Average':x} confidence</option>`).join('')}
-        </select>
-        <select class="pill-select" onchange="setChapterField('${c.id}','weightage',this.value)">
-          ${['High','Medium','Low'].map(x=>`<option value="${x}" ${(c.weightage||'Medium')===x?'selected':''}>${x} weightage</option>`).join('')}
-        </select>
-      </div>
     </div>
 
     <div class="dl-sum">
@@ -5023,17 +5085,50 @@ function openChapterDetail(id){
       ${tile('#C0302D', lastTxt, 'Last studied')}
     </div>
 
-    <div class="hx-card">
-      <div class="hx-h">Checklist</div>
-      ${tasks.map(([k,l])=>`<label class="cd-task ${c[k]?'on':''}"><input type="checkbox" ${c[k]?'checked':''} onchange="setChapterField('${c.id}','${k}',this.checked)"><span>${l}</span></label>`).join('')}
-    </div>
-
     ${(ps.correct+ps.wrong)>0 ? `
     <div class="hx-card">
       <div class="hx-h">Question results</div>
       <div class="cd-split"><div style="width:${ps.accuracy}%;background:#3DBE7E"></div><div style="width:${wrongPct}%;background:#C0302D"></div></div>
       <div class="cd-legend"><span><i style="background:#3DBE7E"></i>${ps.correct} correct</span><span><i style="background:#C0302D"></i>${ps.wrong} wrong</span><span>${ps.sessionCount} ${ps.sessionCount===1?'entry':'entries'}</span></div>
     </div>` : ''}
+
+    <div class="hx-card">
+      <div class="hx-h">Revision schedule</div>
+      ${revs.length ? revRows : `<p class="muted">${c.status==='Completed'||c.status==='Revised' ? 'No revisions scheduled.' : 'Revisions get scheduled once the chapter is completed.'}</p>`}
+      ${nextRev ? `<div class="hx-extra">Next revision: <b>${fmtDateShort(nextRev.dueDate)}</b></div>` : ''}
+    </div>
+
+    ${ps.sessionCount>0 ? `
+    <div class="hx-card">
+      <div class="hx-h">Recent practice</div>
+      <div class="list">
+        ${DATA.practiceSessions.filter(x=>x.subject===c.subject && x.chapter===c.name).slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(practiceRowHtml).join('')}
+      </div>
+    </div>` : ''}
+
+    <div class="modal-actions"><button class="btn block" onclick="closeModal()">Close</button></div>
+  </div>`);
+}
+function openChapterMenu(id){
+  const c = DATA.chapters.find(x=>x.id===id);
+  if(!c) return;
+  const tasks = [['notesDone','Notes'],['questionsDone','Practice questions'],['pyqsDone','PYQs']];
+  const sel = (field, opts, cur, fmt)=>`<select class="pill-select" onchange="setChapterField('${c.id}','${field}',this.value)">${opts.map(x=>`<option value="${x}" ${cur===x?'selected':''}>${fmt?fmt(x):x}</option>`).join('')}</select>`;
+  openModal(`
+  <div class="cd">
+    <div class="modal-head"><h3>${esc(c.name)}</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <p class="muted" style="margin:-6px 0 14px;">${esc(c.subject)} · edit chapter</p>
+
+    <div class="hx-card">
+      <div class="cd-field"><label>Status</label><div class="chip-row">${sel('status',['Not Started','Studying','Completed','Revised'],c.status)}</div></div>
+      <div class="cd-field"><label>Confidence</label><div class="chip-row">${sel('confidence',['Weak','Average','Strong'],c.confidence||'Average')}</div></div>
+      <div class="cd-field"><label>Weightage</label><div class="chip-row">${sel('weightage',['High','Medium','Low'],c.weightage||'Medium')}</div></div>
+    </div>
+
+    <div class="hx-card">
+      <div class="hx-h">Checklist</div>
+      ${tasks.map(([k,l])=>`<label class="cd-task ${c[k]?'on':''}"><input type="checkbox" ${c[k]?'checked':''} onchange="setChapterField('${c.id}','${k}',this.checked)"><span>${l}</span></label>`).join('')}
+    </div>
 
     <div class="hx-card">
       <div class="hx-h">Study target (hours of lecture + notes)</div>
@@ -5049,22 +5144,9 @@ function openChapterDetail(id){
       </div>
     </div>
 
-    <div class="hx-card">
-      <div class="hx-h">Revision schedule</div>
-      ${revs.length ? revRows : `<p class="muted">${c.status==='Completed'||c.status==='Revised' ? 'No revisions scheduled.' : 'Revisions get scheduled once the chapter is completed.'}</p>`}
-      ${nextRev ? `<div class="hx-extra">Next revision: <b>${fmtDateShort(nextRev.dueDate)}</b></div>` : ''}
-      <button type="button" class="btn secondary block" style="margin-top:10px;" onclick="openRevisionResetModal('${c.id}')">Reschedule revisions from date</button>
-    </div>
+    <button type="button" class="btn secondary block" onclick="openRevisionResetModal('${c.id}')">Reschedule revisions from date</button>
 
-    ${ps.sessionCount>0 ? `
-    <div class="hx-card">
-      <div class="hx-h">Recent practice</div>
-      <div class="list">
-        ${DATA.practiceSessions.filter(x=>x.subject===c.subject && x.chapter===c.name).slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(practiceRowHtml).join('')}
-      </div>
-    </div>` : ''}
-
-    <div class="modal-actions"><button class="btn block" onclick="closeModal()">Close</button></div>
+    <div class="modal-actions"><button class="btn block" onclick="closeModal()">Done</button></div>
     <div style="display:flex; justify-content:center; gap:8px; margin-top:14px;">
       <button type="button" class="btn secondary sm" style="padding:5px 10px; font-size:12px; ${c.important?'color:var(--amber); border-color:var(--amber);':''}" onclick="setChapterField('${c.id}','important',${!c.important})">${c.important?'★ Important':'☆ Mark important'}</button>
       <button type="button" class="btn secondary sm" style="padding:5px 10px; font-size:12px; color:var(--red);" onclick="confirmDelete('chapter','${c.id}','Delete this chapter and its revision schedule?')">Delete</button>
@@ -6031,6 +6113,7 @@ function renderSettings(){
     <div class="card" style="border-color:var(--red);">
       <p class="muted" style="margin-bottom:14px;">This permanently deletes all tasks, chapters progress, practice logs, tests, and revision history from ${fbUser ? 'your account' : 'this device'}.</p>
       <button class="btn danger block" onclick="confirmResetAll()">Reset All Data</button>
+      ${fbUser ? '<p class="muted" style="margin:18px 0 12px;">This permanently deletes your account, your login and all your cloud data, including leaderboard and group entries.</p><button class="btn danger block" onclick="openDeleteModal()">Delete Account</button>' : ''}
     </div>
   `;
   view('settings').innerHTML = html;
@@ -6049,7 +6132,7 @@ function renderSettings(){
       const FLAG=SVGW('<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>');
       const PAL=SVGW('<path d="M12 3a9 9 0 1 0 0 18 2 2 0 0 0 2-2c0-1.2-.8-1.6-.8-2.6 0-.9.7-1.4 1.6-1.4H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>');
       const ICM={'Account':USR,'Profile':USR,'Goal':ICONS.goal,'Target college':CAP,'Daily targets':FLAG,'Revision schedule':ICONS.revision,'Study streak':ICONS.flame,'Study timer':ICONS.timer,'Appearance':PAL,'Danger zone':ICONS.trash};
-      const SUBM={'Account':accountLabel(),'Profile':s.targetExam||'','Goal':s.goal?goalText(s.goal):'Not set','Target college':'Compare mocks with cutoffs','Daily targets':`${s.dailyStudyHours}h study · ${s.dailyQuestionTarget} questions`,'Revision schedule':(s.revisionIntervals||[1,3,7,15]).join(', ')+' days','Study streak':`${s.minStudyMinutesForStreak||0} min per day`,'Study timer':`${s.pomodoroMinutes} min focus · ${s.pomodoroBreak} min break`,'Appearance':((s.theme==='black'?'Black':s.theme==='dark'?'Dark':'Light')+' · '+((ACCENTS[s.accent||'royal']||{}).name||'Coral')),'Danger zone':'Reset all data'};
+      const SUBM={'Account':accountLabel(),'Profile':s.targetExam||'','Goal':s.goal?goalText(s.goal):'Not set','Target college':'Compare mocks with cutoffs','Daily targets':`${s.dailyStudyHours}h study · ${s.dailyQuestionTarget} questions`,'Revision schedule':(s.revisionIntervals||[1,3,7,15]).join(', ')+' days','Study streak':`${s.minStudyMinutesForStreak||0} min per day`,'Study timer':`${s.pomodoroMinutes} min focus · ${s.pomodoroBreak} min break`,'Appearance':((s.theme==='black'?'Black':s.theme==='dark'?'Dark':'Light')+' · '+((ACCENTS[s.accent||'royal']||{}).name||'Coral')),'Danger zone':(fbUser?'Reset data or delete account':'Reset all data')};
       h.innerHTML=`<span class="st-ico${danger?' dng':''}">${ICM[title]||''}</span><span class="st-t"><b>${esc(title)}</b><small>${esc(SUBM[title]||'')}</small></span><span class="st-chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>`;
       card.classList.remove('card'); card.classList.add('hx-card','st-acc'); card.style.removeProperty('border-color');
       const body=document.createElement('div'); body.className='st-body';
@@ -7325,7 +7408,7 @@ function lbFmt(m){ m=Math.round(m); const h=Math.floor(m/60), r=m%60; return h ?
 async function lbPush(){
   if(!fbDb||!fbUid) return;
   if(DATA.settings.lbOn){
-    try{ await fbDb.collection('leaderboard').doc(fbUid).set({name:lbMyName(), weekMinutes:lbWeekMinutes(), updated:Date.now()}); }
+    try{ await fbDb.collection('leaderboard').doc(fbUid).set({name:lbMyName(), weekMinutes:lbWeekMinutes(), updated:Date.now(), week:lbWeekStart()}); }
     catch(e){ console.error('Leaderboard update failed', e); }
   }
   await gbPush();
@@ -7344,13 +7427,16 @@ function grpState(){ const g=DATA&&DATA.settings&&DATA.settings.grp; return (g&&
 function grpGenCode(){ const C='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', a=new Uint32Array(6); crypto.getRandomValues(a); let o=''; for(let i=0;i<6;i++) o+=C[a[i]%C.length]; return o; }
 async function gbPush(){
   const g=grpState(); if(!g||!fbDb||!fbUid) return;
-  try{ await fbDb.collection('gboards').doc(fbUid).set({name:lbMyName(), weekMinutes:lbWeekMinutes(), updated:Date.now(), grp:g.code}); }
+  try{ await fbDb.collection('groups').doc(g.code).collection('members').doc(fbUid).set({name:lbMyName(), weekMinutes:lbWeekMinutes(), updated:Date.now()}); }
   catch(e){ console.error('Group board update failed', e); }
+  gbLegacyClean();
 }
+/* One-time: remove this user's entry from the old, publicly listable 'gboards' collection. */
+function gbLegacyClean(){ try{ const k='jt_gb_legacy_'+fbUid; if(localStorage.getItem(k)) return; localStorage.setItem(k,'1'); fbDb.collection('gboards').doc(fbUid).delete().catch(()=>{}); }catch(e){} }
 async function gbRows(force){
   const g=grpState(); if(!g||!fbDb||!fbUid) return [];
   if(!force && _gbCache && _gbCache.code===g.code && Date.now()-_gbAt<120000) return _gbCache.rows;
-  const snap=await fbDb.collection('gboards').where('grp','==',g.code).limit(60).get();
+  const snap=await fbDb.collection('groups').doc(g.code).collection('members').limit(100).get();
   const ws=new Date(lbWeekStart()+'T00:00:00').getTime(), rows=[];
   snap.forEach(d=>{ const v=d.data(); if(Number(v.updated)>=ws) rows.push({id:d.id,name:v.name,m:Number(v.weekMinutes)||0}); });
   rows.sort((a,b)=>b.m-a.m); _gbCache={code:g.code,rows}; _gbAt=Date.now(); return rows;
@@ -7400,7 +7486,7 @@ async function gbPreviewJoin(code){
 async function gbConfirmJoin(){
   if(!_gbJ) return; const j=_gbJ; _gbJ=null;
   try{
-    if(grpState()&&grpState().code!==j.code){ try{ await fbDb.collection('gboards').doc(fbUid).delete(); }catch(e){} }
+    if(grpState()&&grpState().code!==j.code){ try{ await fbDb.collection('groups').doc(grpState().code).collection('members').doc(fbUid).delete(); }catch(e){} }
     await gbSetGroup(j.code,j.nm); BOARD_TAB='group'; closeModal(); toast('You joined '+j.nm);
     switchView('board'); renderAll();
   }catch(e){ console.error(e); toast('Could not join the group. Try again.'); }
@@ -7410,7 +7496,7 @@ function gbLeave(){
 }
 async function gbLeaveNow(){
   closeModal();
-  try{ await fbDb.collection('gboards').doc(fbUid).delete(); }catch(e){ console.error(e); }
+  try{ const g=grpState(); if(g) await fbDb.collection('groups').doc(g.code).collection('members').doc(fbUid).delete(); }catch(e){ console.error(e); }
   updateData(d=>{ d.settings.grp=null; }); _gbCache=null; renderAll();
 }
 function gbInviteText(){ const g=grpState(); return 'Join my study group "'+g.name+'" on JEE Tracker. Code: '+g.code+'\n'+APP_URL+'app.html?g='+g.code; }
@@ -7513,6 +7599,37 @@ function ckGo(i){ try{ const t=onbTasks()[i]; if(!t) return; track('checklist_go
    ===================================================================== */
 function onbState(){ const st=DATA.settings; if(!st.onb||typeof st.onb!=='object') st.onb={done:false,hide:false,lbSnooze:0,lbNo:0}; return st.onb; }
 function onbSave(patch){ updateData(d=>{ const st=d.settings; if(!st.onb||typeof st.onb!=='object') st.onb={}; Object.assign(st.onb,patch); }); }
+/* ---------------- Consent gate: age / parent-guardian confirmation + Terms and Privacy agreement ----------------
+   Shown once after login (and again whenever CONSENT_V changes). The record is saved with the account: version, date/time and the confirmation. */
+const CONSENT_V='2026-12-02';   // bump this, and the version/date in legal.html, when the Terms or Privacy Policy change: everyone is asked again
+let consentAfter=null;
+function consentNeeded(){ const c=DATA && DATA.settings && DATA.settings.consent; return !(c && c.v===CONSENT_V); }
+function consentShow(done){
+  consentAfter = done || null;
+  if(document.getElementById('consentOv')) return;
+  const o=document.createElement('div'); o.id='consentOv'; o.className='onb-ov cns-ov'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true');
+  o.innerHTML=`<div class="onb-body">
+    <div class="onb-ic">📝</div>
+    <h2 style="font-size:24px;letter-spacing:-.02em;line-height:1.2">Before you start</h2>
+    <p style="color:var(--ink-soft);margin:10px 0 18px">JEE Tracker is made for students, and many of you are under 18. Please confirm both points to continue.</p>
+    <label class="cns-row"><input type="checkbox" id="cns1"><span>I am 18 or older, or my parent or guardian knows about and agrees to my using JEE Tracker.</span></label>
+    <label class="cns-row" style="margin-top:10px"><input type="checkbox" id="cns2"><span>I agree to the <a href="legal.html#terms" target="_blank" rel="noopener">Terms of Use</a> and I consent to my personal data being used as described in the <a href="legal.html#privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+    <p class="cns-note">We save the version of the Terms, the date and time and your confirmation with your account. You can delete your account any time in Settings.</p>
+  </div>
+  <div class="onb-foot"><button type="button" class="btn block" id="cnsGo" disabled>Agree and continue</button><button type="button" class="onb-link" id="cnsOut">I do not agree, log out</button></div>`;
+  document.body.appendChild(o); document.body.style.overflow='hidden';
+  const sync=()=>{ $('#cnsGo').disabled = !($('#cns1').checked && $('#cns2').checked); };
+  $('#cns1').addEventListener('change',sync); $('#cns2').addEventListener('change',sync);
+  $('#cnsGo').addEventListener('click',consentAccept);
+  $('#cnsOut').addEventListener('click',()=>{ o.remove(); document.body.style.overflow=''; logout(); });
+}
+function consentAccept(){
+  if(!($('#cns1').checked && $('#cns2').checked)) return;
+  updateData(d=>{ d.settings.consent={v:CONSENT_V, at:new Date().toISOString(), age:'18+ or guardian agreed'}; });
+  const o=document.getElementById('consentOv'); if(o) o.remove();
+  document.body.style.overflow='';
+  const f=consentAfter; consentAfter=null; if(f) f();
+}
 function onbMaybeStart(){
   try{
     const ob=onbState(); if(ob.done) return false;
@@ -7527,7 +7644,7 @@ const ONB_STEPS=[
  {e:'⏱️',t:'Timetable and Study Timer',p:'Plan your day, then study with the timer.',pts:[['🗓️','Timetable','Add slots for each subject.'],['⏱️','Timer','Start it when you study. Timer time is saved automatically and counts as verified.']]},
  {e:'📝',t:'Practice and Mock tests',p:'Know your accuracy, not just your hours.',pts:[['🧮','Practice','Log questions attempted and correct.'],['📊','Tests','Add mock scores and see weak areas and trends.']]},
  {e:'🔁',t:'Revision on autopilot',p:'Chapters you finish are scheduled for revision at day 1, 3, 7 and 15. You only have to show up.'},
- {e:'🔥',t:'Build a streak',p:'Study at least 15 minutes with the timer every day to grow your streak. We warn you at 6 PM if it is at risk.'},
+ {e:'🔥',t:'Build a streak',p:'Study at least 15 minutes with the timer every day to grow your streak. From 6 PM the app shows a reminder if your streak is at risk.'},
  {e:'👥',t:'Study with friends',p:'Studying is easier when your friends can see your streak.',pts:[['🔒','Private group','Create a group and share the link on WhatsApp. Only members see the ranking.'],['🖼️','Progress card','Share your daily progress or streak as an image.'],['🔥','Stay accountable','See who studied the most this week.']]},
  {lb:true,e:'🏆',t:'Join the weekly leaderboard',p:'Study with serious aspirants across India. Rankings reset every Monday, so everyone gets a fresh start.',pts:[['⏱️','Fair play','Only timer-verified study time counts. Manual entries do not.'],['🔒','Private','Only your display name and weekly study time are shared. Leave any time.'],['📈','Stay consistent','See exactly how many minutes you need to pass the next rank.']]}
 ];
@@ -7605,7 +7722,9 @@ var _lbCache=null,_lbCacheAt=0;
 async function lbPeek(force){
   if(!fbDb||!fbUid) return [];
   if(!force && _lbCache && Date.now()-_lbCacheAt<180000) return _lbCache;
-  const snap=await fbDb.collection('leaderboard').orderBy('weekMinutes','desc').limit(50).get();
+  let snap;
+  try{ snap=await fbDb.collection('leaderboard').where('week','==',lbWeekStart()).orderBy('weekMinutes','desc').limit(50).get(); }
+  catch(e){ if(e&&e.code==='failed-precondition'){ snap=await fbDb.collection('leaderboard').orderBy('weekMinutes','desc').limit(50).get(); } else throw e; }   // failed-precondition = composite index not ready yet
   const ws=new Date(lbWeekStart()+'T00:00:00').getTime(), rows=[];
   snap.forEach(d=>{ const v=d.data(); if(Number(v.updated)>=ws) rows.push({id:d.id,name:v.name,m:Number(v.weekMinutes)||0}); });
   rows.sort((a,b)=>b.m-a.m); _lbCache=rows; _lbCacheAt=Date.now(); return rows;
@@ -7660,6 +7779,7 @@ function lbHomeCardHtml(){
 }
 async function lbHomeFill(){
   const el=document.getElementById('lbHomeTxt'); if(!el) return;
+  if(DATA.settings.lbOn && !lbHomeFill._p){ lbHomeFill._p=1; lbPush(); }
   try{
     const rows=await lbPeek(); const e2=document.getElementById('lbHomeTxt'); if(!e2) return;
     if(DATA.settings.lbOn){
