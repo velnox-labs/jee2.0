@@ -511,11 +511,29 @@ body.nofab .fab-alert{bottom:28px;}}
 .ch-pw{position:relative; width:100%; padding:0 26px; box-sizing:border-box}
 .ch-more{position:absolute; right:-4px; top:50%; margin-top:-16px; width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:transparent; color:var(--ink-soft); border:none; z-index:3; padding:0; cursor:pointer}
 .ch-more svg{width:16px; height:16px}
-.ch-more:active{background:var(--paper-2)}
 .ch-row .ch-more{position:static; margin:0; flex:none; width:36px; height:36px; background:var(--paper-2)}
+.chpop{position:fixed;inset:0;z-index:118;background:rgba(10,16,32,.55);display:flex;align-items:center;justify-content:center;padding:16px;animation:chpIn .15s ease}
+.chpop-sheet{background:var(--paper);width:100%;max-width:420px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;border-radius:24px;padding:18px 16px 16px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+@keyframes chpIn{from{opacity:0}to{opacity:1}}
+.ch-row:active:has(.ch-more:active){transform:none}
+.chpop .hx-card{padding:12px 14px;margin-bottom:10px}.chpop .cd-task{padding:8px 0}
+.ch-more{-webkit-tap-highlight-color:transparent}
+.ch-more:active{background:var(--paper-2)}
+.cd-kv{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line)}
+.cd-kv:first-of-type{border-top:0}
+.cd-kv span{color:var(--ink-soft);font-weight:600;font-size:14px}
+.cd-kv b{font-size:14px}
+.cd-ck{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:14px;font-weight:600}
+.cd-ck i{font-style:normal;width:22px;height:22px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;border:2px solid var(--line);color:transparent}
+.cd-ck.on i{background:#3DBE7E;border-color:#3DBE7E;color:#fff}
+.cd-ck:not(.on){color:var(--ink-soft)}
+.lb-live{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font-size:11px;font-weight:700;color:#1E9E5E;white-space:nowrap}
+.lb-live::before{content:"";width:8px;height:8px;border-radius:50%;background:#2BC37A;box-shadow:0 0 0 0 rgba(43,195,122,.6);animation:lbPulse 1.6s infinite}
+@keyframes lbPulse{70%{box-shadow:0 0 0 7px rgba(43,195,122,0)}100%{box-shadow:0 0 0 0 rgba(43,195,122,0)}}
+.lb-livecnt{color:#1E9E5E;font-weight:700;font-size:13px;margin-top:6px}
 .cd-field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .cd-field:last-child{margin-bottom:0}
-.cd-field>label{font:700 12px var(--font-body);color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em}
+.cd-field>label:not(.cd-task){font:700 12px var(--font-body);color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em}
 .cd-field select{width:100%}
 .ch-badge.done{background:var(--green);}
 .ch-badge.rev{background:var(--indigo);}
@@ -5035,7 +5053,7 @@ function setChapterField(id, field, val){
     syncChapterRevisions(d, ch);
   });
   renderAll();
-  openChapterMenu(id);
+  if(document.getElementById('chPop')) openChapterMenu(id); else openChapterDetail(id);
   if(field==='status') toast('Chapter status updated');
   else if(toastMsg) toast(toastMsg);
 }
@@ -5074,6 +5092,15 @@ function openChapterDetail(id){
       <div class="pbar"><div style="width:${p}%;background:${stCol}"></div></div>
     </div>
 
+    <div class="hx-card">
+      <div class="hx-h">Chapter details</div>
+      <div class="cd-kv"><span>Status</span><b>${esc(c.status)}</b></div>
+      <div class="cd-kv"><span>Weightage</span><b>${esc(c.weightage||'Medium')}</b></div>
+      <div class="cd-field" style="margin-top:10px"><label>Confidence</label><div class="chip-row"><select class="pill-select" onchange="setChapterField('${c.id}','confidence',this.value)">${['Weak','Average','Strong'].map(x=>`<option value="${x}" ${(c.confidence||'Average')===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
+      <div class="cd-field" style="margin-bottom:0"><label>Checklist</label>
+      ${tasks.map(([k,l])=>`<label class="cd-task ${c[k]?'on':''}"><input type="checkbox" ${c[k]?'checked':''} onchange="setChapterField('${c.id}','${k}',this.checked)"><span>${l}</span></label>`).join('')}</div>
+    </div>
+
     <div class="dl-sum">
       ${tile(ACC.fill, hoursToHM(chapterStudyOnlyMin(c)/60)+' / '+chapterTargetHours(c)+'h', 'Study time')}
       ${tile(ACC.a3, hoursToHM(chapterPracticeMin(c)/60), 'PYQ / practice')}
@@ -5109,14 +5136,22 @@ function openChapterDetail(id){
     <div class="modal-actions"><button class="btn block" onclick="closeModal()">Close</button></div>
   </div>`);
 }
+function chPopClose(){ const e=document.getElementById('chPop'); if(e) e.remove(); }
+function chPopShow(html){
+  let e=document.getElementById('chPop'); const keep=e&&e.firstChild?e.firstChild.scrollTop:0;
+  if(!e){ e=document.createElement('div'); e.id='chPop'; e.className='chpop'; e.addEventListener('click',ev=>{ if(ev.target===e) chPopClose(); }); document.body.appendChild(e); }
+  e.innerHTML='<div class="chpop-sheet" role="dialog" aria-modal="true">'+html+'</div>';
+  if(keep) e.firstChild.scrollTop=keep;
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') chPopClose(); });
 function openChapterMenu(id){
   const c = DATA.chapters.find(x=>x.id===id);
-  if(!c) return;
+  if(!c){ chPopClose(); return; }
   const tasks = [['notesDone','Notes'],['questionsDone','Practice questions'],['pyqsDone','PYQs']];
   const sel = (field, opts, cur, fmt)=>`<select class="pill-select" onchange="setChapterField('${c.id}','${field}',this.value)">${opts.map(x=>`<option value="${x}" ${cur===x?'selected':''}>${fmt?fmt(x):x}</option>`).join('')}</select>`;
-  openModal(`
+  chPopShow(`
   <div class="cd">
-    <div class="modal-head"><h3>${esc(c.name)}</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <div class="modal-head"><h3>${esc(c.name)}</h3><button class="modal-close" onclick="chPopClose()">&times;</button></div>
     <p class="muted" style="margin:-6px 0 14px;">${esc(c.subject)} · edit chapter</p>
 
     <div class="hx-card">
@@ -5144,12 +5179,12 @@ function openChapterMenu(id){
       </div>
     </div>
 
-    <button type="button" class="btn secondary block" onclick="openRevisionResetModal('${c.id}')">Reschedule revisions from date</button>
+    <button type="button" class="btn secondary block" onclick="chPopClose();openRevisionResetModal('${c.id}')">Reschedule revisions from date</button>
 
-    <div class="modal-actions"><button class="btn block" onclick="closeModal()">Done</button></div>
+    <div class="modal-actions"><button class="btn block" onclick="chPopClose()">Done</button></div>
     <div style="display:flex; justify-content:center; gap:8px; margin-top:14px;">
       <button type="button" class="btn secondary sm" style="padding:5px 10px; font-size:12px; ${c.important?'color:var(--amber); border-color:var(--amber);':''}" onclick="setChapterField('${c.id}','important',${!c.important})">${c.important?'★ Important':'☆ Mark important'}</button>
-      <button type="button" class="btn secondary sm" style="padding:5px 10px; font-size:12px; color:var(--red);" onclick="confirmDelete('chapter','${c.id}','Delete this chapter and its revision schedule?')">Delete</button>
+      <button type="button" class="btn secondary sm" style="padding:5px 10px; font-size:12px; color:var(--red);" onclick="chPopClose();confirmDelete('chapter','${c.id}','Delete this chapter and its revision schedule?')">Delete</button>
     </div>
   </div>`);
 }
@@ -6925,6 +6960,7 @@ function setTimerMode(mode){
 /* ---- the timer survives reloads and closed apps ---- */
 function timerKey(){ return LS_KEY + '_timer'; }
 function persistTimer(){
+  try{ liveSync(); }catch(e){}
   try{
     if(!TimerState.running && TimerState.elapsedSec<=0){ localStorage.removeItem(timerKey()); return; }
     localStorage.setItem(timerKey(), JSON.stringify({mode:TimerState.mode, phase:TimerState.phase, pomoCount:TimerState.pomoCount,
@@ -7403,12 +7439,25 @@ function lbWeekMinutes(){   // only timer-verified minutes count, max 16h per da
   const m=Object.keys(per).reduce((t,k)=>t+Math.min(960,per[k]),0);
   return Math.max(0, Math.min(6720, Math.round(m)));
 }
-function lbMyName(){ return String(profileName()||'Student').trim().slice(0,30) || 'Student'; }
+function lbMyName(){ const n=String(profileName()||'Student').trim().slice(0,30); return n.length>=2?n:'Student'; }
 function lbFmt(m){ m=Math.round(m); const h=Math.floor(m/60), r=m%60; return h ? h+'h '+(r?r+'m':'') : r+'m'; }
+/* "Studying now": while the Study Timer runs (stopwatch, or a Pomodoro focus phase) a timestamp is shared with the leaderboard/group, refreshed every 2 minutes. */
+function liveNow(){ try{ return !!(TimerState&&TimerState.running&&(TimerState.mode==='stopwatch'||TimerState.phase==='study')); }catch(e){ return false; } }
+function liveStamp(){ return liveNow()?Date.now():0; }
+function isLive(r){ return r.id===fbUid ? liveNow() : (Number(r.live)||0) > Date.now()-270000; }
+function liveBadge(r){ return isLive(r)?'<span class="lb-live">Studying now</span>':''; }
+function liveCountHtml(rows){ const n=rows.filter(isLive).length; return n?`<div class="lb-livecnt">● ${n} studying now</div>`:''; }
+var _liveSent=null, _liveT=null;
+function liveSync(){
+  const on=liveNow();
+  if(on!==_liveSent){ _liveSent=on; if(fbDb&&fbUid&&(DATA.settings.lbOn||grpState())) lbPush(); else if(on) _liveSent=null; }
+  if(on&&!_liveT) _liveT=setInterval(()=>{ if(liveNow()){ if(fbDb&&fbUid&&(DATA.settings.lbOn||grpState())) lbPush(); } else liveSync(); },120000);
+  if(!on&&_liveT){ clearInterval(_liveT); _liveT=null; }
+}
 async function lbPush(){
   if(!fbDb||!fbUid) return;
   if(DATA.settings.lbOn){
-    try{ await fbDb.collection('leaderboard').doc(fbUid).set({name:lbMyName(), weekMinutes:lbWeekMinutes(), updated:Date.now(), week:lbWeekStart()}); }
+    try{ await fbDb.collection('leaderboard').doc(fbUid).set({name:lbMyName(), weekMinutes:lbWeekMinutes(), updated:Date.now(), week:lbWeekStart(), live:liveStamp()}); }
     catch(e){ console.error('Leaderboard update failed', e); }
   }
   await gbPush();
@@ -7427,8 +7476,9 @@ function grpState(){ const g=DATA&&DATA.settings&&DATA.settings.grp; return (g&&
 function grpGenCode(){ const C='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', a=new Uint32Array(6); crypto.getRandomValues(a); let o=''; for(let i=0;i<6;i++) o+=C[a[i]%C.length]; return o; }
 async function gbPush(){
   const g=grpState(); if(!g||!fbDb||!fbUid) return;
-  try{ await fbDb.collection('groups').doc(g.code).collection('members').doc(fbUid).set({name:lbMyName(), weekMinutes:lbWeekMinutes(), updated:Date.now()}); }
-  catch(e){ console.error('Group board update failed', e); }
+  window._gbPushErr=null;
+  try{ await fbDb.collection('groups').doc(g.code).collection('members').doc(fbUid).set({name:lbMyName(), weekMinutes:lbWeekMinutes(), updated:Date.now(), live:liveStamp()}); }
+  catch(e){ window._gbPushErr=(e&&e.code)||'error'; console.error('Group board update failed', e); }
   gbLegacyClean();
 }
 /* One-time: remove this user's entry from the old, publicly listable 'gboards' collection. */
@@ -7438,7 +7488,7 @@ async function gbRows(force){
   if(!force && _gbCache && _gbCache.code===g.code && Date.now()-_gbAt<120000) return _gbCache.rows;
   const snap=await fbDb.collection('groups').doc(g.code).collection('members').limit(100).get();
   const ws=new Date(lbWeekStart()+'T00:00:00').getTime(), rows=[];
-  snap.forEach(d=>{ const v=d.data(); if(Number(v.updated)>=ws) rows.push({id:d.id,name:v.name,m:Number(v.weekMinutes)||0}); });
+  snap.forEach(d=>{ const v=d.data(); if(Number(v.updated)>=ws) rows.push({id:d.id,name:v.name,m:Number(v.weekMinutes)||0,live:Number(v.live)||0}); });
   rows.sort((a,b)=>b.m-a.m); _gbCache={code:g.code,rows}; _gbAt=Date.now(); return rows;
 }
 async function gbSetGroup(code,name){ updateData(d=>{ d.settings.grp={code,name}; }); _gbCache=null; await gbPush(); }
@@ -7548,7 +7598,7 @@ async function renderGroupBoard(root){
   if(!g){
     root.innerHTML=`<div class="lb-card promo"><h3 style="font-size:19px">👥 Study with friends</h3><p>Create a private group for your friends or class. Only members see the ranking, and it resets every Monday.</p><button class="btn block" onclick="gbCreateModal()">Create a group</button></div>
      <div class="lb-card"><b>Have an invite code?</b><div style="display:flex;gap:8px;margin-top:10px"><input id="gbCode" maxlength="8" placeholder="Enter code" style="flex:1;min-width:0;text-transform:uppercase"><button class="btn" style="width:auto;margin:0" onclick="gbJoinCode()">Join</button></div></div>
-     <p class="lb-note">Members see each other's name and weekly study time recorded with the Study Timer.</p>`;
+     <p class="lb-note">Members see each other's name, weekly study time and whether the Study Timer is running.</p>`;
     return;
   }
   root.innerHTML=`<div class="lb-card"><div class="gs-h"><b>👥 ${esc(g.name)}</b><span>Code ${esc(g.code)}</span></div><div id="gbMe" class="muted">Loading your rank…</div><button class="btn block" style="margin-top:12px" onclick="gbInviteModal()">Invite friends</button></div>
@@ -7558,11 +7608,13 @@ async function renderGroupBoard(root){
   const box=document.getElementById('gbList'); if(!box) return;
   try{
     const rows=await gbRows(true);
-    const row=(r,i)=>`<div class="lb-row ${r.id===fbUid?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm">${esc(r.name||'Student')}${r.id===fbUid?' (you)':''}</span><span>${lbFmt(r.m)}</span></div>`;
+    const row=(r,i)=>`<div class="lb-row ${r.id===fbUid?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm">${esc(r.name||'Student')}${r.id===fbUid?' (you)':''}${liveBadge(r)}</span><span>${lbFmt(r.m)}</span></div>`;
     box.innerHTML=rows.length?rows.map(row).join(''):'<p class="muted" style="padding:10px 0">No one has studied yet this week. Be the first!</p>';
+    const lc=liveCountHtml(rows); if(lc){ const m0=document.getElementById('gbMe'); if(m0) m0.insertAdjacentHTML('afterend',lc); }
     const i=rows.findIndex(r=>r.id===fbUid), me=document.getElementById('gbMe');
+    if(me&&i<0&&window._gbPushErr) { me.innerHTML='Could not save your entry ('+esc(window._gbPushErr)+'). '+(window._gbPushErr==='permission-denied'?'Publish the updated Firestore rules.':'Check your connection.'); return; }
     if(me) me.innerHTML=i>=0?`<span style="font-size:26px;font-weight:800;color:var(--indigo)">#${i+1}</span> <span>of ${rows.length} · ${lbFmt(rows[i].m)}</span>${rows.length<3?'<div style="margin-top:6px">Invite more friends to make it competitive.</div>':''}`:'Start the Study Timer to appear in the group.';
-  }catch(e){ console.error(e); box.innerHTML='<p class="muted" style="padding:10px 0">Could not load the group. Check your connection.</p>'; }
+  }catch(e){ console.error(e); const pd=e&&e.code==='permission-denied'; box.innerHTML='<p class="muted" style="padding:10px 0">Could not load the group'+(pd?' (permission denied). The Firestore rules need to be updated and published.':'. Check your connection.')+'</p>'; }
 }
 async function renderBoard(){
   const root=view('board');
@@ -7722,12 +7774,11 @@ var _lbCache=null,_lbCacheAt=0;
 async function lbPeek(force){
   if(!fbDb||!fbUid) return [];
   if(!force && _lbCache && Date.now()-_lbCacheAt<180000) return _lbCache;
-  let snap;
-  try{ snap=await fbDb.collection('leaderboard').where('week','==',lbWeekStart()).orderBy('weekMinutes','desc').limit(50).get(); }
-  catch(e){ if(e&&e.code==='failed-precondition'){ snap=await fbDb.collection('leaderboard').orderBy('weekMinutes','desc').limit(50).get(); } else throw e; }   // failed-precondition = composite index not ready yet
+  // Equality filter on one field only, so Firestore needs no manual index. Sorting happens here.
+  const snap=await fbDb.collection('leaderboard').where('week','==',lbWeekStart()).limit(150).get();
   const ws=new Date(lbWeekStart()+'T00:00:00').getTime(), rows=[];
-  snap.forEach(d=>{ const v=d.data(); if(Number(v.updated)>=ws) rows.push({id:d.id,name:v.name,m:Number(v.weekMinutes)||0}); });
-  rows.sort((a,b)=>b.m-a.m); _lbCache=rows; _lbCacheAt=Date.now(); return rows;
+  snap.forEach(d=>{ const v=d.data(); if(Number(v.updated)>=ws) rows.push({id:d.id,name:v.name,m:Number(v.weekMinutes)||0,live:Number(v.live)||0}); });
+  rows.sort((a,b)=>b.m-a.m); rows.splice(50); _lbCache=rows; _lbCacheAt=Date.now(); return rows;
 }
 function lbMyRank(rows){
   const i=rows.findIndex(r=>r.id===fbUid); if(i<0) return null;
@@ -7820,11 +7871,12 @@ async function renderBoardGlobal(root){
   const box=$('#lbList'); if(!box) return;
   try{
     const rows=await lbPeek(on);
-    const row=(r,i)=>`<div class="lb-row ${r.id===fbUid?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm">${esc(r.name||'Student')}${r.id===fbUid?' (you)':''}</span><span>${lbFmt(r.m)}</span></div>`;
+    const row=(r,i)=>`<div class="lb-row ${r.id===fbUid?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm">${esc(r.name||'Student')}${r.id===fbUid?' (you)':''}${liveBadge(r)}</span><span>${lbFmt(r.m)}</span></div>`;
     if(!rows.length){ box.innerHTML='<p class="muted" style="padding:10px 0">Nobody has studied yet this week. Be the first!</p>'; }
     else if(on) box.innerHTML=rows.map(row).join('');
     else box.innerHTML=rows.slice(0,3).map(row).join('')+(rows.length>3?`<div class="lb-blur">${rows.slice(3,8).map((r,i)=>row(r,i+3)).join('')}</div><div class="lb-lock"><b>Join to see all ${rows.length} ranks and where you stand</b><button class="btn block" style="margin-top:10px" onclick="lbJoinFlow()">Join leaderboard</button></div>`:'');
     const me=document.getElementById('lbMe');
+    if(me&&on){ const lc=liveCountHtml(rows); if(lc) me.insertAdjacentHTML('afterend',lc); }
     if(me){ const r=lbMyRank(rows); me.innerHTML=r?`<span style="font-size:26px;font-weight:800;color:var(--indigo)">#${r.rank}</span> <span>of ${r.total} · ${lbFmt(r.m)}</span>${r.gap?`<div style="margin-top:6px">Study <b>${lbFmt(r.gap)}</b> more with the timer to reach #${r.rank-1}</div>`:'<div style="margin-top:6px">You are #1 this week. Keep going!</div>'}<button class="btn block" style="margin-top:12px" onclick="switchView('timer')">Start timer</button>`:'Start the Study Timer to appear on the board.'; }
   }catch(e){ console.error(e); box.innerHTML='<p class="muted" style="padding:10px 0">Could not load the leaderboard. Check your connection.</p>'; }
 }

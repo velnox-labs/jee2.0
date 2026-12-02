@@ -1,7 +1,13 @@
 {
+ "id": "app.html",
  "name": "JEE Tracker",
  "short_name": "JEE Tracker",
  "description": "Track your JEE Main & Advanced preparation: syllabus, mock tests, revision and study sessions.",
+ "lang": "en-IN",
+ "categories": [
+  "education",
+  "productivity"
+ ],
  "start_url": "app.html",
  "scope": "./",
  "display": "standalone",
