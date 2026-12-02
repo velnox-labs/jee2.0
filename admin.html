@@ -110,6 +110,17 @@ th{color:var(--ink-soft);font-weight:600;font-size:12px}tr:last-child td{border-
 details{border-top:1px solid var(--line);padding:8px 0}details:first-of-type{border-top:0}
 summary{cursor:pointer;font-weight:600;padding:4px 0;list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 summary::-webkit-details-marker{display:none}summary:before{content:"▸";color:var(--ink-soft)}details[open]>summary:before{content:"▾"}
+details.card.sec{border-top:1px solid var(--line);padding:0;overflow:hidden}
+details.card.sec>summary{padding:15px 16px;font-size:16px;font-weight:700;user-select:none}
+details.card.sec>summary:hover{background:var(--paper-2)}
+details.card.sec>summary small{font-size:12px;font-weight:500;color:var(--ink-soft)}
+details.card.sec[open]>summary{border-bottom:1px solid var(--line)}
+details.card.sec>.sec-body{padding:14px 16px 16px}
+.st.sel{border-color:var(--accent);box-shadow:0 0 0 2px rgba(var(--accent-rgb),.22)}
+.st .chk{width:18px;height:18px;accent-color:var(--accent);cursor:pointer;flex:0 0 auto;margin:0}
+.pill-btn{border:1px solid var(--line);background:var(--paper-2);color:var(--ink-soft);border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer}
+.pill-btn.on{background:var(--green-tint);color:var(--green);border-color:transparent}
+.bulk{background:var(--accent-tint);border:1px solid var(--accent);border-radius:18px;padding:10px 14px;margin-bottom:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
 /* notices */
 .msg{padding:9px 12px;border-radius:16px;margin:6px 0;max-width:85%;background:var(--paper-2)}
@@ -133,7 +144,7 @@ summary::-webkit-details-marker{display:none}summary:before{content:"▸";color:
 <button class="p" id="go" style="width:100%">Sign in</button><p id="le" style="color:var(--red);margin:10px 0 0"></p></div></div>
 
 <div id="app" hidden>
-<header><div class="hrow"><h1>JEE <b>Tracker</b><em>Admin</em></h1><span class="sp"></span><button class="ib" id="lk">Look</button><button class="ib" id="out">Sign out</button></div><nav id="nav"></nav></header>
+<header><div class="hrow"><h1>JEE <b>Tracker</b><em>Admin</em></h1><span class="sp"></span><button class="ib" id="rf">Refresh</button><button class="ib" id="lk">Look</button><button class="ib" id="out">Sign out</button></div><nav id="nav"></nav></header>
 <main id="v"></main></div>
 <div id="md"><form id="mf"></form></div><div id="toast"></div>
 
@@ -188,7 +199,7 @@ const ADMINS=['jeettracker@gmail.com'];
 firebase.initializeApp(CFG);const auth=firebase.auth(),db=firebase.firestore();
 
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const S={users:{},lb:[],groups:[],notices:[],tab:'students',open:null,q:'',sort:'week',flt:'all'};
+const S={users:{},lb:[],groups:[],notices:[],tab:'overview',open:null,q:'',sort:'week',flt:'all',nflt:'all',sel:new Set()};
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
 const dur=m=>{m=Math.round(+m||0);return Math.floor(m/60)+'h '+pad(m%60)+'m'};
@@ -201,7 +212,7 @@ function weekStart(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 
 function ask(title,fields,ok='Save'){return new Promise(res=>{const f=$('#mf');
- f.innerHTML=`<h3 style="margin:0 0 6px">${esc(title)}</h3>`+fields.map((x,i)=>`<label for="f${i}">${esc(x.l)}</label>`+(x.t==='area'?`<textarea id="f${i}" rows="4"></textarea>`:x.o?`<select id="f${i}">${x.o.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`:`<input id="f${i}" type="${x.t||'text'}">`)).join('')+
+ f.innerHTML=`<h3 style="margin:0 0 6px">${esc(title)}</h3>`+fields.map((x,i)=>`<label for="f${i}">${esc(x.l)}</label>`+(x.t==='area'?`<textarea id="f${i}" rows="4"></textarea>`:x.o?`<select id="f${i}">${x.o.map(o=>typeof o==='object'?`<option value="${esc(o.v)}">${esc(o.l)}</option>`:`<option>${esc(o)}</option>`).join('')}</select>`:`<input id="f${i}" type="${x.t||'text'}">`)).join('')+
  `<div class="row" style="margin-top:16px"><span class="sp"></span><button type="button" id="x">Cancel</button><button class="p">${ok}</button></div>`;
  fields.forEach((x,i)=>{if(x.v!=null)f['f'+i].value=x.v});$('#md').style.display='flex';
  const end=v=>{$('#md').style.display='none';res(v)};$('#x').onclick=()=>end(null);
@@ -218,6 +229,42 @@ const del=(uid,coll,id)=>mutate(uid,d=>{const now=Date.now();d.deleted=d.deleted
  d[coll]=(d[coll]||[]).filter(x=>x.id!==id);d.deleted[coll+':'+id]=now});
 const add=(uid,coll,o)=>mutate(uid,d=>{(d[coll]=d[coll]||[]).push(Object.assign({id:'a'+rid(),_u:Date.now()},o))});
 const nm=(u,d)=>(d.settings&&d.settings.studentName)||'Student '+u.slice(0,5);
+function setSet(d,k,v){d.settings=d.settings||{};d.settingsU=d.settingsU||{};d.settings[k]=v;d.settingsU[k]=Date.now()}
+function lbTimerMins(d){const w=weekStart(),t=ymd(new Date()),per={};(d.studySessions||[]).forEach(x=>{if(x.src==='timer'&&x.date>=w&&x.date<=t)per[x.date]=(per[x.date]||0)+(+x.minutes||0)});return Math.max(0,Math.min(6720,Math.round(Object.values(per).reduce((a,m)=>a+Math.min(960,m),0))))}
+function studentOpts(filterFn){return Object.entries(S.users).filter(([u,d])=>!filterFn||filterFn(u,d)).map(([u,d])=>({v:u,l:`${nm(u,d)} (${u.slice(0,6)})`})).sort((a,b)=>a.l.localeCompare(b.l))}
+async function forceToBoard(uid,customMins){const d=S.users[uid];if(!d)return;const w=weekStart();
+ const mins=customMins!=null?Math.max(0,+customMins||0):lbTimerMins(d);
+ await mutate(uid,x=>setSet(x,'lbOn',true));
+ await db.collection('leaderboard').doc(uid).set({name:nm(uid,d).slice(0,30),weekMinutes:mins,updated:Date.now(),week:w,live:0})}
+async function dropFromBoard(uid){await db.collection('leaderboard').doc(uid).delete().catch(()=>{});
+ if(S.users[uid])await mutate(uid,x=>setSet(x,'lbOn',false)).catch(()=>{})}
+async function syncGroupTotals(gid){const w=weekStart(),ws=new Date(w+'T00:00:00').getTime();
+ const rem=await db.collection('groups').doc(gid).collection('members').get(),act=rem.docs.map(x=>x.data()).filter(x=>Number(x.updated)>=ws);
+ await db.collection('groups').doc(gid).update({memberCount:act.length,weekTotal:act.reduce((a,x)=>a+(+x.weekMinutes||0),0),weekOf:w,totalAt:Date.now()}).catch(()=>{})}
+async function addUserToGroup(uid,gid,customMins){const d=S.users[uid],g=S.groups.find(x=>x.id===gid);if(!d||!g)return;
+ const oldGrp=d.settings&&d.settings.grp;
+ if(oldGrp&&oldGrp.code&&oldGrp.code!==gid){await db.collection('groups').doc(oldGrp.code).collection('members').doc(uid).delete().catch(()=>{});await syncGroupTotals(oldGrp.code)}
+ const mins=customMins!=null?Math.max(0,+customMins||0):lbTimerMins(d);
+ await db.collection('groups').doc(gid).collection('members').doc(uid).set({name:nm(uid,d).slice(0,30),weekMinutes:mins,updated:Date.now(),live:0});
+ await mutate(uid,x=>setSet(x,'grp',{code:gid,name:g.name}));
+ await syncGroupTotals(gid)}
+async function removeUserFromGroup(uid,gid){await db.collection('groups').doc(gid).collection('members').doc(uid).delete().catch(()=>{});
+ if(S.users[uid]&&S.users[uid].settings&&S.users[uid].settings.grp&&S.users[uid].settings.grp.code===gid)await mutate(uid,x=>setSet(x,'grp',null)).catch(()=>{});
+ await syncGroupTotals(gid)}
+function exportStudentsCsv(){const rows=[['UID','Name','Target Exam','Today (min)','Week (min)','Total (min)','Streak (days)','Best Streak','Syllabus Done','Total Chapters','Tests','On Leaderboard','Group','Last Active']];
+ Object.entries(S.users).forEach(([u,d])=>{const s=sum(d),chs=d.chapters||[],dn=chs.filter(c=>c.status==='Completed'||c.status==='Revised').length,se=d.settings||{};
+  rows.push([u,nm(u,d),se.targetExam||'',Math.round(s.td),Math.round(s.wk),Math.round(s.tot),s.st,s.best,dn,chs.length,(d.tests||[]).length,se.lbOn?'Yes':'No',(se.grp&&se.grp.name)||'',s.last||''])});
+ const csv=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='jee-students-'+ymd(new Date())+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function exportStudentJson(uid){const d=S.users[uid];if(!d)return;const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));
+ a.download=`student-${nm(uid,d).replace(/[^a-z0-9]+/gi,'_').toLowerCase()}-${ymd(new Date())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function importStudentJson(uid){const inp=document.createElement('input');inp.type='file';inp.accept='application/json,.json';
+ inp.onchange=async()=>{const f=inp.files[0];if(!f)return;try{const parsed=JSON.parse(await f.text());
+  if(!parsed||typeof parsed!=='object'||!Array.isArray(parsed.chapters)){toast('Invalid student backup JSON');return}
+  if(!await sure('Overwrite this student’s Firestore document with the uploaded JSON backup?'))return;
+  parsed.updatedAt=Date.now();parsed.rev=rid();
+  await db.collection('users').doc(uid).set(parsed);S.users[uid]=parsed;toast('Student backup restored');render()}catch(e){toast('Import failed: '+e.message)}};inp.click()}
 
 /* ===== Per-student numbers ===== */
 const COLLEGES={mnnit:'MNNIT Allahabad (CSE)',iiita:'IIIT Allahabad (CSE)',iiitl:'IIIT Lucknow (CSE)',hbtu:'HBTU Kanpur (CSE)',ietl:'IET Lucknow (CSE)',mmmut:'MMMUT Gorakhpur (CSE)'};
@@ -247,34 +294,81 @@ function bars(vals,labels,target){const mx=Math.max(...vals,target||0,1);
 async function load(){const[u,l,g]=await Promise.all([db.collection('users').limit(500).get(),db.collection('leaderboard').limit(500).get(),db.collection('groups').limit(200).get()]);
  S.users={};u.forEach(x=>S.users[x.id]=x.data());S.lb=l.docs.map(x=>({id:x.id,...x.data()}));S.groups=g.docs.map(x=>({id:x.id,...x.data()}))}
 const unread=()=>S.notices.filter(n=>!n.aRead).length;
-function nav(){const t=[['students','Students'],['groups','Groups'],['board','Leaderboard'],['notices','Notices']];
+function nav(){const t=[['overview','Overview'],['students','Students'],['groups','Groups'],['board','Leaderboard'],['notices','Notices']];
  $('#nav').innerHTML=t.map(([k,l])=>`<button data-k="${k}" class="${S.tab===k&&!S.open?'on':''}">${l}${k==='notices'&&unread()?`<i>${unread()}</i>`:''}</button>`).join('')}
 $('#nav').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k){S.tab=k;S.open=null;render();scrollTo(0,0)}};
-function render(){nav();const v=$('#v');if(S.open)return student(v);({students:students,groups:groups,board:board,notices:notices})[S.tab](v)}
+function render(){nav();const v=$('#v');if(S.open)return student(v);({overview:overview,students:students,groups:groups,board:board,notices:notices})[S.tab](v)}
+
+/* ===== Overview dashboard ===== */
+function overview(v){const all=Object.entries(S.users).map(([u,d])=>({u,d,n:nm(u,d),s:sum(d)}));
+ const t0=ymd(new Date()),actT=all.filter(r=>r.s.idle===0).length,actW=all.filter(r=>r.s.wk>0).length,inact=all.filter(r=>r.s.idle===null||r.s.idle>=3);
+ const wkMins=all.reduce((a,r)=>a+r.s.wk,0),totTests=all.reduce((a,r)=>a+(r.d.tests||[]).length,0);
+ const totQ=all.reduce((a,r)=>a+(r.d.practiceSessions||[]).reduce((x,p)=>x+(+p.attempted||0),0),0);
+ const totOverRev=all.reduce((a,r)=>a+(r.d.revisions||[]).filter(x=>!x.completed&&x.dueDate<t0).length,0);
+ const avgSyl=all.length?Math.round(all.reduce((a,r)=>{const c=r.d.chapters||[];return a+pct(c.filter(x=>x.status==='Completed'||x.status==='Revised').length,c.length)},0)/all.length):0;
+ const d14=Array.from({length:14},(_,i)=>dayAgo(13-i)),v14=d14.map(dt=>all.reduce((a,r)=>a+minsOn(r.d,dt),0));
+ const bySub={};all.forEach(r=>allStudy(r.d).forEach(x=>{const k=x.subject||'Other';bySub[k]=(bySub[k]||0)+(+x.minutes||0)}));
+ const totSub=Object.values(bySub).reduce((a,b)=>a+b,0)||1;
+ const top5=all.slice().sort((a,b)=>b.s.wk-a.s.wk).slice(0,5);
+ const needHelp=all.map(r=>({...r,over:(r.d.revisions||[]).filter(x=>!x.completed&&x.dueDate<t0).length})).filter(r=>r.s.idle===null||r.s.idle>=3||r.over>=5).sort((a,b)=>(b.s.idle??999)-(a.s.idle??999)||b.over-a.over).slice(0,8);
+ v.innerHTML=`<div class="hero"><h2>Platform Overview</h2><p>Live pulse across ${all.length} students, ${S.groups.length} groups, and ${S.lb.filter(x=>x.week===weekStart()).length} ranked this week.</p>
+  <div class="chips"><span>${actT} active today</span><span>${actW} active this week</span><span>${inact.length} inactive 3d+</span><span>${unread()} unread notices</span></div></div>
+ <div class="card"><div class="tiles">
+  <div class="tile"><b>${dur(wkMins)}</b><span>Studied this week</span><small>across all students</small></div>
+  <div class="tile"><b>${avgSyl}%</b><span>Avg syllabus</span><small>completed + revised</small></div>
+  <div class="tile"><b>${totTests}</b><span>Mock tests</span><small>all time</small></div>
+  <div class="tile"><b>${totQ}</b><span>Questions</span><small>practice logged</small></div>
+  <div class="tile"><b>${totOverRev}</b><span>Overdue revisions</span><small>platform-wide</small></div>
+  <div class="tile"><b>${S.groups.length}</b><span>Study groups</span><small>${all.filter(r=>r.d.settings&&r.d.settings.grp).length} in groups</small></div>
+ </div></div>
+ <div class="card"><h3>Platform study time (last 14 days)<small>${dur(v14.reduce((a,b)=>a+b,0))} total</small></h3>${bars(v14,d14.map(x=>x.slice(8)),0)}</div>
+ <div class="card"><h3>Subject distribution<small>all students · all time</small></h3>${Object.entries(bySub).sort((a,b)=>b[1]-a[1]).map(([k,m])=>`<div style="margin:0 0 10px"><div class="row"><b class="sp">${esc(k)}</b><span class="mut">${dur(m)} · ${pct(m,totSub)}%</span></div><div class="bar"><i style="width:${pct(m,totSub)}%;background:${SUBC[k]||'var(--accent)'}"></i></div></div>`).join('')||'<p class="mut" style="margin:0">No study data yet.</p>'}</div>
+ <div class="card"><h3>Top 5 this week</h3>${tbl(['#','Student','Week','Today','Streak'],top5.map((r,i)=>`<tr><td>${i+1}</td><td><a href="#" data-o="${r.u}" style="color:var(--accent-ink);font-weight:600">${esc(r.n)}</a></td><td><b>${dur(r.s.wk)}</b></td><td>${dur(r.s.td)}</td><td>${r.s.st}d</td></tr>`))}</div>
+ <div class="card"><div class="row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">Needs attention<small>inactive 3d+ or 5+ overdue revisions</small></h3>${needHelp.length?'<button class="s p" id="ovNudge">Notice all</button>':''}</div>
+  ${tbl(['Student','Activity','Overdue rev',''],needHelp.map(r=>{const[l,c]=stState(r.s);return `<tr><td><a href="#" data-o="${r.u}" style="color:var(--accent-ink);font-weight:600">${esc(r.n)}</a></td><td><span class="badge ${c}">${l}</span></td><td>${r.over}</td><td><button class="s" data-n1="${r.u}">Notice</button></td></tr>`}))}</div>`;
+ v.querySelectorAll('[data-o]').forEach(a=>a.onclick=e=>{e.preventDefault();S.open=a.dataset.o;render();scrollTo(0,0)});
+ v.querySelectorAll('[data-n1]').forEach(b=>b.onclick=()=>sendNotice([b.dataset.n1]));
+ if($('#ovNudge'))$('#ovNudge').onclick=()=>sendNotice(needHelp.map(r=>r.u))}
 
 /* ===== Students list ===== */
 function students(v){const q=S.q.toLowerCase(),all=Object.entries(S.users).map(([u,d])=>({u,d,n:nm(u,d),s:sum(d)}));
  const act=all.filter(r=>r.s.idle===0).length,inact=all.filter(r=>r.s.idle===null||r.s.idle>=3).length;
  const wk=all.reduce((a,r)=>a+r.s.wk,0),avgSt=all.length?Math.round(all.reduce((a,r)=>a+r.s.st,0)/all.length*10)/10:0;
  const keyf={week:r=>-r.s.wk,today:r=>-r.s.td,total:r=>-r.s.tot,streak:r=>-r.s.st,recent:r=>r.s.idle===null?9999:r.s.idle,name:r=>r.n.toLowerCase()}[S.sort];
- let rows=all.filter(r=>!q||r.n.toLowerCase().includes(q)||r.u.toLowerCase().includes(q));
- if(S.flt==='active')rows=rows.filter(r=>r.s.idle===0);if(S.flt==='inactive')rows=rows.filter(r=>r.s.idle===null||r.s.idle>=3);
+ let rows=all.filter(r=>!q||r.n.toLowerCase().includes(q)||r.u.toLowerCase().includes(q)||(r.d.settings?.grp?.name||'').toLowerCase().includes(q));
+ if(S.flt==='active')rows=rows.filter(r=>r.s.idle===0);
+ else if(S.flt==='inactive')rows=rows.filter(r=>r.s.idle===null||r.s.idle>=3);
+ else if(S.flt==='lb')rows=rows.filter(r=>r.d.settings&&r.d.settings.lbOn);
+ else if(S.flt==='grp')rows=rows.filter(r=>r.d.settings&&r.d.settings.grp&&r.d.settings.grp.code);
+ else if(S.flt==='nogrp')rows=rows.filter(r=>!(r.d.settings&&r.d.settings.grp&&r.d.settings.grp.code));
  rows.sort((a,b)=>{const x=keyf(a),y=keyf(b);return x<y?-1:x>y?1:0});
  const maxw=Math.max(...rows.flatMap(r=>r.s.d7),1);
- v.innerHTML=`<div class="hero"><h2>${all.length} students</h2><p>Live from your students’ apps. Tap a student for the full picture.</p><div class="chips"><span>${act} active today</span><span>${inact} inactive 3d+</span><span>${dur(wk)} this week</span><span>Avg streak ${avgSt}d</span></div></div>
- <div class="card"><div class="row"><div class="sp" style="min-width:180px"><input id="q" placeholder="Search name or ID" value="${esc(S.q)}"></div>
+ const selCount=[...S.sel].filter(u=>S.users[u]).length;
+ v.innerHTML=`<div class="hero"><h2>${all.length} students</h2><p>Live from your students’ apps. Tap a student for the full picture or tick boxes for bulk actions.</p><div class="chips"><span>${act} active today</span><span>${inact} inactive 3d+</span><span>${dur(wk)} this week</span><span>Avg streak ${avgSt}d</span></div></div>
+ <div class="card"><div class="row"><div class="sp" style="min-width:180px"><input id="q" placeholder="Search name, ID, or group" value="${esc(S.q)}"></div>
  <select id="so">${[['week','Sort: this week'],['today','Sort: today'],['total','Sort: total'],['streak','Sort: streak'],['recent','Sort: last active'],['name','Sort: name']].map(([k,l])=>`<option value="${k}"${S.sort===k?' selected':''}>${l}</option>`).join('')}</select></div>
- <div class="row" style="margin-top:10px"><div class="seg" id="fl">${[['all','All'],['active','Active today'],['inactive','Inactive']].map(([k,l])=>`<button data-f="${k}" class="${S.flt===k?'on':''}">${l}</button>`).join('')}</div><span class="sp"></span>
- <button class="s" id="bi">Notice to inactive</button><button class="s p" id="bc">Notice to all</button></div></div>
- <div class="stl">${rows.map(r=>{const[l,c]=stState(r.s);return `<div class="st" data-u="${r.u}"><div class="top"><div class="av">${esc(r.n.trim().charAt(0).toUpperCase()||'S')}</div><div class="sp"><b>${esc(r.n)}</b><br><span class="mut" style="font-size:12px">${esc(r.d.settings?.targetExam||'—')} · ${r.u.slice(0,6)}</span></div><span class="badge ${c}">${l}</span></div>
+ <div class="row" style="margin-top:10px"><div class="seg" id="fl">${[['all','All'],['active','Active today'],['inactive','Inactive'],['lb','Leaderboard'],['grp','In group'],['nogrp','No group']].map(([k,l])=>`<button data-f="${k}" class="${S.flt===k?'on':''}">${l}</button>`).join('')}</div><span class="sp"></span>
+ <button class="s" id="selAll">${rows.length&&rows.every(r=>S.sel.has(r.u))?'Unselect shown':'Select shown'}</button><button class="s" id="ex">Export CSV</button><button class="s" id="bi">Notice inactive</button><button class="s p" id="bc">Notice all</button></div></div>
+ ${selCount?`<div class="bulk"><b>${selCount} selected</b><span class="sp"></span><button class="s p" id="bkNotice">Send notice</button><button class="s" id="bkLb">Force-add to leaderboard</button><button class="s" id="bkGrp">Add to group</button><button class="s" id="bkClr">Clear</button></div>`:''}
+ <div class="stl">${rows.map(r=>{const[l,c]=stState(r.s),se=r.d.settings||{},ck=S.sel.has(r.u);return `<div class="st${ck?' sel':''}" data-u="${r.u}"><div class="top"><input type="checkbox" class="chk" data-ck="${r.u}"${ck?' checked':''}><div class="av">${esc(r.n.trim().charAt(0).toUpperCase()||'S')}</div><div class="sp"><b>${esc(r.n)}</b><br><span class="mut" style="font-size:12px">${esc(se.targetExam||'—')}${se.grp?.name?' · '+esc(se.grp.name):''}${se.lbOn?' · 🏆':''}</span></div><span class="badge ${c}">${l}</span></div>
  <div class="mini">${r.s.d7.map(m=>`<i class="${m?'':'z'}" style="height:${Math.max(m/maxw*100,8)}%"></i>`).join('')}</div>
  <div class="nums"><div><b>${dur(r.s.td)}</b><span>Today</span></div><div><b>${dur(r.s.wk)}</b><span>Week</span></div><div><b>${dur(r.s.tot)}</b><span>Total</span></div><div><b>${r.s.st}d</b><span>Streak</span></div></div></div>`}).join('')||'<div class="card mut">No students match.</div>'}</div>`;
  $('#q').oninput=e=>{S.q=e.target.value;const p=e.target.selectionStart;students(v);$('#q').focus();$('#q').setSelectionRange(p,p)};
  $('#so').onchange=e=>{S.sort=e.target.value;students(v)};
  v.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.flt=b.dataset.f;students(v)});
- v.querySelectorAll('.st').forEach(r=>r.onclick=()=>{S.open=r.dataset.u;render();scrollTo(0,0)});
+ v.querySelectorAll('[data-ck]').forEach(c=>c.onclick=e=>{e.stopPropagation();const u=c.dataset.ck;if(c.checked)S.sel.add(u);else S.sel.delete(u);students(v)});
+ v.querySelectorAll('.st').forEach(r=>r.onclick=e=>{if(e.target.matches('input'))return;S.open=r.dataset.u;render();scrollTo(0,0)});
+ $('#selAll').onclick=()=>{const allSel=rows.length&&rows.every(r=>S.sel.has(r.u));rows.forEach(r=>allSel?S.sel.delete(r.u):S.sel.add(r.u));students(v)};
+ $('#ex').onclick=exportStudentsCsv;
  $('#bc').onclick=()=>sendNotice(Object.keys(S.users));
- $('#bi').onclick=()=>sendNotice(all.filter(r=>r.s.idle===null||r.s.idle>=3).map(r=>r.u))}
+ $('#bi').onclick=()=>sendNotice(all.filter(r=>r.s.idle===null||r.s.idle>=3).map(r=>r.u));
+ if($('#bkClr'))$('#bkClr').onclick=()=>{S.sel.clear();students(v)};
+ if($('#bkNotice'))$('#bkNotice').onclick=()=>sendNotice([...S.sel].filter(u=>S.users[u]));
+ if($('#bkLb'))$('#bkLb').onclick=async()=>{const ids=[...S.sel].filter(u=>S.users[u]);if(!await sure(`Force-add ${ids.length} selected students to this week’s leaderboard?`))return;
+  try{for(const u of ids)await forceToBoard(u,null);S.sel.clear();await load();toast(`Added ${ids.length} students to leaderboard`);render()}catch(e){toast('Failed: '+e.message)}};
+ if($('#bkGrp'))$('#bkGrp').onclick=async()=>{if(!S.groups.length){toast('Create a group first in Groups tab');return}
+  const ids=[...S.sel].filter(u=>S.users[u]);const r=await ask(`Add ${ids.length} students to group`,[{l:'Select group',o:S.groups.map(g=>({v:g.id,l:`${g.name} (${g.id})`}))}],'Add all');
+  if(r&&r[0]){try{for(const u of ids)await addUserToGroup(u,r[0],null);S.sel.clear();await load();toast(`Added ${ids.length} students to group`);render()}catch(e){toast('Failed: '+e.message)}}}}
 
 async function sendNotice(uids){if(!uids.length){toast('No students selected');return}
  const r=await ask(uids.length>1?`Notice to ${uids.length} students`:'Send notice',[{l:'Title'},{l:'Message',t:'area'}],'Send');if(!r||!r[1])return;
@@ -302,28 +396,61 @@ function student(v){const u=S.open,d=S.users[u];if(!d){S.open=null;return render
  /* revisions */
  const open=rv.filter(r=>!r.completed).sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')),over=open.filter(r=>r.dueDate<t0).length,dueT=open.filter(r=>r.dueDate===t0).length;
  const fld=x=>Object.entries(x).filter(([k,v])=>!['id','_u'].includes(k)&&v!==''&&v!=null&&typeof v!=='object').map(([k,v])=>`<span class="mut">${esc(k)}</span> ${esc(v)}`).join(' · ');
+ const lbRow=S.lb.find(x=>x.id===u&&x.week===weekStart()),onLb=!!(se.lbOn||lbRow),curGrp=se.grp&&se.grp.code?se.grp:null;
  v.innerHTML=`<div class="row" style="margin-bottom:12px"><button id="bk">← All students</button><span class="sp"></span><button id="nt" class="p">Send notice</button><button id="rn">Rename</button><button id="dl" class="d">Delete</button></div>
  <div class="hero"><div class="row" style="flex-wrap:nowrap"><div class="av" style="background:rgba(255,255,255,.2);width:52px;height:52px;flex-basis:52px;font-size:20px">${esc(nm(u,d).trim().charAt(0).toUpperCase()||'S')}</div><div class="sp"><h2>${esc(nm(u,d))}</h2><p>${esc(se.targetExam||'—')} · ID ${u}</p></div></div>
- <div class="chips"><span>${stl}</span><span>Last active ${s.last||'never'}</span><span>${s.n} sessions</span>${g?`<span>Goal: ${esc(GOAL_LABELS[g.type]||g.type)} ${esc(g.value)}</span>`:''}${d.updatedAt?`<span>Synced ${new Date(d.updatedAt).toLocaleString()}</span>`:''}</div></div>
+ <div class="chips"><span>${stl}</span><span>Last active ${s.last||'never'}</span><span>${s.n} sessions</span><span>${onLb?'On leaderboard':'Not on leaderboard'}</span>${curGrp?`<span>Group: ${esc(curGrp.name||curGrp.code)}</span>`:''}${g?`<span>Goal: ${esc(GOAL_LABELS[g.type]||g.type)} ${esc(g.value)}</span>`:''}${d.updatedAt?`<span>Synced ${new Date(d.updatedAt).toLocaleString()}</span>`:''}</div></div>
+ <div class="card"><div class="row"><button class="s p" id="slb">${onLb?'Sync / Update leaderboard':'Force add to leaderboard'}</button>${onLb?'<button class="s d" id="srlb">Remove from leaderboard</button>':''}<button class="s" id="sgrp">${curGrp?'Change group':'Add to group'}</button>${curGrp?'<button class="s d" id="srgrp">Remove from group</button>':''}<button class="s" id="setg">Edit targets</button><button class="s" id="sgoal">Edit goal</button><button class="s" id="bjson">Backup JSON</button><button class="s" id="rjson">Restore JSON</button><span class="sp"></span><button class="s" id="expAll">Expand all</button></div></div>
  <div class="card"><div class="tiles"><div class="tile"><b>${dur(s.td)}</b><span>Today</span>${tgt?`<small>target ${dur(tgt)}</small>`:''}</div><div class="tile"><b>${dur(s.wk)}</b><span>This week</span></div><div class="tile"><b>${dur(s.tot)}</b><span>Total</span></div><div class="tile"><b>${s.st} days</b><span>Streak</span><small>best ${s.best}d</small></div>
  <div class="tile"><b>${pct(done,chs.length)}%</b><span>Syllabus done</span><small>${done}/${chs.length} chapters</small></div><div class="tile"><b>${tests.length}</b><span>Tests</span>${avgT!=null?`<small>avg ${avgT} · best ${bestT}</small>`:''}</div><div class="tile"><b>${pcw?pct(pc,pcw)+'%':'—'}</b><span>Practice accuracy</span><small>${pa} questions</small></div><div class="tile"><b>${over}</b><span>Revisions overdue</span><small>${dueT} due today</small></div></div></div>
- <div class="card"><h3>Last 14 days<small>${dur(sum14)} · ${act14} active days${tgt?` · target hit ${hit}×`:''}</small></h3>${bars(v14,d14.map(x=>x.slice(8)),tgt)}${tgt?'<p class="mut" style="margin:8px 0 0;font-size:12px">Dashed line = daily target ('+dur(tgt)+')</p>':''}</div>
- <div class="card"><h3>Time by subject<small>all time</small></h3>${Object.entries(bySub).sort((a,b)=>b[1]-a[1]).map(([k,m])=>`<div style="margin:0 0 10px"><div class="row"><b class="sp">${esc(k)}</b><span class="mut">${dur(m)} · ${pct(m,totSub)}%</span></div><div class="bar"><i style="width:${pct(m,totSub)}%;background:${SUBC[k]||'var(--accent)'}"></i></div></div>`).join('')||'<p class="mut" style="margin:0">No study time yet.</p>'}</div>
- <div class="card"><div class="row"><h3 class="sp">Syllabus progress<small>${done} done (${by['Revised']||0} revised) · ${prog} studying · ${(by['Not Started']||0)} not started</small></h3><button id="ac" class="s">Add chapter</button></div>
+ <details class="card sec"><summary><span class="sp">Last 14 days</span><small>${dur(sum14)} · ${act14} active days${tgt?` · target hit ${hit}×`:''}</small></summary><div class="sec-body">${bars(v14,d14.map(x=>x.slice(8)),tgt)}${tgt?'<p class="mut" style="margin:8px 0 0;font-size:12px">Dashed line = daily target ('+dur(tgt)+')</p>':''}</div></details>
+ <details class="card sec"><summary><span class="sp">Time by subject</span><small>all time · ${dur(s.tot)}</small></summary><div class="sec-body">${Object.entries(bySub).sort((a,b)=>b[1]-a[1]).map(([k,m])=>`<div style="margin:0 0 10px"><div class="row"><b class="sp">${esc(k)}</b><span class="mut">${dur(m)} · ${pct(m,totSub)}%</span></div><div class="bar"><i style="width:${pct(m,totSub)}%;background:${SUBC[k]||'var(--accent)'}"></i></div></div>`).join('')||'<p class="mut" style="margin:0">No study time yet.</p>'}</div></details>
+ <details class="card sec"><summary><span class="sp">Syllabus progress</span><small>${done}/${chs.length} done (${by['Revised']||0} rev) · ${prog} studying</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">${(by['Not Started']||0)} not started</span><span class="sp"></span><button id="ac" class="s">Add chapter</button></div>
  ${SUBS.map(sub=>{const L=chs.filter(c=>c.subject===sub).sort((a,b)=>(a.order||0)-(b.order||0)),dn=L.filter(c=>c.status==='Completed'||c.status==='Revised').length,ip=L.filter(c=>c.status==='Studying'||c.status==='In Progress').length;
   return `<details><summary><span style="min-width:96px">${sub}</span><span class="mut">${dn}/${L.length} done</span><span class="sp"></span><span class="bar" style="width:120px"><i style="width:${pct(dn,L.length)}%;background:var(--green)"></i><i style="width:${pct(ip,L.length)}%;background:var(--accent)"></i></span></summary>
-  ${tbl(['Chapter','Status','Done','Confidence',''],L.map(x=>{const cur=x.status==='In Progress'?'Studying':(x.status||'Not Started');return `<tr><td>${esc(x.name)}</td><td><select data-st="${x.id}">${['Not Started','Studying','Completed','Revised'].map(o=>`<option${o===cur?' selected':''}>${o}</option>`).join('')}</select></td><td style="white-space:nowrap">${x.notesDone?'<span class="badge g">Notes</span> ':''}${x.questionsDone?'<span class="badge g">Qs</span> ':''}${x.pyqsDone?'<span class="badge g">PYQ</span>':''}${!x.notesDone&&!x.questionsDone&&!x.pyqsDone?'<span class="mut">—</span>':''}</td><td>${esc(x.confidence||'—')}</td><td><button class="s d" data-d="chapters:${x.id}">Delete</button></td></tr>`}))}</details>`}).join('')}</div>
- <div class="card"><div class="row"><h3 class="sp">Tests<small>${avgP!=null?`avg percentile ${avgP}`:''}</small></h3><button id="at" class="s">Add test</button></div>${tbl(['Date','Test','Phy','Chem','Math','Total','%ile','Accuracy',''],tests.map(x=>{const att=(+x.correct||0)+(+x.wrong||0);return `<tr><td>${esc(x.date||'')}</td><td><b>${esc(x.name||'')}</b><br><span class="mut">${esc(x.type||'')}${x.timeTaken?' · '+x.timeTaken+' min':''}</span></td><td>${num(x.physics)}</td><td>${num(x.chemistry)}</td><td>${num(x.maths)}</td><td><b>${num(x.total)}</b></td><td>${num(x.percentile)}${x.percentileEstimated?'<span class="mut"> est</span>':''}</td><td>${att?pct(+x.correct||0,att)+'%':'—'}<br><span class="mut">${+x.correct||0}✓ ${+x.wrong||0}✗</span></td><td><button class="s d" data-d="tests:${x.id}">Delete</button></td></tr>`}))}</div>
- <div class="card"><h3>Practice<small>${pr.length} entries · ${dur(pt)}</small></h3>${pa?`<div class="tiles" style="margin-bottom:12px"><div class="tile"><b>${pa}</b><span>Attempted</span></div><div class="tile"><b style="color:var(--green)">${pc}</b><span>Correct</span></div><div class="tile"><b style="color:var(--red)">${pw}</b><span>Wrong</span></div><div class="tile"><b>${pcw?pct(pc,pcw)+'%':'—'}</b><span>Accuracy</span></div></div>`+Object.entries(pSub).map(([k,o])=>{const cw=o.c+o.w;return `<div style="margin:0 0 10px"><div class="row"><b class="sp">${esc(k)}</b><span class="mut">${o.c}/${cw||o.a} · ${cw?pct(o.c,cw)+'%':'—'}</span></div><div class="bar"><i style="width:${cw?pct(o.c,cw):0}%;background:${SUBC[k]||'var(--accent)'}"></i></div></div>`}).join(''):''}
- ${tbl(['Date','Subject / chapter','Att','Right','Wrong','Time',''],pr.slice(0,40).map(x=>`<tr><td>${esc(x.date||'')}</td><td>${esc(x.subject||'')}${x.chapter?' · '+esc(x.chapter):''}</td><td>${+x.attempted||0}</td><td>${+x.correct||0}</td><td>${+x.wrong||0}</td><td>${x.timeMinutes?x.timeMinutes+'m':'—'}</td><td><button class="s d" data-d="practiceSessions:${x.id}">Delete</button></td></tr>`))}</div>
- <div class="card"><h3>Revisions<small>${over} overdue · ${dueT} due today · ${rv.filter(r=>r.completed).length} completed</small></h3>${tbl(['Chapter','Round','Due','Status',''],open.slice(0,40).map(x=>`<tr><td>${esc(cn[x.chapterId]?cn[x.chapterId].name:(x.title||x.chapterId||'—'))}${cn[x.chapterId]?`<br><span class="mut">${esc(cn[x.chapterId].subject)}</span>`:''}</td><td>${x.round||'—'}</td><td>${esc(x.dueDate||'')}</td><td>${x.dueDate<t0?'<span class="badge r">Overdue</span>':x.dueDate===t0?'<span class="badge a">Today</span>':'<span class="badge">Upcoming</span>'}</td><td><button class="s d" data-d="revisions:${x.id}">Delete</button></td></tr>`))}</div>
- <div class="card"><div class="row"><h3 class="sp">Study sessions<small>latest 100</small></h3><button id="as" class="s">Add session</button></div>${tbl(['Date','From – to','Length','Subject / chapter','Type',''],ss.map(x=>`<tr><td>${esc(x.date)}</td><td>${x.start&&x.end?hm(x.start)+' – '+hm(x.end):'<span class="mut">not recorded</span>'}</td><td>${dur(x.minutes)}</td><td>${esc(x.subject||'—')}${x.chapter?' · '+esc(x.chapter):''}</td><td><span class="badge">${esc(x.type||'Study')}</span> <span class="mut">${esc(x.src||'')}</span></td><td><button class="s d" data-d="studySessions:${x.id}">Delete</button></td></tr>`))}</div>
- <div class="card"><h3>Profile and targets</h3><div class="kv">${[['Exam',se.targetExam],['JEE Main',se.jeeMainDate],['JEE Advanced',se.jeeAdvancedDate],['Daily study',se.dailyStudyHours!=null?se.dailyStudyHours+'h':null],['Daily questions',se.dailyQuestionTarget],['Daily revisions',se.dailyRevisionTarget],['Pomodoro',se.pomodoroMinutes?se.pomodoroMinutes+' / '+se.pomodoroBreak+' min':null],['Streak minimum',se.minStudyMinutesForStreak!=null?se.minStudyMinutesForStreak+' min':null],['Goal',g?(GOAL_LABELS[g.type]||g.type)+': '+g.value+(g.dream?' (dream '+g.dream+')':''):null],['Target college',se.targetCollegeId==='custom'?(se.customCollegeName||'Custom'):(COLLEGES[se.targetCollegeId]||se.targetCollegeId||null)],['App look',[se.theme,se.accent].filter(Boolean).join(' / ')],['Time blocks',(d.timeBlocks||[]).length]].map(([k,x])=>`<div><span>${k}</span><b>${esc(x==null||x===''?'—':x)}</b></div>`).join('')}</div></div>`;
+  ${tbl(['Chapter','Status','Done','Confidence',''],L.map(x=>{const cur=x.status==='In Progress'?'Studying':(x.status||'Not Started');return `<tr><td>${esc(x.name)}</td><td><select data-st="${x.id}">${['Not Started','Studying','Completed','Revised'].map(o=>`<option${o===cur?' selected':''}>${o}</option>`).join('')}</select></td><td style="white-space:nowrap"><button type="button" class="pill-btn${x.notesDone?' on':''}" data-ckf="${x.id}:notesDone">Notes</button> <button type="button" class="pill-btn${x.questionsDone?' on':''}" data-ckf="${x.id}:questionsDone">Qs</button> <button type="button" class="pill-btn${x.pyqsDone?' on':''}" data-ckf="${x.id}:pyqsDone">PYQ</button></td><td>${esc(x.confidence||'—')}</td><td><button class="s d" data-d="chapters:${x.id}">Delete</button></td></tr>`}))}</details>`}).join('')}</div></details>
+ <details class="card sec"><summary><span class="sp">Tests</span><small>${tests.length} tests${avgP!=null?` · avg %ile ${avgP}`:''}</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">${avgT!=null?`Avg ${avgT} · Best ${bestT}`:'No tests yet'}</span><span class="sp"></span><button id="at" class="s">Add test</button></div>${tbl(['Date','Test','Phy','Chem','Math','Total','%ile','Accuracy',''],tests.map(x=>{const att=(+x.correct||0)+(+x.wrong||0);return `<tr><td>${esc(x.date||'')}</td><td><b>${esc(x.name||'')}</b><br><span class="mut">${esc(x.type||'')}${x.timeTaken?' · '+x.timeTaken+' min':''}</span></td><td>${num(x.physics)}</td><td>${num(x.chemistry)}</td><td>${num(x.maths)}</td><td><b>${num(x.total)}</b></td><td>${num(x.percentile)}${x.percentileEstimated?'<span class="mut"> est</span>':''}</td><td>${att?pct(+x.correct||0,att)+'%':'—'}<br><span class="mut">${+x.correct||0}✓ ${+x.wrong||0}✗</span></td><td><button class="s d" data-d="tests:${x.id}">Delete</button></td></tr>`}))}</div></details>
+ <details class="card sec"><summary><span class="sp">Practice</span><small>${pr.length} entries · ${pa} Qs · ${dur(pt)}</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">Question practice log</span><span class="sp"></span><button id="ap" class="s">Add practice</button></div>${pa?`<div class="tiles" style="margin-bottom:12px"><div class="tile"><b>${pa}</b><span>Attempted</span></div><div class="tile"><b style="color:var(--green)">${pc}</b><span>Correct</span></div><div class="tile"><b style="color:var(--red)">${pw}</b><span>Wrong</span></div><div class="tile"><b>${pcw?pct(pc,pcw)+'%':'—'}</b><span>Accuracy</span></div></div>`+Object.entries(pSub).map(([k,o])=>{const cw=o.c+o.w;return `<div style="margin:0 0 10px"><div class="row"><b class="sp">${esc(k)}</b><span class="mut">${o.c}/${cw||o.a} · ${cw?pct(o.c,cw)+'%':'—'}</span></div><div class="bar"><i style="width:${cw?pct(o.c,cw):0}%;background:${SUBC[k]||'var(--accent)'}"></i></div></div>`}).join(''):''}
+ ${tbl(['Date','Subject / chapter','Att','Right','Wrong','Time',''],pr.slice(0,40).map(x=>`<tr><td>${esc(x.date||'')}</td><td>${esc(x.subject||'')}${x.chapter?' · '+esc(x.chapter):''}</td><td>${+x.attempted||0}</td><td>${+x.correct||0}</td><td>${+x.wrong||0}</td><td>${x.timeMinutes?x.timeMinutes+'m':'—'}</td><td><button class="s d" data-d="practiceSessions:${x.id}">Delete</button></td></tr>`))}</div></details>
+ <details class="card sec"><summary><span class="sp">Revisions</span><small>${over} overdue · ${dueT} today · ${rv.filter(r=>r.completed).length} done</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">${open.length} pending</span><span class="sp"></span><button id="ar" class="s">Add revision</button></div>${tbl(['Chapter','Round','Due','Status',''],open.slice(0,40).map(x=>`<tr><td>${esc(cn[x.chapterId]?cn[x.chapterId].name:(x.title||x.chapterId||'—'))}${cn[x.chapterId]?`<br><span class="mut">${esc(cn[x.chapterId].subject)}</span>`:''}</td><td>${x.round||'—'}</td><td>${esc(x.dueDate||'')}</td><td>${x.dueDate<t0?'<span class="badge r">Overdue</span>':x.dueDate===t0?'<span class="badge a">Today</span>':'<span class="badge">Upcoming</span>'}</td><td style="white-space:nowrap"><button class="s" data-rdone="${x.id}">Done</button> <button class="s d" data-d="revisions:${x.id}">Delete</button></td></tr>`))}</div></details>
+ <details class="card sec"><summary><span class="sp">Study sessions</span><small>${s.n} total · latest 100</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">Timer + manual + admin sessions</span><span class="sp"></span><button id="as" class="s">Add session</button></div>${tbl(['Date','From – to','Length','Subject / chapter','Type',''],ss.map(x=>`<tr><td>${esc(x.date)}</td><td>${x.start&&x.end?hm(x.start)+' – '+hm(x.end):'<span class="mut">not recorded</span>'}</td><td>${dur(x.minutes)}</td><td>${esc(x.subject||'—')}${x.chapter?' · '+esc(x.chapter):''}</td><td><span class="badge">${esc(x.type||'Study')}</span> <span class="mut">${esc(x.src||'')}</span></td><td><button class="s d" data-d="studySessions:${x.id}">Delete</button></td></tr>`))}</div></details>
+ <details class="card sec"><summary><span class="sp">Timetable</span><small>${(d.timeBlocks||[]).length} blocks</small></summary><div class="sec-body"><div class="row" style="margin-bottom:10px"><span class="mut">One-off and repeating time blocks</span><span class="sp"></span><button id="ab" class="s">Add block</button></div>${tbl(['Time','Title / subject','Kind','Schedule',''],(d.timeBlocks||[]).slice(0,50).map(x=>`<tr><td>${esc(x.start||'')} – ${esc(x.end||'')}</td><td><b>${esc(x.title||x.chapter||x.kind||'Block')}</b>${x.subject?`<br><span class="mut">${esc(x.subject)}${x.chapter?' · '+esc(x.chapter):''}</span>`:''}</td><td><span class="badge">${esc(x.kind||'Study')}</span></td><td>${x.repeat==='days'?'Repeats ('+(x.days||[]).map(n=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][n]).join(',')+')':esc(x.date||'—')}</td><td><button class="s d" data-d="timeBlocks:${x.id}">Delete</button></td></tr>`))}</div></details>
+ <details class="card sec"><summary><span class="sp">Profile and targets</span><small>${esc(se.targetExam||'—')} · ${se.dailyStudyHours!=null?se.dailyStudyHours+'h/day':'—'}</small></summary><div class="sec-body"><div class="kv">${[['Exam',se.targetExam],['JEE Main',se.jeeMainDate],['JEE Advanced',se.jeeAdvancedDate],['Daily study',se.dailyStudyHours!=null?se.dailyStudyHours+'h':null],['Daily questions',se.dailyQuestionTarget],['Daily revisions',se.dailyRevisionTarget],['Pomodoro',se.pomodoroMinutes?se.pomodoroMinutes+' / '+se.pomodoroBreak+' min':null],['Streak minimum',se.minStudyMinutesForStreak!=null?se.minStudyMinutesForStreak+' min':null],['Leaderboard',onLb?'Enabled':'Off'],['Study group',curGrp?`${curGrp.name} (${curGrp.code})`:'None'],['Goal',g?(GOAL_LABELS[g.type]||g.type)+': '+g.value+(g.dream?' (dream '+g.dream+')':''):null],['Target college',se.targetCollegeId==='custom'?(se.customCollegeName||'Custom'):(COLLEGES[se.targetCollegeId]||se.targetCollegeId||null)],['App look',[se.theme,se.accent].filter(Boolean).join(' / ')],['Time blocks',(d.timeBlocks||[]).length]].map(([k,x])=>`<div><span>${k}</span><b>${esc(x==null||x===''?'—':x)}</b></div>`).join('')}</div></div></details>`;
  const go=async f=>{try{await f();render()}catch(e){toast('Failed: '+e.message)}};
  $('#bk').onclick=()=>{S.open=null;render()};$('#nt').onclick=()=>sendNotice([u]);
- $('#rn').onclick=async()=>{const r=await ask('Rename student',[{l:'Name',v:nm(u,d)}]);if(r&&r[0])go(async()=>{await mutate(u,x=>{x.settings=x.settings||{};x.settings.studentName=r[0]});
+ $('#rn').onclick=async()=>{const r=await ask('Rename student',[{l:'Name',v:nm(u,d)}]);if(r&&r[0])go(async()=>{await mutate(u,x=>setSet(x,'studentName',r[0]));
   await db.collection('leaderboard').doc(u).update({name:r[0]}).catch(()=>{});
   const grp=d.settings&&d.settings.grp;if(grp&&grp.code)await db.collection('groups').doc(grp.code).collection('members').doc(u).update({name:r[0]}).catch(()=>{})})};
+ $('#expAll').onclick=()=>{const secs=[...v.querySelectorAll('details.card.sec')],anyClosed=secs.some(x=>!x.open);secs.forEach(x=>x.open=anyClosed);$('#expAll').textContent=anyClosed?'Collapse all':'Expand all'};
+ $('#slb').onclick=async()=>{const def=lbRow?lbRow.weekMinutes:lbTimerMins(d);const r=await ask('Force add / update on Leaderboard',[{l:'Weekly minutes (defaults to verified timer mins)',t:'number',v:def}],'Add to Leaderboard');
+  if(r)go(async()=>{await forceToBoard(u,r[0]===''?null:+r[0]);await load();toast('Student added to leaderboard')})};
+ if($('#srlb'))$('#srlb').onclick=async()=>{if(await sure('Remove this student from the leaderboard and turn off their leaderboard flag?'))go(async()=>{await dropFromBoard(u);await load();toast('Removed from leaderboard')})};
+ $('#sgrp').onclick=async()=>{if(!S.groups.length){toast('Create a group first in the Groups tab');return}
+  const r=await ask('Add student to group',[{l:'Select group',o:S.groups.map(g=>({v:g.id,l:`${g.name} (${g.id})`})),v:curGrp?curGrp.code:S.groups[0].id},{l:'Weekly minutes (leave blank for timer mins)',t:'number',v:lbTimerMins(d)}],'Add to Group');
+  if(r&&r[0])go(async()=>{await addUserToGroup(u,r[0],r[1]===''?null:+r[1]);await load();toast('Added to group')})};
+ if($('#srgrp'))$('#srgrp').onclick=async()=>{if(await sure('Remove this student from their group?'))go(async()=>{await removeUserFromGroup(u,curGrp.code);await load();toast('Removed from group')})};
+ $('#setg').onclick=async()=>{const r=await ask('Edit student targets & dates',[{l:'Target exam',o:['JEE Main + Advanced','JEE Main only','JEE Advanced only'],v:se.targetExam||'JEE Main + Advanced'},{l:'JEE Main date',t:'date',v:se.jeeMainDate||''},{l:'JEE Advanced date',t:'date',v:se.jeeAdvancedDate||''},{l:'Daily study hours',t:'number',v:se.dailyStudyHours??6},{l:'Daily question target',t:'number',v:se.dailyQuestionTarget??60},{l:'Min study minutes for streak',t:'number',v:se.minStudyMinutesForStreak??15}],'Save targets');
+  if(r)go(async()=>{await mutate(u,x=>{setSet(x,'targetExam',r[0]);if(r[1])setSet(x,'jeeMainDate',r[1]);if(r[2])setSet(x,'jeeAdvancedDate',r[2]);setSet(x,'dailyStudyHours',Math.max(0.5,Math.min(24,+r[3]||6)));setSet(x,'dailyQuestionTarget',Math.max(1,+r[4]||60));setSet(x,'minStudyMinutesForStreak',Math.max(0,+r[5]||0))});toast('Targets updated')})};
+ $('#ar').onclick=async()=>{if(!chs.length){toast('No chapters available');return}
+  const r=await ask('Add revision',[{l:'Chapter',o:chs.map(c=>({v:c.id,l:`${c.subject} · ${c.name}`}))},{l:'Due date',t:'date',v:dayAgo(-1)}],'Add revision');
+  if(r&&r[0]&&r[1])go(()=>add(u,'revisions',{chapterId:r[0],round:(rv.filter(x=>x.chapterId===r[0]).length)+1,dueDate:r[1],completed:false,completedDate:null,custom:true}))};
+ v.querySelectorAll('[data-rdone]').forEach(b=>b.onclick=()=>go(()=>mutate(u,x=>{const r=(x.revisions||[]).find(y=>y.id===b.dataset.rdone);if(!r)return;r.completed=true;r.completedDate=ymd(new Date());r._u=Date.now();const c=(x.chapters||[]).find(y=>y.id===r.chapterId);if(c&&(c.status==='Completed'||c.status==='Revised')){c.status='Revised';c._u=Date.now()}})));
+ $('#bjson').onclick=()=>exportStudentJson(u);
+ $('#rjson').onclick=()=>importStudentJson(u);
+ $('#sgoal').onclick=async()=>{const r=await ask('Set / edit student goal',[{l:'Goal type',o:[{v:'',l:'None (remove goal)'},{v:'main_pct',l:'JEE Main percentile'},{v:'main_rank',l:'JEE Main AIR'},{v:'adv_rank',l:'JEE Advanced AIR'}],v:g?g.type:''},{l:'Target value (percentile or rank)',t:'number',v:g?g.value:''},{l:'Dream college / branch (optional)',v:g?(g.dream||''):''}],'Save goal');
+  if(!r)return;if(!r[0]){go(async()=>{await mutate(u,x=>setSet(x,'goal',null));toast('Goal removed')});return}
+  const val=+r[1];if(!Number.isFinite(val)||val<=0||(r[0]==='main_pct'&&val>100)){toast('Enter a valid target value');return}
+  go(async()=>{await mutate(u,x=>setSet(x,'goal',{type:r[0],value:r[0]==='main_pct'?val:Math.round(val),dream:r[2]}));toast('Goal updated')})};
+ $('#ap').onclick=async()=>{const r=await ask('Add practice session',[{l:'Date',t:'date',v:ymd(new Date())},{l:'Subject',o:SUBS},{l:'Chapter (optional)'},{l:'Attempted',t:'number'},{l:'Correct',t:'number'},{l:'Wrong',t:'number'},{l:'Time spent (min)',t:'number'}],'Add practice');
+  if(!r)return;const att=+r[3]||0,cor=+r[4]||0,wr=+r[5]||0,tm=+r[6]||0;if(att<=0||cor<0||wr<0||tm<0||cor+wr>att){toast('Check question counts and time');return}
+  go(()=>add(u,'practiceSessions',{date:r[0],subject:r[1],chapter:r[2],attempted:att,correct:cor,wrong:wr,unattempted:att-cor-wr,timeMinutes:tm,fromTimer:false}))};
+ $('#ab').onclick=async()=>{const r=await ask('Add timetable block',[{l:'Date',t:'date',v:ymd(new Date())},{l:'Start (HH:MM)',t:'time',v:'18:00'},{l:'End (HH:MM)',t:'time',v:'19:00'},{l:'Type',o:['Study','Practice','Revision','Test','Break','Other']},{l:'Subject',o:['',...SUBS]},{l:'Title'}],'Add block');
+  if(!r||!r[1]||!r[2]||r[2]<=r[1]){toast('End time must be after start time');return}
+  go(()=>add(u,'timeBlocks',{title:r[5]||r[3],kind:r[3],start:r[1],end:r[2],subject:r[4],chapter:'',repeat:'once',date:r[0],from:r[0],days:[],doneDates:[],skipDates:[]}))};
+ v.querySelectorAll('[data-ckf]').forEach(b=>b.onclick=()=>{const[cid,fld]=b.dataset.ckf.split(':');go(()=>mutate(u,x=>{const c=(x.chapters||[]).find(y=>y.id===cid);if(!c)return;c[fld]=!c[fld];c._u=Date.now();
+  if(c.notesDone&&c.questionsDone){if(c.status!=='Revised')c.status='Completed';if(!c.completedOn)c.completedOn=ymd(new Date())}
+  else if(c.status==='Completed'||c.status==='Revised'){c.status='Studying';c.completedOn=null}
+  else if((c.notesDone||c.questionsDone||c.pyqsDone)&&c.status==='Not Started')c.status='Studying'}))});
  $('#dl').onclick=async()=>{if(!await sure('Delete this student’s data, leaderboard entry and group membership? This cannot be undone.'))return;
   try{await db.collection('leaderboard').doc(u).delete().catch(()=>{});await db.collection('gboards').doc(u).delete().catch(()=>{});
   for(const g of S.groups)await db.collection('groups').doc(g.id).collection('members').doc(u).delete().catch(()=>{});
@@ -346,28 +473,50 @@ function student(v){const u=S.open,d=S.users[u];if(!d){S.open=null;return render
 
 /* ===== Leaderboard / groups ===== */
 function board(v){const w=weekStart(),ws=new Date(w+'T00:00:00').getTime(),rows=S.lb.filter(x=>x.week===w||(!x.week&&Number(x.updated)>=ws)).sort((a,b)=>(b.weekMinutes||0)-(a.weekMinutes||0));
- v.innerHTML=`<div class="card"><h3>Weekly leaderboard<small>week of ${w}</small></h3>${tbl(['#','Student','Time',''],rows.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}<br><span class="mut">${x.id.slice(0,8)}</span></td><td>${dur(x.weekMinutes||0)}</td><td><button class="s" data-e="${x.id}">Edit</button> <button class="s d" data-r="${x.id}">Remove</button></td></tr>`))}</div>`;
+ const onSet=new Set(rows.map(x=>x.id));
+ v.innerHTML=`<div class="card"><div class="row" style="margin-bottom:12px"><h3 class="sp" style="margin:0">Weekly leaderboard<small>week of ${w} · ${rows.length} ranked</small></h3><button class="s" id="lbSync">Sync verified mins</button><button class="s" id="lbAll">Force-add all</button><button class="s p" id="lbAdd">Add student</button><button class="s d" id="lbClr">Reset board</button></div>${tbl(['#','Student','Time',''],rows.map((x,i)=>`<tr><td>${i+1}</td><td>${S.users[x.id]?`<a href="#" data-o="${x.id}" style="color:var(--accent-ink);font-weight:600">${esc(x.name)}</a>`:esc(x.name)}<br><span class="mut">${x.id.slice(0,8)}</span></td><td>${dur(x.weekMinutes||0)}</td><td><button class="s" data-e="${x.id}">Edit</button> <button class="s d" data-r="${x.id}">Remove</button></td></tr>`))}</div>`;
+ v.querySelectorAll('[data-o]').forEach(a=>a.onclick=e=>{e.preventDefault();S.open=a.dataset.o;render();scrollTo(0,0)});
+ $('#lbAdd').onclick=async()=>{const opts=studentOpts();if(!opts.length){toast('No students found');return}
+  const r=await ask('Add student to leaderboard',[{l:'Select student',o:opts},{l:'Weekly minutes (leave blank for auto timer mins)',t:'number'}],'Add to Leaderboard');
+  if(r&&r[0]){try{await forceToBoard(r[0],r[1]===''?null:+r[1]);await load();toast('Student added to leaderboard');render()}catch(e){toast('Failed: '+e.message)}}};
+ $('#lbSync').onclick=async()=>{if(!rows.length){toast('Leaderboard is empty');return}
+  if(!await sure(`Recalculate verified timer minutes for all ${rows.length} ranked students?`))return;
+  try{for(const x of rows){if(S.users[x.id])await db.collection('leaderboard').doc(x.id).update({name:nm(x.id,S.users[x.id]).slice(0,30),weekMinutes:lbTimerMins(S.users[x.id]),week:w,updated:Date.now()})}await load();toast('Leaderboard synced with verified timer mins');render()}catch(e){toast('Failed: '+e.message)}};
+ $('#lbClr').onclick=async()=>{if(!S.lb.length){toast('Leaderboard is already empty');return}
+  if(!await sure(`Remove all ${S.lb.length} entries from the leaderboard?`))return;
+  try{for(const x of S.lb)await db.collection('leaderboard').doc(x.id).delete();await load();toast('Leaderboard cleared');render()}catch(e){toast('Failed: '+e.message)}};
+ $('#lbAll').onclick=async()=>{const missing=Object.keys(S.users).filter(u=>!onSet.has(u));if(!missing.length){toast('All students are already on the leaderboard');return}
+  if(!await sure(`Force-add all ${missing.length} remaining students to this week’s leaderboard?`))return;
+  try{for(const u of missing)await forceToBoard(u,null);await load();toast(`Added ${missing.length} students to leaderboard`);render()}catch(e){toast('Failed: '+e.message)}};
  v.querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{const r=await ask('Set weekly minutes',[{l:'Minutes',t:'number',v:S.lb.find(x=>x.id===b.dataset.e).weekMinutes}]);if(r){await db.collection('leaderboard').doc(b.dataset.e).update({weekMinutes:Math.max(0,+r[0]||0),week:w,updated:Date.now()});await load();render()}});
- v.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{if(await sure('Remove from leaderboard?')){await db.collection('leaderboard').doc(b.dataset.r).delete();await load();render()}})}
+ v.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{if(await sure('Remove from leaderboard?')){await dropFromBoard(b.dataset.r);await load();render()}})}
 async function groups(v){const w=weekStart(),ws=new Date(w+'T00:00:00').getTime(),wt=g=>g.weekOf===w?(g.weekTotal||0):0,mc=g=>g.weekOf===w?(g.memberCount||0):0;
  const sorted=S.groups.slice().sort((a,b)=>wt(b)-wt(a));
- v.innerHTML=`<div class="card"><div class="row"><h3 class="sp" style="margin:0">${S.groups.length} groups</h3><button id="ng" class="p">Create group</button></div></div>`+
- sorted.map(g=>`<div class="card" id="g-${esc(g.id)}"><div class="row"><div class="sp"><b>${esc(g.name)}</b> <span class="badge">${esc(g.id)}</span><br><span class="mut">${mc(g)} active members · ${dur(wt(g))} this week</span></div><button class="s" data-m="${esc(g.id)}">Members</button><button class="s d" data-x="${esc(g.id)}">Delete group</button></div><div class="gm"></div></div>`).join('');
+ v.innerHTML=`<div class="card"><div class="row"><h3 class="sp" style="margin:0">${S.groups.length} groups</h3><button id="grSync" class="s">Sync all totals</button><button id="ng" class="p">Create group</button></div></div>`+
+ sorted.map(g=>`<div class="card" id="g-${esc(g.id)}"><div class="row"><div class="sp"><b>${esc(g.name)}</b> <span class="badge">${esc(g.id)}</span><br><span class="mut">${mc(g)} active members · ${dur(wt(g))} this week</span></div><button class="s p" data-am="${esc(g.id)}">Add member</button><button class="s" data-m="${esc(g.id)}">Members</button><button class="s" data-cp="${esc(g.id)}">Copy invite</button><button class="s" data-rg="${esc(g.id)}">Rename</button><button class="s d" data-x="${esc(g.id)}">Delete</button></div><div class="gm"></div></div>`).join('');
+ $('#grSync').onclick=async()=>{try{for(const g of S.groups)await syncGroupTotals(g.id);await load();toast('All group totals synced');render()}catch(e){toast('Failed: '+e.message)}};
+ v.querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{const url='https://jeettracker.vercel.app/app.html?g='+b.dataset.cp;try{await navigator.clipboard.writeText(url);toast('Invite link copied: '+b.dataset.cp)}catch(e){toast('Code: '+b.dataset.cp)}});
+ v.querySelectorAll('[data-rg]').forEach(b=>b.onclick=async()=>{const id=b.dataset.rg,g=S.groups.find(x=>x.id===id);if(!g)return;
+  const r=await ask('Rename group',[{l:'Group name',v:g.name}]);if(!r||!r[0])return;
+  try{await db.collection('groups').doc(id).update({name:r[0]});
+   const m=await db.collection('groups').doc(id).collection('members').get();
+   for(const x of m.docs){if(S.users[x.id]&&S.users[x.id].settings&&S.users[x.id].settings.grp&&S.users[x.id].settings.grp.code===id)await mutate(x.id,u=>setSet(u,'grp',{code:id,name:r[0]})).catch(()=>{})}
+   await load();toast('Group renamed');render()}catch(e){toast('Failed: '+e.message)}});
  $('#ng').onclick=async()=>{const r=await ask('Create group',[{l:'Group name'}]);if(r&&r[0]){const c=Math.random().toString(36).slice(2,8).toUpperCase();await db.collection('groups').doc(c).set({name:r[0],owner:auth.currentUser.uid,created:Date.now(),memberCount:0,weekTotal:0,weekOf:w});await load();render()}};
+ v.querySelectorAll('[data-am]').forEach(b=>b.onclick=async()=>{const id=b.dataset.am,opts=studentOpts();if(!opts.length){toast('No students found');return}
+  const r=await ask('Add student to '+((S.groups.find(x=>x.id===id)||{}).name||id),[{l:'Select student',o:opts},{l:'Weekly minutes (leave blank for auto timer mins)',t:'number'}],'Add member');
+  if(r&&r[0]){try{await addUserToGroup(r[0],id,r[1]===''?null:+r[1]);await load();toast('Member added to group');render()}catch(e){toast('Failed: '+e.message)}}});
  v.querySelectorAll('[data-m]').forEach(b=>b.onclick=async()=>{const id=b.dataset.m,box=document.getElementById('g-'+id)?.querySelector('.gm');if(!box)return;
   const m=await db.collection('groups').doc(id).collection('members').get();
-  box.innerHTML=tbl(['Member','Time',''],m.docs.map(x=>{const md=x.data(),act=Number(md.updated)>=ws;return `<tr><td>${esc(md.name)}</td><td>${dur(act?(md.weekMinutes||0):0)}</td><td><button class="s d" data-u="${x.id}">Remove</button></td></tr>`}));
-  box.querySelectorAll('[data-u]').forEach(r=>r.onclick=async()=>{if(await sure('Remove member from group?')){const uid=r.dataset.u;
-   await db.collection('groups').doc(id).collection('members').doc(uid).delete();
-   if(S.users[uid]&&S.users[uid].settings&&S.users[uid].settings.grp&&S.users[uid].settings.grp.code===id)await mutate(uid,x=>{x.settings.grp=null}).catch(()=>{});
-   const rem=await db.collection('groups').doc(id).collection('members').get(),act=rem.docs.map(x=>x.data()).filter(x=>Number(x.updated)>=ws);
-   await db.collection('groups').doc(id).update({memberCount:act.length,weekTotal:act.reduce((a,x)=>a+(+x.weekMinutes||0),0),weekOf:w}).catch(()=>{});
-   await load();render()}})});
+  box.innerHTML=tbl(['Member','Time',''],m.docs.map(x=>{const md=x.data(),act=Number(md.updated)>=ws;return `<tr><td>${S.users[x.id]?`<a href="#" data-go="${x.id}" style="color:var(--accent-ink);font-weight:600">${esc(md.name)}</a>`:esc(md.name)}</td><td>${dur(act?(md.weekMinutes||0):0)}</td><td><button class="s d" data-u="${x.id}">Remove</button></td></tr>`}));
+  box.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();S.open=a.dataset.go;render();scrollTo(0,0)});
+  box.querySelectorAll('[data-u]').forEach(r=>r.onclick=async()=>{if(await sure('Remove member from group?')){await removeUserFromGroup(r.dataset.u,id);await load();render()}})});
  v.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(!await sure('Delete this group and all its members?'))return;const id=b.dataset.x,m=await db.collection('groups').doc(id).collection('members').get();for(const x of m.docs){if(S.users[x.id]&&S.users[x.id].settings&&S.users[x.id].settings.grp&&S.users[x.id].settings.grp.code===id)await mutate(x.id,u=>{u.settings.grp=null}).catch(()=>{});await x.ref.delete()}await db.collection('groups').doc(id).delete();await load();render()})}
 
 /* ===== Notices (what students see: a popup in their app, they can reply here) ===== */
-function notices(v){const ns=S.notices.slice().sort((a,b)=>b.updated-a.updated);
- v.innerHTML=`<div class="card"><h3>Notices and replies</h3><p class="mut" style="margin:0">Send a notice from a student’s page, or to everyone from the Students tab. Each student sees it as a popup in their app right after login, and can reply here. “seen” turns on once the popup has opened.</p></div>`+
+function notices(v){let ns=S.notices.slice().sort((a,b)=>(b.updated||0)-(a.updated||0));
+ if(S.nflt==='unread')ns=ns.filter(n=>!n.aRead);else if(S.nflt==='unseen')ns=ns.filter(n=>!n.sRead);
+ v.innerHTML=`<div class="card"><div class="row" style="margin-bottom:8px"><h3 class="sp" style="margin:0">Notices and replies<small>${S.notices.length} threads</small></h3><div class="seg">${[['all','All'],['unread','Unread replies'],['unseen','Not seen']].map(([k,l])=>`<button data-nf="${k}" class="${S.nflt===k?'on':''}">${l}</button>`).join('')}</div>${unread()?'<button class="s" id="markRead">Mark all read</button>':''}</div><p class="mut" style="margin:0">Send a notice from a student’s page, or to everyone from the Students tab. Students see it as a popup in their app and can reply here.</p></div>`+
  (ns.map(n=>{const d=S.users[n.uid];return `<div class="card"><div class="row"><div class="sp">${n.aRead?'':'<span class="dot"></span>'}<b>${esc(n.title)}</b> <span class="mut">to ${d?`<a href="#" data-o="${n.uid}" style="color:var(--accent-ink)">${esc(nm(n.uid,d))}</a>`:esc(n.uid.slice(0,8))}</span> <span class="badge ${n.sRead?'g':'a'}">${n.sRead?'seen':'not seen yet'}</span></div><button class="s d" data-n="${n.id}">Delete</button></div>
  ${(n.thread||[]).map(m=>`<div class="msg ${m.from==='admin'?'a':''}">${esc(m.text)}<small>${m.from==='admin'?'You':'Student'} · ${new Date(m.t).toLocaleString()}</small></div>`).join('')}
  <div class="row" style="margin-top:8px"><input data-i="${n.id}" placeholder="Write a reply" style="flex:1"><button class="s p" data-s="${n.id}">Send</button></div></div>`}).join('')||'<div class="card mut">No notices sent yet.</div>');
@@ -375,7 +524,9 @@ function notices(v){const ns=S.notices.slice().sort((a,b)=>b.updated-a.updated);
  v.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{const i=v.querySelector(`[data-i="${b.dataset.s}"]`).value.trim();if(!i)return;
   try{await db.collection('notices').doc(b.dataset.s).update({thread:firebase.firestore.FieldValue.arrayUnion({from:'admin',text:i,t:Date.now()}),updated:Date.now(),sRead:false,aRead:true})}catch(e){toast('Failed: '+e.message)}});
  v.querySelectorAll('[data-n]').forEach(b=>b.onclick=async()=>{if(await sure('Delete this notice thread?'))db.collection('notices').doc(b.dataset.n).delete()});
- ns.filter(n=>!n.aRead).forEach(n=>db.collection('notices').doc(n.id).update({aRead:true}).catch(()=>{}))}
+ v.querySelectorAll('[data-nf]').forEach(b=>b.onclick=()=>{S.nflt=b.dataset.nf;notices(v)});
+ if($('#markRead'))$('#markRead').onclick=async()=>{for(const n of S.notices.filter(x=>!x.aRead))await db.collection('notices').doc(n.id).update({aRead:true}).catch(()=>{});toast('All marked read')};
+ if(S.nflt!=='unread')ns.filter(n=>!n.aRead).forEach(n=>db.collection('notices').doc(n.id).update({aRead:true}).catch(()=>{}))}
 
 /* ===== Look (theme + accent, same options as the student app) ===== */
 $('#lk').onclick=()=>{const f=$('#mf');
@@ -395,4 +546,5 @@ async function boot(){$('#login').hidden=true;$('#app').hidden=false;$('#v').inn
 auth.onAuthStateChanged(u=>{if(u&&ADMINS.includes((u.email||'').toLowerCase()))boot();else{if(u){$('#le').textContent='This account is not an admin.';auth.signOut()}$('#login').hidden=false;$('#app').hidden=true;unsub&&unsub()}});
 $('#go').onclick=()=>auth.signInWithEmailAndPassword($('#em').value.trim(),$('#pw').value).catch(e=>$('#le').textContent='Sign-in failed: '+e.code);
 $('#pw').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};$('#out').onclick=()=>auth.signOut();
+$('#rf').onclick=async()=>{toast('Refreshing…');try{await load();render();toast('Data refreshed')}catch(e){toast('Refresh failed: '+e.message)}};
 </script></body></html>
