@@ -1579,14 +1579,15 @@ html[data-look="wa"] .bottomnav{border-top:1px solid var(--line);box-shadow:none
 .ref-av{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;font-weight:700;font-size:13px;letter-spacing:-.02em;flex:0 0 auto;background:var(--paper-2,var(--bg-2));color:var(--ink-soft);border:1px solid var(--line);user-select:none;line-height:1}
 .ref-av.ref-click{cursor:pointer;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease}
 .ref-av.ref-click:hover{transform:translateY(-1px) scale(1.05)}
-.ref-av.ref-r1,.ref-top-1{background:linear-gradient(155deg,#2B2108 0%,#151004 100%)!important;color:#F8D978!important;border:1.5px solid #E5B842!important;box-shadow:0 0 0 2.5px rgba(229,184,66,.22),inset 0 1px 1px rgba(255,243,196,.28),0 4px 12px rgba(180,126,12,.25)!important}
-.ref-av.ref-r2,.ref-top-2{background:linear-gradient(155deg,#1E293B 0%,#0F172A 100%)!important;color:#E2E8F0!important;border:1.5px solid #94A3B8!important;box-shadow:0 0 0 2.5px rgba(148,163,184,.22),inset 0 1px 1px rgba(255,255,255,.22),0 4px 10px rgba(71,85,105,.22)!important}
-.ref-av.ref-r3,.ref-top-3{background:linear-gradient(155deg,#2C160C 0%,#160B06 100%)!important;color:#FDBA74!important;border:1.5px solid #D97706!important;box-shadow:0 0 0 2.5px rgba(217,119,6,.2),inset 0 1px 1px rgba(254,215,170,.22),0 4px 10px rgba(154,52,18,.22)!important}
-.ref-crn{position:absolute;bottom:-3px;right:-3px;width:15px;height:15px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:800;border:1.5px solid var(--card);pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.32)}
-.ref-crn.c1{background:linear-gradient(135deg,#FDE047,#CA8A04);color:#271200}
-.ref-crn.c2{background:linear-gradient(135deg,#F1F5F9,#64748B);color:#0F172A}
-.ref-crn.c3{background:linear-gradient(135deg,#FDBA74,#B45309);color:#2A1205}
-.ref-crn svg{width:9px;height:9px;display:block}
+.ref-av.ref-r1,.ref-top-1{--m:conic-gradient(from 210deg,#8A6414,#FFF1B8,#D4A52C,#8A6414,#F8D978,#FFF6D0,#8A6414);--in:#221A06;--tx:#FBE08A;--glow:rgba(217,164,34,.45)}
+.ref-av.ref-r2,.ref-top-2{--m:conic-gradient(from 210deg,#5B6678,#FFFFFF,#AEB9C9,#5B6678,#DCE3ED,#FFFFFF,#5B6678);--in:#141B28;--tx:#E6ECF5;--glow:rgba(120,138,165,.4)}
+.ref-av.ref-r3,.ref-top-3{--m:conic-gradient(from 210deg,#7A3E14,#FFD2A8,#C0702F,#7A3E14,#EBA468,#FFE0C4,#7A3E14);--in:#24120A;--tx:#FFC594;--glow:rgba(184,101,40,.4)}
+.ref-av.ref-r1,.ref-av.ref-r2,.ref-av.ref-r3,.ref-top-1,.ref-top-2,.ref-top-3{background:linear-gradient(var(--in),var(--in)) padding-box,var(--m) border-box!important;color:var(--tx)!important;border:2.5px solid transparent!important;box-shadow:0 3px 12px var(--glow)!important}
+.ref-crn{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:15px;height:15px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--card);pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.3);line-height:1}
+.ref-crn.c1{background:linear-gradient(150deg,#FFF0AE,#C98F12);color:#3A2400}
+.ref-crn.c2{background:linear-gradient(150deg,#FFFFFF,#8D9AAE);color:#17202F}
+.ref-crn.c3{background:linear-gradient(150deg,#FFD3AA,#A85A1E);color:#2E1304}
+.ref-crn svg{width:66%;height:66%;display:block}
 .avatar-btn{position:relative;overflow:visible!important}
 .pf-avatar{position:relative;overflow:visible!important}
 .pf-avatar img,.avatar-btn img{border-radius:50%}
@@ -1625,7 +1626,7 @@ html[data-look="wa"] .bottomnav{border-top:1px solid var(--line);box-shadow:none
 
 .ref-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;padding:20px 12px 0}
 .ref-pd{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
-.ref-pd-nm{width:100%;margin-top:10px;font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ref-pd-nm{width:100%;margin-top:12px;font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ref-pd-ct{margin:2px 0 8px;font-size:11px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
 .ref-pd-base{width:100%;display:flex;justify-content:center;padding-top:8px;border-radius:12px 12px 0 0;border:1px solid var(--line);border-bottom:0;background:var(--paper-2,var(--bg-2));font-size:20px;font-weight:800;color:var(--ink-soft)}
 .ref-pd.p1 .ref-pd-base{height:78px;background:linear-gradient(180deg,rgba(229,184,66,.28),rgba(229,184,66,.05));border-color:rgba(229,184,66,.45)}
@@ -1674,6 +1675,21 @@ html[data-look="wa"] .bottomnav{border-top:1px solid var(--line);box-shadow:none
 .ref-step b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:2px}
 .ref-step span{display:block;font-size:12px;line-height:1.5;color:var(--ink-soft)}
 @media(max-width:360px){.ref-hero-pro h2{font-size:22px}.ref-alt{grid-template-columns:1fr}}
+
+/* ===== Study leaderboard (shares the Referralboard look) ===== */
+.lbx-hero{margin:12px 0}.lbx-hero .ref-stat b{font-size:clamp(15px,4.8vw,22px);white-space:nowrap;line-height:1.4}
+.lbx-hero .muted,.lbx-hero .lb-livecnt{color:rgba(255,255,255,.72)}
+.lbx-hero .lb-livecnt{color:#5FD29A}
+.lbx-title{font-size:20px;font-weight:800;letter-spacing:-.02em;color:#fff;margin-bottom:4px}
+.lbx-cta{display:block;width:100%;min-height:46px;margin-top:14px;border:0;border-radius:12px;background:linear-gradient(135deg,#F8D978,#D4A52C);color:#241900;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.lbx-list{margin:12px 0}
+.lbx-list>p.muted{padding:16px!important}
+.lbx-list .lb-live{margin-left:0}
+.lbx-rest{border-top:1px solid var(--line)}
+.lb-medal{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:12px;font-weight:800}
+.lb-medal.m1{background:linear-gradient(150deg,#FFF0AE,#C98F12);color:#3A2400}
+.lb-medal.m2{background:linear-gradient(150deg,#FFFFFF,#9AA6B8);color:#17202F}
+.lb-medal.m3{background:linear-gradient(150deg,#FFD3AA,#A85A1E);color:#2E1304}
 
 /* ===== Requests & Reviews ===== */
 .rq-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:12px;box-shadow:var(--shadow)}
@@ -7929,6 +7945,17 @@ function liveNow(){ try{ return !!(TimerState&&TimerState.running&&(TimerState.m
 function liveStamp(){ return liveNow()?Date.now():0; }
 function isLive(r){ return r.id===fbUid ? liveNow() : (Number(r.live)||0) > Date.now()-270000; }
 function liveBadge(r){ return isLive(r)?'<span class="lb-live">Studying now</span>':''; }
+/* Podium for the top 3, rows for everyone else. Used by Global, Friends and group previews. */
+function lbBoardHtml(rows){
+  const pd=i=>{
+    const r=rows[i];
+    if(!r) return `<div class="ref-pd p${i+1}"><span class="ref-av ref-open" style="width:48px;height:48px">+</span><div class="ref-pd-nm">Open</div><div class="ref-pd-ct">—</div><div class="ref-pd-base">${i+1}</div></div>`;
+    const me=r.id===fbUid;
+    return `<div class="ref-pd p${i+1}${me?' me':''}">${refAvatarHtml(r.id, r.name||'Student', i===0?60:48)}<div class="ref-pd-nm">${me?'You':esc(r.name||'Student')}</div><div class="ref-pd-ct">${lbFmt(r.m)}</div>${liveBadge(r)}<div class="ref-pd-base">${i+1}</div></div>`;
+  };
+  const row=(r,k)=>`<div class="ref-row${r.id===fbUid?' me':''}"><span class="ref-pos">${k+4}</span>${refAvatarHtml(r.id, r.name||'Student')}<span class="ref-nm">${esc(r.name||'Student')}${r.id===fbUid?' (you)':''}${isLive(r)?'<small>'+liveBadge(r)+'</small>':''}</span><span class="ref-cnt">${lbFmt(r.m)}</span></div>`;
+  return `<div class="ref-podium">${pd(1)}${pd(0)}${pd(2)}</div>${rows.length>3?'<div class="lbx-rest">'+rows.slice(3).map(row).join('')+'</div>':''}`;
+}
 function liveCountHtml(rows){ const n=rows.filter(isLive).length; return n?`<div class="lb-livecnt">● ${n} studying now</div>`:''; }
 var _liveSent=null, _liveT=null;
 function liveSync(){
@@ -8140,7 +8167,7 @@ async function gbTopFill(){
     arr.sort((a,b)=>b.t-a.t);
     _gbTop=arr.slice(0,10);
     const mine=grpState()?grpState().code:'';
-    const row=(r,i)=>`<div class="lb-row ${r.id===mine?'me':''}" role="button" tabindex="0" style="cursor:pointer" onclick="gbTopOpen(${i})" onkeydown="if(event.key==='Enter')gbTopOpen(${i})"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm">${esc(r.name)}${r.id===mine?' (your group)':''}<span class="muted" style="display:block;font-size:12px;font-weight:500">${r.n} member${r.n===1?'':'s'}</span></span><span>${lbFmt(r.t)}</span><span aria-hidden="true" style="color:var(--ink-soft)">›</span></div>`;
+    const row=(r,i)=>`<div class="lb-row ${r.id===mine?'me':''}" role="button" tabindex="0" style="cursor:pointer" onclick="gbTopOpen(${i})" onkeydown="if(event.key==='Enter')gbTopOpen(${i})"><span class="rk">${i<3?`<span class="lb-medal m${i+1}">${i+1}</span>`:i+1}</span><span class="nm">${esc(r.name)}${r.id===mine?' (your group)':''}<span class="muted" style="display:block;font-size:12px;font-weight:500">${r.n} member${r.n===1?'':'s'}</span></span><span>${lbFmt(r.t)}</span><span aria-hidden="true" style="color:var(--ink-soft)">›</span></div>`;
     const e2=document.getElementById('gbTop'); if(!e2) return;
     e2.innerHTML=`<div class="lb-card" style="padding:6px 16px"><div class="gs-h" style="padding-top:10px"><b>🏆 Top study groups</b><span>This week</span></div>${_gbTop.length?_gbTop.map(row).join(''):'<p class="muted" style="padding:10px 0">No group has studied yet this week.</p>'}</div><p class="lb-note">Tap a group to see its full leaderboard. Group codes are private.</p>`;
   }catch(e){ console.error(e); const e2=document.getElementById('gbTop'); if(e2) e2.innerHTML='<div class="lb-card"><b>🏆 Top study groups</b><p class="muted" style="padding:8px 0 0">Could not load top groups'+((e&&e.code==='permission-denied')?' (permission denied). The Firestore rules need to be updated and published.':'. Check your connection.')+'</p></div>'; }
@@ -8154,13 +8181,12 @@ async function gbTopOpen(i){
     snap.forEach(d=>{ const v=d.data(); if(Number(v.updated)>=ws) rows.push({id:d.id,name:v.name,m:Number(v.weekMinutes)||0,live:Number(v.live)||0}); });
     rows.sort((a,b)=>b.m-a.m);
     const isMember=!!(grpState()&&grpState().code===t.id);
-    const row=(r,k)=>`<div class="lb-row ${r.id===fbUid?'me':''}"><span class="rk">${k<3?['🥇','🥈','🥉'][k]:k+1}</span>${refAvatarHtml(r.id,r.name||'Student')}<span class="nm">${esc(r.name||'Student')}${r.id===fbUid?' (you)':''}${liveBadge(r)}</span><span>${lbFmt(r.m)}</span></div>`;
     const joinBox=isMember
       ? `<div class="lb-card" style="margin:12px 0 0"><b>✅ You are a member of this group</b></div>`
       : `<div class="lb-card" style="margin:12px 0 0"><b>Join this group</b><div style="display:flex;gap:8px;margin-top:10px"><input id="gbTopCode" maxlength="8" placeholder="Enter code" style="flex:1;min-width:0;text-transform:uppercase"><button class="btn" style="width:auto;margin:0" onclick="gbTopJoin()">Join</button></div></div>`;
     openModal(`<div class="modal-head"><h3>${esc(t.name)}</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
      <p class="muted" style="margin-bottom:8px">${rows.length} member${rows.length===1?'':'s'} · ${lbFmt(rows.reduce((a,r)=>a+r.m,0))} this week</p>
-     <div style="max-height:45vh;overflow:auto">${rows.length?rows.map(row).join(''):'<p class="muted" style="padding:10px 0">No one has studied yet this week.</p>'}</div>
+     <div class="ref-surface lbx-list" style="max-height:45vh;overflow:auto">${rows.length?lbBoardHtml(rows):'<p class="muted">No one has studied yet this week.</p>'}</div>
      <p class="lb-note">🔒 The code of this group can only be given by a member of this group. You become a member only when a member gives you the code and you enter it here.</p>
      ${joinBox}`);
   }catch(e){ console.error(e); openModal(`<div class="modal-head"><h3>${esc(t.name)}</h3><button class="modal-close" onclick="closeModal()">&times;</button></div><p class="muted">Could not load this leaderboard${(e&&e.code==='permission-denied')?' (permission denied). The Firestore rules need to be updated and published.':'. Check your connection.'}</p>`); }
@@ -8182,8 +8208,9 @@ async function renderGroupBoard(root){
     gbTopFill();
     return;
   }
-  root.innerHTML=`<div class="lb-card"><div class="gs-h"><b>👥 ${esc(g.name)}</b><span>Code ${esc(g.code)}</span></div><div id="gbMe" class="muted">Loading your rank…</div><button class="btn block" style="margin-top:12px" onclick="gbInviteModal()">Invite friends</button><div id="gbOwnerBox" style="margin-top:8px"></div></div>
-   <div class="lb-card" id="gbList" style="padding:6px 16px"><p class="muted" style="padding:10px 0">Loading…</p></div>
+  root.innerHTML=`<div class="ref-hero-pro lbx-hero"><div class="ref-kicker">Friends group · Code ${esc(g.code)}</div><div class="lbx-title">${esc(g.name)}</div><div id="gbMe" class="muted">Loading your rank…</div><button type="button" class="lbx-cta" onclick="gbInviteModal()">Invite friends</button></div>
+   <div id="gbOwnerBox"></div>
+   <div class="ref-surface lbx-list" id="gbList"><p class="muted">Loading…</p></div>
    <div id="gbTop"></div>
    <p class="lb-note">⏱️ Only time recorded with the Study Timer counts. Resets every Monday. <a href="#" onclick="gbLeave();return false" style="color:var(--indigo)">Leave group</a></p>`;
   fbDb.collection('groups').doc(g.code).get().then(gs=>{
@@ -8200,13 +8227,12 @@ async function renderGroupBoard(root){
   try{
     const rows=await gbRows(true);
     gbWriteTotal(rows).then(gbTopFill,gbTopFill);
-    const row=(r,i)=>`<div class="lb-row ${r.id===fbUid?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span>${refAvatarHtml(r.id,r.name||'Student')}<span class="nm">${esc(r.name||'Student')}${r.id===fbUid?' (you)':''}${liveBadge(r)}</span><span>${lbFmt(r.m)}</span></div>`;
-    box.innerHTML=rows.length?rows.map(row).join(''):'<p class="muted" style="padding:10px 0">No one has studied yet this week. Be the first!</p>';
+    box.innerHTML=rows.length?lbBoardHtml(rows):'<p class="muted">No one has studied yet this week. Be the first!</p>';
     const lc=liveCountHtml(rows); if(lc){ const m0=document.getElementById('gbMe'); if(m0) m0.insertAdjacentHTML('afterend',lc); }
     const i=rows.findIndex(r=>r.id===fbUid), me=document.getElementById('gbMe');
     if(me&&i<0&&window._gbPushErr) { me.innerHTML='Could not save your entry ('+esc(window._gbPushErr)+'). '+(window._gbPushErr==='permission-denied'?'Publish the updated Firestore rules.':'Check your connection.'); return; }
-    if(me) me.innerHTML=i>=0?`<span style="font-size:26px;font-weight:800;color:var(--indigo)">#${i+1}</span> <span>of ${rows.length} · ${lbFmt(rows[i].m)}</span>${rows.length<3?'<div style="margin-top:6px">Invite more friends to make it competitive.</div>':''}`:'Start the Study Timer to appear in the group.';
-  }catch(e){ console.error(e); const pd=e&&e.code==='permission-denied'; box.innerHTML='<p class="muted" style="padding:10px 0">Could not load the group'+(pd?' (permission denied). The Firestore rules need to be updated and published.':'. Check your connection.')+'</p>'; }
+    if(me) me.innerHTML=i>=0?`${lbStatsHtml(i+1,rows.length,rows[i].m)}${rows.length<3?'<div class="ref-goal ref-goal-t">Invite more friends to make it competitive.</div>':''}`:'Start the Study Timer to appear in the group.';
+  }catch(e){ console.error(e); const pd=e&&e.code==='permission-denied'; box.innerHTML='<p class="muted">Could not load the group'+(pd?' (permission denied). The Firestore rules need to be updated and published.':'. Check your connection.')+'</p>'; }
 }
 async function renderBoard(){
   const root=view('board');
@@ -8376,6 +8402,9 @@ async function lbPeek(force){
   pushDoc(meDoc);
   rows.sort((a,b)=>b.m-a.m); _lbCache=rows; _lbCacheAt=Date.now(); return rows;
 }
+function lbStatsHtml(rank,total,m){
+  return `<div class="ref-stats"><div class="ref-stat"><b>#${rank}</b><span>Your rank</span></div><div class="ref-stat"><b>${lbFmt(m)}</b><span>This week</span></div><div class="ref-stat"><b>${total}</b><span>Ranked</span></div></div>`;
+}
 function lbMyRank(rows){
   const i=rows.findIndex(r=>r.id===fbUid); if(i<0) return null;
   const me=rows[i], up=i>0?rows[i-1]:null;
@@ -8421,21 +8450,20 @@ async function renderBoardGlobal(root){
   if(!fbDb||!fbUid){ root.innerHTML='<div class="card"><p>Log in to see the weekly leaderboard.</p></div>'; return; }
   DATA.settings.lbOn=true;
   const wk=lbFmt(lbWeekMinutes())||'0m';
-  root.innerHTML=`<div class="lb-card"><div class="gs-h"><b>🏆 Weekly leaderboard</b><span>Resets Monday</span></div><div id="lbMe" class="muted">Loading your rank…</div></div>
-   <div class="lb-card" id="lbList" style="padding:6px 16px"><p class="muted" style="padding:10px 0">Loading…</p></div>
+  root.innerHTML=`<div class="ref-hero-pro lbx-hero"><div class="ref-kicker">Resets Monday</div><div class="lbx-title">Weekly leaderboard</div><div id="lbMe" class="muted">Loading your rank…</div></div>
+   <div class="ref-surface lbx-list" id="lbList"><p class="muted">Loading…</p></div>
    <p class="lb-note">⏱️ Only study time recorded with the Study Timer counts (max 16h per day). Manual entries are not ranked. This week you have <b>${wk}</b> verified.</p>`;
   await lbPush();
   const box=$('#lbList'); if(!box) return;
   try{
     const rows=await lbPeek(true);
-    const row=(r,i)=>`<div class="lb-row ${r.id===fbUid?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span>${refAvatarHtml(r.id,r.name||'Student')}<span class="nm">${esc(r.name||'Student')}${r.id===fbUid?' (you)':''}${liveBadge(r)}</span><span>${lbFmt(r.m)}</span></div>`;
-    box.innerHTML=rows.length ? rows.map(row).join('') : '<p class="muted" style="padding:10px 0">Nobody has studied yet this week. Be the first!</p>';
+    box.innerHTML=rows.length ? lbBoardHtml(rows) : '<p class="muted">Nobody has studied yet this week. Be the first!</p>';
     const me=document.getElementById('lbMe');
     if(me){ const lc=liveCountHtml(rows); if(lc) me.insertAdjacentHTML('afterend',lc);
       const r=lbMyRank(rows);
-      me.innerHTML=r?`<span style="font-size:26px;font-weight:800;color:var(--indigo)">#${r.rank}</span> <span>of ${r.total} · ${lbFmt(r.m)}</span>${r.gap?`<div style="margin-top:6px">Study <b>${lbFmt(r.gap)}</b> more with the timer to reach #${r.rank-1}</div>`:'<div style="margin-top:6px">You are #1 this week. Keep going!</div>'}<button class="btn block" style="margin-top:12px" onclick="switchView('timer')">Start timer</button>`:'Start the Study Timer to climb the board.';
+      me.innerHTML=r?`${lbStatsHtml(r.rank,r.total,r.m)}<div class="ref-goal"><div class="ref-goal-t">${r.gap?`Study <b>${lbFmt(r.gap)}</b> more with the timer to reach #${r.rank-1}`:'You are #1 this week. Keep going!'}</div><div class="ref-goal-bar"><i style="width:${r.gap?Math.round(r.m*100/(r.m+r.gap)):100}%"></i></div></div><button type="button" class="lbx-cta" onclick="switchView('timer')">Start timer</button>`:'Start the Study Timer to climb the board.';
     }
-  }catch(e){ console.error(e); box.innerHTML='<p class="muted" style="padding:10px 0">Could not load the leaderboard. Check your connection.</p>'; }
+  }catch(e){ console.error(e); box.innerHTML='<p class="muted">Could not load the leaderboard. Check your connection.</p>'; }
 }
 
 /* =====================================================================
@@ -8748,9 +8776,10 @@ const REF_CROWN_SVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="t
 const REF_COPY_SVG='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 const REF_SHARE_SVG='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
 
+const REF_STAR_SVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
 function refCrestHtml(rank, size){
-  const st = size ? ` style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.54)}px"` : '';
-  const inner = rank===1 ? REF_CROWN_SVG : String(rank);
+  const st = size ? ` style="width:${size}px;height:${size}px"` : '';
+  const inner = rank===1 ? REF_CROWN_SVG : REF_STAR_SVG;
   return `<span class="ref-crn c${rank}"${st}>${inner}</span>`;
 }
 function refTopOf(uid){ return uid ? (_refTopMap[uid] || null) : null; }
@@ -8760,7 +8789,7 @@ function refAvatarHtml(uid, name, size){
   const top = refTopOf(uid);
   const sz = size ? `width:${size}px;height:${size}px;font-size:${Math.round(size*0.42)}px;` : '';
   if(!top) return `<span class="ref-av" style="${sz}">${ch}</span>`;
-  return `<span class="ref-av ref-r${top.rank} ref-click" style="${sz}" role="button" tabindex="0" title="Top #${top.rank} Referrer" onclick="event.stopPropagation();openRefBadgePopup('${esc(uid)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openRefBadgePopup('${esc(uid)}');}">${ch}${refCrestHtml(top.rank, size ? Math.round(size*0.34) : 15)}</span>`;
+  return `<span class="ref-av ref-r${top.rank} ref-click" style="${sz}" role="button" tabindex="0" title="Top #${top.rank} Referrer" onclick="event.stopPropagation();openRefBadgePopup('${esc(uid)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openRefBadgePopup('${esc(uid)}');}">${ch}${refCrestHtml(top.rank, size ? Math.max(14, Math.round(size*0.36)) : 15)}</span>`;
 }
 function openRefBadgePopup(uid){
   const top = refTopOf(uid);
@@ -8938,7 +8967,7 @@ async function renderReferrals(){
     <div>
       <div class="ref-lbl"><span>Rewards</span><small>Top 3 referrers</small></div>
       <div class="ref-surface">
-        ${[['Gold · Rank #1','Gold avatar badge, plus a ₹100 Gift Card after 14 consecutive days at #1.'],['Silver · Rank #2','Silver avatar badge on Leaderboard, Groups and Profile.'],['Bronze · Rank #3','Bronze avatar badge, visible across the app.']].map((t,i)=>`<div class="ref-tier"><span class="ref-av ref-r${i+1}">${i===0?REF_CROWN_SVG.replace('<svg ','<svg width="16" height="16" '):i+1}</span><div><b>${t[0]}</b><small>${t[1]}</small></div></div>`).join('')}
+        ${[['Gold · Rank #1','Gold avatar badge, plus a ₹100 Gift Card after 14 consecutive days at #1.'],['Silver · Rank #2','Silver avatar badge on Leaderboard, Groups and Profile.'],['Bronze · Rank #3','Bronze avatar badge, visible across the app.']].map((t,i)=>`<div class="ref-tier"><span class="ref-av ref-r${i+1}">${i+1}${refCrestHtml(i+1)}</span><div><b>${t[0]}</b><small>${t[1]}</small></div></div>`).join('')}
       </div>
     </div>
 
