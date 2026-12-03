@@ -1591,56 +1591,89 @@ html[data-look="wa"] .bottomnav{border-top:1px solid var(--line);box-shadow:none
 .pf-avatar{position:relative;overflow:visible!important}
 .pf-avatar img,.avatar-btn img{border-radius:50%}
 
-.ref-page{display:flex;flex-direction:column;gap:22px;padding-bottom:20px}
-.ref-hero-pro{background:linear-gradient(145deg,var(--hero,#0B1630) 0%,var(--hero-glow,#1E3A8A) 140%);color:#fff;border-radius:20px;padding:22px 20px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
-.ref-hero-pro:before{content:"";position:absolute;right:-40px;top:-50px;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12),transparent 68%);pointer-events:none}
-.ref-kicker{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.72);margin-bottom:8px}
-.ref-hero-pro h2{margin:0 0 6px;font-size:21px;font-weight:700;letter-spacing:-.025em;line-height:1.25;color:#fff;max-width:460px}
-.ref-hero-pro>p{margin:0;font-size:13px;color:rgba(255,255,255,.74);line-height:1.5;max-width:480px}
-.ref-showcase{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12)}
-.ref-sc-item{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
-.ref-sc-top{display:flex;align-items:center;gap:8px}
-.ref-sc-item b{font-size:12.5px;font-weight:700;color:#fff;line-height:1.2}
-.ref-sc-item span{font-size:11.5px;color:rgba(255,255,255,.68);line-height:1.35}
+.ref-page{display:flex;flex-direction:column;gap:26px;padding-bottom:24px;max-width:720px;margin:0 auto;width:100%}
+.ref-page *{box-sizing:border-box}
+.ref-page button,.ref-page a,.ref-page summary{font-family:inherit;-webkit-tap-highlight-color:transparent}
+.ref-page :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-.ref-lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 8px 4px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.ref-lbl small{font-size:11.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink-soft)}
-.ref-surface{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ref-hero-pro{position:relative;overflow:hidden;border-radius:22px;padding:22px 20px 20px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,rgba(229,184,66,.22),transparent 55%),linear-gradient(160deg,#171B26 0%,#0B0D13 100%);border:1px solid rgba(229,184,66,.28)}
+.ref-kicker{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#E9C766;margin-bottom:12px}
+.ref-hero-pro h2{margin:0 0 8px;font-size:25px;font-weight:800;letter-spacing:-.03em;line-height:1.18;color:#fff}
+.ref-hero-pro p{margin:0;font-size:13px;line-height:1.55;color:rgba(255,255,255,.68);max-width:460px}
+.ref-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:20px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09)}
+.ref-stat{padding:13px 6px;text-align:center;border-left:1px solid rgba(255,255,255,.09)}
+.ref-stat:first-child{border-left:0}
+.ref-stat b{display:block;font-size:23px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#fff;line-height:1.1}
+.ref-stat span{display:block;margin-top:4px;font-size:11px;font-weight:500;color:rgba(255,255,255,.6)}
+.ref-goal{margin-top:14px}
+.ref-goal-t{font-size:12.5px;color:rgba(255,255,255,.82);line-height:1.45}
+.ref-goal-bar{height:6px;margin-top:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.ref-goal-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#B8860B,#F8D978)}
+
+.ref-lbl{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 2px 10px}
+.ref-lbl span{font-size:15.5px;font-weight:700;letter-spacing:-.015em;color:var(--ink)}
+.ref-lbl small{font-size:11.5px;font-weight:500;color:var(--ink-soft);text-align:right}
+.ref-surface{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .ref-pad{padding:16px}
-.ref-link-row{display:flex;align-items:center;gap:8px;background:var(--paper-2,var(--bg-2));border:1px solid var(--line);border-radius:11px;padding:7px 8px 7px 12px}
-.ref-link-row code{flex:1;min-width:0;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ref-btn-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
-.ref-metrics{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
-.ref-metric{padding:13px 8px;text-align:center;border-left:1px solid var(--line)}
-.ref-metric:first-child{border-left:0}
-.ref-metric b{display:block;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:-.02em}
-.ref-metric span{display:block;font-size:11px;color:var(--ink-soft);margin-top:2px;font-weight:500}
 
-.ref-qual{padding:13px 16px;background:var(--paper-2,var(--bg-2));border-bottom:1px solid var(--line)}
-.ref-qual-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;flex-wrap:wrap}
+.ref-link-row{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border:1px dashed var(--line);border-radius:12px;background:var(--paper-2,var(--bg-2))}
+.ref-link-row code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink)}
+.ref-copy{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border:0;border-radius:9px;background:var(--ink);color:var(--card);font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.ref-wa{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;margin-top:12px;border-radius:12px;background:#12805C;color:#fff!important;font-size:14px;font-weight:700;text-decoration:none!important}
+.ref-alt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.ref-ghost{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink)!important;font-size:13px;font-weight:600;text-decoration:none!important;cursor:pointer}
+
+.ref-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;padding:20px 12px 0}
+.ref-pd{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.ref-pd-nm{width:100%;margin-top:10px;font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ref-pd-ct{margin:2px 0 8px;font-size:11px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.ref-pd-base{width:100%;display:flex;justify-content:center;padding-top:8px;border-radius:12px 12px 0 0;border:1px solid var(--line);border-bottom:0;background:var(--paper-2,var(--bg-2));font-size:20px;font-weight:800;color:var(--ink-soft)}
+.ref-pd.p1 .ref-pd-base{height:78px;background:linear-gradient(180deg,rgba(229,184,66,.28),rgba(229,184,66,.05));border-color:rgba(229,184,66,.45)}
+.ref-pd.p2 .ref-pd-base{height:56px}
+.ref-pd.p3 .ref-pd-base{height:44px}
+.ref-pd.me .ref-pd-nm{color:var(--accent-ink)}
+.ref-av.ref-open{border-style:dashed;background:transparent}
+
+.ref-qual{padding:14px 16px;background:var(--paper-2,var(--bg-2));border-top:1px solid var(--line)}
+.ref-qual-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;flex-wrap:wrap;color:var(--ink)}
 .ref-qual-bar{height:4px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
 .ref-qual-bar i{display:block;height:100%;background:linear-gradient(90deg,#D97706,#F59E0B);border-radius:99px}
-.ref-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.ref-days{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin-top:10px}
+.ref-days i{height:7px;border-radius:3px;background:var(--line)}
+.ref-days i.on{background:#D99A1E}
+
+.ref-row{display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 16px;border-top:1px solid var(--line)}
 .ref-row:first-child{border-top:0}
-.ref-row.me{background:var(--indigo-tint)}
-.ref-pos{width:20px;text-align:center;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink-soft);flex:0 0 20px}
-.ref-pos.top{color:var(--ink)}
+.ref-row.me{background:var(--indigo-tint);box-shadow:inset 3px 0 0 var(--accent)}
+.ref-pos{flex:0 0 22px;text-align:center;font-size:12.5px;font-weight:700;color:var(--ink-soft);font-variant-numeric:tabular-nums}
 .ref-nm{flex:1;min-width:0;font-size:13.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ref-nm small{display:block;font-size:11.5px;font-weight:400;color:var(--ink-soft);margin-top:1px}
-.ref-cnt{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.ref-nm small{display:block;margin-top:2px;font-size:11.5px;font-weight:400;color:var(--ink-soft)}
+.ref-cnt{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
 .ref-dot-st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ink-soft);white-space:nowrap}
 .ref-dot-st i{width:7px;height:7px;border-radius:50%;display:inline-block}
 .ref-dot-st.ok{color:var(--green)}.ref-dot-st.ok i{background:var(--green)}
 .ref-dot-st.pd{color:var(--amber)}.ref-dot-st.pd i{background:var(--amber)}
 .ref-dot-st.rj{color:var(--red)}.ref-dot-st.rj i{background:var(--red)}
+.ref-more summary{list-style:none;cursor:pointer;padding:13px;text-align:center;font-size:12.5px;font-weight:700;color:var(--ink);border-top:1px solid var(--line)}
+.ref-more summary::-webkit-details-marker{display:none}
+.ref-more[open] summary{display:none}
+.ref-more .ref-row:first-of-type{border-top:1px solid var(--line)}
+.ref-empty{padding:24px 18px;text-align:center}
+.ref-empty b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:4px}
+.ref-empty span{font-size:12.5px;line-height:1.5;color:var(--ink-soft)}
 
-.ref-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:1px solid var(--line)}
-.ref-step{padding:14px 16px;border-left:1px solid var(--line)}
-.ref-step:first-child{border-left:0}
-.ref-step em{font-style:normal;font-size:11px;font-weight:700;color:var(--accent-ink);display:block;margin-bottom:4px}
-.ref-step b{display:block;font-size:13px;color:var(--ink);margin-bottom:2px}
-.ref-step span{display:block;font-size:12px;color:var(--ink-soft);line-height:1.4}
-@media(max-width:560px){.ref-showcase{grid-template-columns:1fr;gap:12px}.ref-step{border-left:0;border-top:1px solid var(--line)}.ref-step:first-child{border-top:0}}
+.ref-tier b{display:block;font-size:13.5px;color:var(--ink)}
+.ref-tier small{display:block;margin-top:2px;font-size:12px;line-height:1.45;color:var(--ink-soft)}
+.ref-tier{display:flex;align-items:center;gap:14px;padding:14px 16px;border-top:1px solid var(--line)}
+.ref-tier:first-child{border-top:0}
+
+.ref-steps{list-style:none;margin:0;padding:18px 16px 4px}
+.ref-step{position:relative;display:flex;gap:14px;padding-bottom:16px}
+.ref-step:not(:last-child):before{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:1px;background:var(--line)}
+.ref-step em{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;border:1px solid var(--line);color:var(--ink);background:var(--paper-2,var(--bg-2))}
+.ref-step b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:2px}
+.ref-step span{display:block;font-size:12px;line-height:1.5;color:var(--ink-soft)}
+@media(max-width:360px){.ref-hero-pro h2{font-size:22px}.ref-alt{grid-template-columns:1fr}}
 
 /* ===== Requests & Reviews ===== */
 .rq-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:12px;box-shadow:var(--shadow)}
@@ -8797,102 +8830,126 @@ async function claimPendingReferral(){
   }catch(e){ console.error('Referral claim error:', e); }
 }
 function myRefLink(){ return fbUid ? (`https://jeettracker.vercel.app/app.html?ref=${encodeURIComponent(fbUid)}`) : 'https://jeettracker.vercel.app/'; }
+/* Next target for the signed-in user. Ties go to whoever reached the count first, so overtaking needs +1. */
+function refGoal(idx, mine){
+  if(idx===0) return {text:'You are at Rank #1. Hold it for 14 consecutive days to qualify for the ₹100 Gift Card.', pct:100};
+  const target = idx>0 ? Math.min(idx-1, 2) : Math.min(_refBoard.length, 2);
+  const holder = _refBoard[target];
+  const goalCount = holder ? (+holder.approvedCount||0)+1 : 1;
+  const need = Math.max(1, goalCount-mine);
+  return {text:`<b>${need} more approved referral${need===1?'':'s'}</b> to reach Rank #${target+1}`, pct:Math.min(100, Math.round(mine*100/goalCount))};
+}
+function refPodiumHtml(i){
+  const r = _refBoard[i];
+  if(!r) return `<div class="ref-pd p${i+1}"><span class="ref-av ref-open" style="width:48px;height:48px">+</span><div class="ref-pd-nm">Open</div><div class="ref-pd-ct">Claim this spot</div><div class="ref-pd-base">${i+1}</div></div>`;
+  const me = r.id===fbUid, n = +r.approvedCount||0;
+  return `<div class="ref-pd p${i+1}${me?' me':''}">${refAvatarHtml(r.id, r.name||'Student', i===0?60:48)}<div class="ref-pd-nm">${me?'You':esc(r.name||'Student')}</div><div class="ref-pd-ct">${n} referral${n===1?'':'s'}</div><div class="ref-pd-base">${i+1}</div></div>`;
+}
+function refBoardRowHtml(r, i){
+  return `<div class="ref-row${r.id===fbUid?' me':''}"><span class="ref-pos">${i+1}</span>${refAvatarHtml(r.id, r.name||'Student')}<span class="ref-nm">${esc(r.name||'Student')}${r.id===fbUid?' (you)':''}</span><span class="ref-cnt">${+r.approvedCount||0}</span></div>`;
+}
+function refFriendRowHtml(r){
+  const cls = r.status==='approved'?'ok':r.status==='rejected'?'rj':'pd';
+  const lbl = r.status==='approved'?'Approved':r.status==='rejected'?'Rejected':'Pending review';
+  const name = r.referredName||'Student';
+  const date = r.createdAt ? 'Joined '+new Date(r.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '';
+  return `<div class="ref-row"><span class="ref-av">${esc((name.trim().charAt(0)||'S').toUpperCase())}</span><span class="ref-nm">${esc(name)}<small>${date}</small></span><span class="ref-dot-st ${cls}"><i></i>${lbl}</span></div>`;
+}
+/* First five rows stay visible; the rest sit behind a toggle. */
+function refListHtml(rows, open, key){
+  if(rows.length<=5) return rows.join('');
+  return rows.slice(0,5).join('')+`<details class="ref-more" data-k="${key}"${open[key]?' open':''}><summary>View all (${rows.length})</summary>${rows.slice(5).join('')}</details>`;
+}
 async function renderReferrals(){
   const v = view('referrals');
-  if(!fbDb||!fbUid){ v.innerHTML='<div class="ref-surface ref-pad"><p class="muted" style="margin:0">Sign in to access your referral link and the Referralboard.</p></div>'; return; }
+  if(!fbDb||!fbUid){ v.innerHTML='<div class="ref-surface ref-empty"><b>Sign in to continue</b><span>Sign in to access your referral link and the Referralboard.</span></div>'; return; }
   startRefBoardListener();
   const link = myRefLink();
-  const myRowIdx = _refBoard.findIndex(r=>r.id===fbUid);
-  const myRow = myRowIdx>=0 ? _refBoard[myRowIdx] : null;
-  const top1 = _refBoard[0] || null;
-  const top1Days = top1 ? refDaysHeld(top1.top1Since) : 0;
 
   try{
     const sn = await fbDb.collection('referrals').where('referrerUid','==',fbUid).get();
     _myRefs = sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   }catch(e){}
+  /* read the board after the await so a live update is never drawn stale */
+  const myRowIdx = _refBoard.findIndex(r=>r.id===fbUid);
+  const myRow = myRowIdx>=0 ? _refBoard[myRowIdx] : null;
+  const top1 = _refBoard[0] || null;
+  const top1Days = top1 ? refDaysHeld(top1.top1Since) : 0;
+  const claimed = !!(top1 && top1.giftCardClaimed);
+  const daysOn = claimed ? 14 : Math.min(14, top1Days);
   const myApproved = myRow ? (+myRow.approvedCount||0) : _myRefs.filter(r=>r.status==='approved').length;
   const myPending = _myRefs.filter(r=>r.status==='pending').length;
+  const goal = refGoal(myRowIdx, myApproved);
+  const open = {};
+  v.querySelectorAll('details.ref-more[open]').forEach(d=>{ open[d.dataset.k]=true; });
 
-  const waText = encodeURIComponent(`I use JEE Tracker for syllabus tracking, study timer, mock analysis and spaced revision. Join using my invite link: ${link}`);
-  const sampleCh = (i, fallback) => esc(((_refBoard[i]&&_refBoard[i].name)||fallback).trim().charAt(0).toUpperCase());
+  const msg = 'I use JEE Tracker for syllabus tracking, study timer, mock analysis and spaced revision. Join using my invite link:';
+  const waText = encodeURIComponent(`${msg} ${link}`);
+  const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(msg)}`;
 
   v.innerHTML = `<div class="ref-page">
     <div class="ref-hero-pro">
       <div class="ref-kicker">Referral Program</div>
-      <h2>Earn Top Referrer status &amp; a ₹100 Gift Card</h2>
-      <p>Invite serious JEE aspirants using your unique link. Top 3 referrers unlock permanent metallic avatar badges across the platform.</p>
-      <div class="ref-showcase">
-        <div class="ref-sc-item">
-          <div class="ref-sc-top"><span class="ref-av ref-r1" style="width:36px;height:36px;font-size:14px">${sampleCh(0,'A')}${refCrestHtml(1,15)}</span><b>Rank #1 · Gold</b></div>
-          <span>₹100 Amazon or Flipkart Gift Card after holding #1 for 14 consecutive days.</span>
-        </div>
-        <div class="ref-sc-item">
-          <div class="ref-sc-top"><span class="ref-av ref-r2" style="width:36px;height:36px;font-size:14px">${sampleCh(1,'R')}${refCrestHtml(2,15)}</span><b>Rank #2 · Silver</b></div>
-          <span>Platinum silver avatar badge displayed on Leaderboard, Groups &amp; Profile.</span>
-        </div>
-        <div class="ref-sc-item">
-          <div class="ref-sc-top"><span class="ref-av ref-r3" style="width:36px;height:36px;font-size:14px">${sampleCh(2,'S')}${refCrestHtml(3,15)}</span><b>Rank #3 · Bronze</b></div>
-          <span>Brushed bronze avatar badge visible everywhere in the app.</span>
+      <h2>Invite aspirants.<br>Earn a ₹100 Gift Card.</h2>
+      <p>Hold Rank #1 for 14 consecutive days to qualify for an Amazon or Flipkart Gift Card.</p>
+      <div class="ref-stats">
+        <div class="ref-stat"><b>${myApproved}</b><span>Approved</span></div>
+        <div class="ref-stat"><b>${myPending}</b><span>Pending</span></div>
+        <div class="ref-stat"><b>${myRowIdx>=0?'#'+(myRowIdx+1):'—'}</b><span>Your rank</span></div>
+      </div>
+      <div class="ref-goal">
+        <div class="ref-goal-t">${goal.text}</div>
+        <div class="ref-goal-bar"><i style="width:${goal.pct}%"></i></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="ref-lbl"><span>Your invite link</span><small>Counted after admin verification</small></div>
+      <div class="ref-surface ref-pad">
+        <div class="ref-link-row"><code id="myRefCodeTxt">${esc(link)}</code><button class="ref-copy" id="copyRefBtn" type="button">${REF_COPY_SVG}<span>Copy</span></button></div>
+        <a class="ref-wa" href="https://wa.me/?text=${waText}" target="_blank" rel="noopener">${REF_SHARE_SVG}<span>Share on WhatsApp</span></a>
+        <div class="ref-alt">
+          <a class="ref-ghost" href="${tgUrl}" target="_blank" rel="noopener">Telegram</a>
+          <button class="ref-ghost" id="nativeShareRef" type="button">More options</button>
         </div>
       </div>
     </div>
 
     <div>
-      <div class="ref-lbl"><span>Your Invite Link</span><small>Counted after admin verification</small></div>
+      <div class="ref-lbl"><span>Referralboard</span><small>${_refBoard.length} ranked · min. 1 approved</small></div>
       <div class="ref-surface">
-        <div class="ref-pad">
-          <div class="ref-link-row"><code id="myRefCodeTxt">${esc(link)}</code><button class="btn sm" id="copyRefBtn" type="button" style="display:inline-flex;align-items:center;gap:5px">${REF_COPY_SVG}<span>Copy</span></button></div>
-          <div class="ref-btn-row">
-            <a class="btn" style="text-align:center;text-decoration:none" href="https://wa.me/?text=${waText}" target="_blank" rel="noopener">Share on WhatsApp</a>
-            <button class="btn ghost" id="nativeShareRef" type="button" style="display:inline-flex;align-items:center;gap:6px">${REF_SHARE_SVG}<span>Share</span></button>
-          </div>
-        </div>
-        <div class="ref-metrics">
-          <div class="ref-metric"><b style="color:var(--green)">${myApproved}</b><span>Approved</span></div>
-          <div class="ref-metric"><b style="color:var(--amber)">${myPending}</b><span>Pending</span></div>
-          <div class="ref-metric"><b style="color:var(--accent-ink)">${myRowIdx>=0?'#'+(myRowIdx+1):'—'}</b><span>Your Rank</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div>
-      <div class="ref-lbl"><span>Referralboard</span><small>${_refBoard.length} active · Min. 1 approved</small></div>
-      <div class="ref-surface">
+        <div class="ref-podium">${refPodiumHtml(1)}${refPodiumHtml(0)}${refPodiumHtml(2)}</div>
         ${top1 ? `<div class="ref-qual">
-          <div class="ref-qual-top"><span>Rank #1: <b>${esc(top1.name||'Student')}</b></span><span class="ref-dot-st ${top1Days>=14||top1.giftCardClaimed?'ok':'pd'}"><i></i>${top1.giftCardClaimed?'₹100 Awarded':top1Days>=14?'Qualified (14/14 days)':`${top1Days} of 14 days held`}</span></div>
-          <div class="ref-qual-bar"><i style="width:${top1.giftCardClaimed?100:Math.min(100,Math.round(top1Days*100/14))}%"></i></div>
-        </div>` : ''}
-        ${_refBoard.length ? _refBoard.map((r,i)=>`
-          <div class="ref-row${r.id===fbUid?' me':''}">
-            <span class="ref-pos${i<3?' top':''}">${i+1}</span>
-            ${refAvatarHtml(r.id, r.name||'Student')}
-            <span class="ref-nm">${esc(r.name||'Student')}${r.id===fbUid?' (you)':''}</span>
-            <span class="ref-cnt">${r.approvedCount} <span class="muted" style="font-weight:500">${r.approvedCount===1?'ref':'refs'}</span></span>
-          </div>`).join('')
-        : '<div class="ref-pad"><p class="muted" style="margin:0;font-size:13px">No verified referrals yet. Invite your first friend to take Rank #1 and start the 14-day qualification period.</p></div>'}
+          <div class="ref-qual-top"><span><b>${top1.id===fbUid?'Your':esc(top1.name||'Student')+'’s'}</b> ₹100 qualification</span><span class="ref-dot-st ${top1Days>=14||claimed?'ok':'pd'}"><i></i>${claimed?'Awarded':top1Days>=14?'Qualified':`Day ${top1Days} of 14`}</span></div>
+          <div class="ref-days" aria-hidden="true">${Array.from({length:14},(_,i)=>`<i${i<daysOn?' class="on"':''}></i>`).join('')}</div>
+        </div>` : '<div class="ref-qual"><div class="ref-qual-top">No verified referrals yet. Be the first to take Rank #1.</div></div>'}
+        ${_refBoard.length>3 ? `<div style="border-top:1px solid var(--line)">${refListHtml(_refBoard.slice(3).map((r,i)=>refBoardRowHtml(r,i+3)), open, 'board')}</div>` : ''}
       </div>
     </div>
 
     <div>
-      <div class="ref-lbl"><span>Your Invited Friends</span><small>${_myRefs.length} total</small></div>
+      <div class="ref-lbl"><span>Your invited friends</span><small>${_myRefs.length} total</small></div>
       <div class="ref-surface">
-        ${_myRefs.length ? _myRefs.map(r=>{
-          const cls = r.status==='approved'?'ok':r.status==='rejected'?'rj':'pd';
-          const lbl = r.status==='approved'?'Approved':r.status==='rejected'?'Rejected':'Pending review';
-          return `<div class="ref-row"><span class="ref-nm">${esc(r.referredName||'Student')}<small>${r.createdAt?new Date(r.createdAt).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}):''}</small></span><span class="ref-dot-st ${cls}"><i></i>${lbl}</span></div>`;
-        }).join('') : '<div class="ref-pad"><p class="muted" style="margin:0;font-size:13px">No signups recorded through your invite link yet.</p></div>'}
+        ${_myRefs.length ? refListHtml(_myRefs.map(refFriendRowHtml), open, 'friends')
+        : '<div class="ref-empty"><b>No signups yet</b><span>Friends who join through your link will appear here with their verification status.</span></div>'}
       </div>
     </div>
 
     <div>
-      <div class="ref-lbl"><span>How It Works</span></div>
+      <div class="ref-lbl"><span>Rewards</span><small>Top 3 referrers</small></div>
       <div class="ref-surface">
-        <div class="ref-steps">
-          <div class="ref-step"><em>01</em><b>Share your link</b><span>Send your personal invite link to JEE friends on WhatsApp or Telegram.</span></div>
-          <div class="ref-step"><em>02</em><b>Admin verification</b><span>Once your friend creates an account, admin reviews and approves the referral.</span></div>
-          <div class="ref-step"><em>03</em><b>Badges &amp; ₹100 prize</b><span>Top 3 unlock metallic badges everywhere. Hold #1 for 14 consecutive days to win ₹100.</span></div>
-        </div>
+        ${[['Gold · Rank #1','Gold avatar badge, plus a ₹100 Gift Card after 14 consecutive days at #1.'],['Silver · Rank #2','Silver avatar badge on Leaderboard, Groups and Profile.'],['Bronze · Rank #3','Bronze avatar badge, visible across the app.']].map((t,i)=>`<div class="ref-tier"><span class="ref-av ref-r${i+1}">${i===0?REF_CROWN_SVG.replace('<svg ','<svg width="16" height="16" '):i+1}</span><div><b>${t[0]}</b><small>${t[1]}</small></div></div>`).join('')}
+      </div>
+    </div>
+
+    <div>
+      <div class="ref-lbl"><span>How it works</span></div>
+      <div class="ref-surface">
+        <ol class="ref-steps">
+          <li class="ref-step"><em>1</em><div><b>Share your link</b><span>Send your personal invite link to JEE friends on WhatsApp or Telegram.</span></div></li>
+          <li class="ref-step"><em>2</em><div><b>Friend creates an account</b><span>An admin reviews and approves the referral.</span></div></li>
+          <li class="ref-step"><em>3</em><div><b>Climb the Referralboard</b><span>Top 3 unlock badges. Hold #1 for 14 consecutive days to qualify for ₹100.</span></div></li>
+        </ol>
       </div>
     </div>
   </div>`;
@@ -8903,7 +8960,7 @@ async function renderReferrals(){
   };
   $('#nativeShareRef').onclick = async()=>{
     try{
-      if(navigator.share) await navigator.share({title:'JEE Tracker', text:'Join JEE Tracker for syllabus tracking, study timer & mock analysis:', url:link});
+      if(navigator.share) await navigator.share({title:'JEE Tracker', text:msg, url:link});
       else { await navigator.clipboard.writeText(link); toast('Referral link copied'); }
     }catch(e){}
   };
