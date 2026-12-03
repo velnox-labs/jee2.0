@@ -1592,6 +1592,19 @@ html[data-look="wa"] .bottomnav{border-top:1px solid var(--line);box-shadow:none
 .rv-stars button{border:0;background:none;font-size:22px;line-height:1;padding:2px 3px;cursor:pointer;color:var(--line);transition:transform .12s}
 .rv-stars button.on{color:#E8A04C}
 .rv-stars button:active{transform:scale(1.2)}
+
+.tm-pre{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;margin:10px 0 4px}
+.tm-pre button{border:1px solid var(--line);background:var(--paper-2);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer}
+.tm-pre button.on{background:var(--accent);color:#fff;border-color:transparent}
+.tm-hero .tm-pre button{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.2)}
+.tm-hero .tm-pre button.on{background:var(--accent);border-color:transparent}
+.tm-pre input{width:68px;padding:5px 8px;border-radius:999px;border:1px solid var(--line);background:var(--paper-2);color:var(--ink);font-size:12px;font-weight:700;text-align:center}
+.tm-hero .tm-pre input{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.25)}
+.ch-exam{display:inline-block;font:700 10px var(--font-body);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.ch-exam.adv{background:var(--amber-tint);color:var(--amber)}
+.ch-exam.mainonly{background:var(--green-tint);color:var(--green)}
+.ch-exam.both{background:var(--indigo-tint);color:var(--accent-ink)}
+.ch-exam.del{background:var(--red-tint);color:var(--red)}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -2870,16 +2883,30 @@ function chapterProgress(c){
   if(c.notesDone && c.questionsDone) study = 1;
   return (study*55 + (c.notesDone?15:0) + (c.questionsDone?15:0) + (c.pyqsDone?15:0))/100;
 }
-const JEE_MAIN_DELETED = new Set([
+const JEE_MAIN_ONLY = new Set([
+  'Semiconductor Electronics','Magnetism & Matter'
+]);
+const JEE_ADV_ONLY = new Set([
   'States of Matter','Hydrogen','s-Block Elements','Environmental Chemistry',
   'Solid State','Surface Chemistry','General Principles of Isolation of Elements',
-  'Polymers','Chemistry in Everyday Life','Mathematical Reasoning'
+  'Polymers','Chemistry in Everyday Life'
 ]);
+const JEE_DELETED_BOTH = new Set([
+  'Mathematical Reasoning'
+]);
+function chapterExamKind(c){
+  const n = c && c.name;
+  if(JEE_DELETED_BOTH.has(n)) return 'del';
+  if(JEE_ADV_ONLY.has(n)) return 'adv';
+  if(JEE_MAIN_ONLY.has(n)) return 'mainonly';
+  return 'both';
+}
 function activeChapters(){
-  if(DATA && DATA.settings && DATA.settings.targetExam==='JEE Main only'){
-    return DATA.chapters.filter(c=>!JEE_MAIN_DELETED.has(c.name));
-  }
-  return DATA ? DATA.chapters : [];
+  if(!DATA) return [];
+  const ex = DATA.settings && DATA.settings.targetExam;
+  if(ex==='JEE Main only') return DATA.chapters.filter(c=>!JEE_ADV_ONLY.has(c.name) && !JEE_DELETED_BOTH.has(c.name));
+  if(ex==='JEE Advanced only') return DATA.chapters.filter(c=>!JEE_MAIN_ONLY.has(c.name) && !JEE_DELETED_BOTH.has(c.name));
+  return DATA.chapters;
 }
 function chapterCompletionPct(subject){
   const chs = activeChapters().filter(c=> !subject || c.subject===subject);
@@ -4125,7 +4152,7 @@ function pingPresence(isOnline, force){
     online:!!isOnline,
     view:CURRENT_VIEW||'home',
     studying:liveNow(),
-    timerMode:liveNow()?(TimerState.mode==='pomodoro'?'Pomodoro':'Stopwatch'):'',
+    timerMode:liveNow()?(TimerState.mode==='pomodoro'?'Pomodoro':TimerState.mode==='custom'?'Custom':'Stopwatch'):'',
     device:detectDeviceType(),
     mode:isStandalone()?'PWA':'Browser',
     lastPing:now
@@ -4989,7 +5016,7 @@ function performDelete(kind, id){
    CHAPTERS / SYLLABUS TRACKER
    ============================================================ */
 let CHAPTER_SUBJECT = 'Physics';
-let CHAPTER_FILTER = { status:'', confidence:'', weightage:'', important:false, pyqPending:false, search:'', deadline:'' };   // deadline: '' | 'overdue' | 'upcoming'
+let CHAPTER_FILTER = { status:'', confidence:'', weightage:'', important:false, pyqPending:false, search:'', deadline:'', exam:'' };   // deadline: '' | 'overdue' | 'upcoming'
 let CHAPTER_SORT = 'order';   // 'order' | 'deadline'
 function chapterListFiltered(){
   let chs = activeChapters().filter(c=>c.subject===CHAPTER_SUBJECT);
@@ -5002,6 +5029,10 @@ function chapterListFiltered(){
     chs = chs.filter(c=>{ const i = deadlineInfo(c); if(!i || i.state==='done') return false;
       return CHAPTER_FILTER.deadline==='overdue' ? i.state==='over' : (i.state==='today'||i.state==='soon'); });
   }
+  if(CHAPTER_FILTER.exam==='mainsyl') chs = chs.filter(c=>{ const k=chapterExamKind(c); return k==='both'||k==='mainonly'; });
+  else if(CHAPTER_FILTER.exam==='mainonly') chs = chs.filter(c=>chapterExamKind(c)==='mainonly');
+  else if(CHAPTER_FILTER.exam==='advsyl') chs = chs.filter(c=>{ const k=chapterExamKind(c); return k==='both'||k==='adv'; });
+  else if(CHAPTER_FILTER.exam==='advonly') chs = chs.filter(c=>chapterExamKind(c)==='adv');
   if(CHAPTER_FILTER.search) chs = chs.filter(c=>c.name.toLowerCase().includes(CHAPTER_FILTER.search.toLowerCase()));
   if(CHAPTER_SORT==='deadline'){
     return chs.slice().sort((a,b)=>{
@@ -5100,6 +5131,12 @@ function renderChapters(){
       <button type="button" id="chPyqPendingFilter" class="pill-toggle ${CHAPTER_FILTER.pyqPending?'active':''}">${ICONS.practice} PYQ Pending</button>
       <button type="button" id="chOverdueFilter" class="pill-toggle ${CHAPTER_FILTER.deadline==='overdue'?'active':''}">Overdue</button>
       <button type="button" id="chUpcomingFilter" class="pill-toggle ${CHAPTER_FILTER.deadline==='upcoming'?'active':''}">Upcoming</button>
+      <select id="chExamFilter" class="pill-select ${CHAPTER_FILTER.exam?'active':''}">
+        <option value="">All exams</option>
+        <option value="mainsyl" ${CHAPTER_FILTER.exam==='mainsyl'?'selected':''}>JEE Main</option>
+        <option value="advsyl" ${CHAPTER_FILTER.exam==='advsyl'?'selected':''}>JEE Advanced</option>
+        <option value="advonly" ${CHAPTER_FILTER.exam==='advonly'?'selected':''}>Adv only</option>
+      </select>
       <select id="chSortSel" class="pill-select ${CHAPTER_SORT==='deadline'?'active':''}">
         <option value="order" ${CHAPTER_SORT==='order'?'selected':''}>Syllabus order</option>
         <option value="deadline" ${CHAPTER_SORT==='deadline'?'selected':''}>Earliest deadline</option>
@@ -5122,6 +5159,7 @@ function renderChapters(){
   $('#chPyqPendingFilter').addEventListener('click', ()=>{ CHAPTER_FILTER.pyqPending=!CHAPTER_FILTER.pyqPending; renderChapters(); });
   $('#chOverdueFilter').addEventListener('click', ()=>{ CHAPTER_FILTER.deadline = CHAPTER_FILTER.deadline==='overdue' ? '' : 'overdue'; renderChapters(); });
   $('#chUpcomingFilter').addEventListener('click', ()=>{ CHAPTER_FILTER.deadline = CHAPTER_FILTER.deadline==='upcoming' ? '' : 'upcoming'; renderChapters(); });
+  $('#chExamFilter').addEventListener('change', e=>{ CHAPTER_FILTER.exam = e.target.value; renderChapters(); });
   $('#chSortSel').addEventListener('change', e=>{ CHAPTER_SORT = e.target.value; renderChapters(); });
   bindChapterRowEvents();
 }
@@ -5154,6 +5192,7 @@ const WEIGHTAGE_COLORS = {
   Low: 'color:var(--green); background:var(--green-tint);',
 };
 function chapterProgressPct(c){ return Math.round(chapterProgress(c)*100); }
+function chapterExamTag(c){ const k=chapterExamKind(c); return k==='mainonly'?'<span class="ch-exam mainonly">JEE Main only</span>':k==='adv'?'<span class="ch-exam adv">JEE Adv only</span>':k==='del'?'<span class="ch-exam del">Deleted</span>':'<span class="ch-exam both">Main + Adv</span>'; }
 const CH_DOTS_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
 function chMoreBtn(c){ return `<button type="button" class="ch-more" aria-label="Edit ${esc(c.name)}" onclick="event.stopPropagation();openChapterMenu('${c.id}')">${CH_DOTS_SVG}</button>`; }
 function chapterRowHtml(c){
@@ -5164,7 +5203,7 @@ function chapterRowHtml(c){
     return `<div class="ch-tile-wrap ch-row ${stCls}" data-id="${c.id}" role="button" tabindex="0">
       <div class="chr-main">
         <div class="chr-top"><span class="chr-name">${esc(c.name)}</span>${c.important?`<span class="chr-star">${ICONS.star}</span>`:''}</div>
-        <div class="chr-meta"><span class="chr-st">${esc(st)}</span><span>·</span><span>${esc(wt)} weightage</span>${(st==='Completed'||st==='Revised')&&!c.pyqsDone?'<span class="chr-pyq">PYQ pending</span>':''}</div>
+        <div class="chr-meta">${chapterExamTag(c)}<span class="chr-st">${esc(st)}</span><span>·</span><span>${esc(wt)} weightage</span>${(st==='Completed'||st==='Revised')&&!c.pyqsDone?'<span class="chr-pyq">PYQ pending</span>':''}</div>
         ${c.completeByDate?`<div class="chr-meta" style="margin-top:3px">${deadlineChipHtml(c)}</div>`:''}
         <div class="pbar chr-bar"><div style="width:${pctV}%"></div></div>
       </div>
@@ -5186,6 +5225,7 @@ function chapterRowHtml(c){
       <div class="ch-tile-in"><span>${esc(c.name)}</span></div>
     </div>
     <div class="ch-pw"><div class="ch-pct ${isRev?'rev':isDone?'done':''}">${pctV}%${isRev?' · Revised':isDone?' · Completed':''}${(isDone||isRev)&&!c.pyqsDone?' · PYQ pending':''}</div>${chMoreBtn(c)}</div>
+    <div style="text-align:center;margin-top:2px">${chapterExamTag(c)}</div>
     ${c.completeByDate?`<div style="text-align:center;margin-top:3px">${deadlineChipHtml(c)}</div>`:''}
   </div>`;
 }
@@ -5277,6 +5317,7 @@ function openChapterDetail(id){
 
     <div class="hx-card">
       <div class="hx-h">Chapter details</div>
+      <div class="cd-kv"><span>Exam syllabus</span><b>${chapterExamTag(c)}</b></div>
       <div class="cd-kv"><span>Status</span><b>${esc(c.status)}</b></div>
       <div class="cd-kv"><span>Weightage</span><b>${esc(c.weightage||'Medium')}</b></div>
       <div class="cd-field" style="margin-top:10px"><label>Confidence</label><div class="chip-row"><select class="pill-select" onchange="setChapterField('${c.id}','confidence',this.value)">${['Weak','Average','Strong'].map(x=>`<option value="${x}" ${(c.confidence||'Average')===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
@@ -6327,6 +6368,15 @@ function renderSettings(){
 
     <button class="btn block" onclick="saveSettings()" style="margin-bottom:22px;">Save Settings</button>
 
+    <div class="section-title">Backup &amp; transfer</div>
+    <div class="card" style="margin-bottom:16px;">
+      <p class="muted" style="margin-bottom:12px;">Export your progress (chapters, sessions, practice, mocks, revisions &amp; timetable) as a file and import it into another account anytime.</p>
+      <div style="display:grid;gap:8px;">
+        <button type="button" class="btn secondary block" onclick="exportProgressJson()">Export progress (JSON)</button>
+        <button type="button" class="btn secondary block" onclick="importProgressJson()">Import progress from file</button>
+      </div>
+    </div>
+
     <div class="section-title">Danger zone</div>
     <div class="card" style="border-color:var(--red);">
       <p class="muted" style="margin-bottom:14px;">This permanently deletes all tasks, chapters progress, practice logs, tests, and revision history from ${fbUser ? 'your account' : 'this device'}.</p>
@@ -6349,8 +6399,8 @@ function renderSettings(){
       const CAP=SVGW('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/><path d="M22 9v6"/>');
       const FLAG=SVGW('<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>');
       const PAL=SVGW('<path d="M12 3a9 9 0 1 0 0 18 2 2 0 0 0 2-2c0-1.2-.8-1.6-.8-2.6 0-.9.7-1.4 1.6-1.4H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>');
-      const ICM={'Account':USR,'Profile':USR,'Goal':ICONS.goal,'Target college':CAP,'Daily targets':FLAG,'Revision schedule':ICONS.revision,'Study streak':ICONS.flame,'Study timer':ICONS.timer,'Notifications':SVGW('<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/>'),'Appearance':PAL,'Danger zone':ICONS.trash};
-      const SUBM={'Account':accountLabel(),'Profile':s.targetExam||'','Goal':s.goal?goalText(s.goal):'Not set','Target college':'Compare mocks with cutoffs','Daily targets':`${s.dailyStudyHours}h study · ${s.dailyQuestionTarget} questions`,'Revision schedule':(s.revisionIntervals||[1,3,7,15]).join(', ')+' days','Study streak':`${Math.max(60, Number(s.minStudyMinutesForStreak)||60)} min per day`,'Study timer':`${s.pomodoroMinutes} min focus · ${s.pomodoroBreak} min break`,'Notifications':(!pushSupported()?'Not supported':Notification.permission==='denied'?'Blocked in browser':(Notification.permission==='granted'&&s.pushSub)?'Enabled':'Off'),'Appearance':((s.theme==='black'?'Black':s.theme==='dark'?'Dark':'Light')+' · '+((ACCENTS[s.accent||'royal']||{}).name||'Coral')),'Danger zone':(fbUser?'Reset data or delete account':'Reset all data')};
+      const ICM={'Account':USR,'Profile':USR,'Goal':ICONS.goal,'Target college':CAP,'Daily targets':FLAG,'Revision schedule':ICONS.revision,'Study streak':ICONS.flame,'Study timer':ICONS.timer,'Notifications':SVGW('<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/>'),'Appearance':PAL,'Backup & transfer':ICONS.book,'Danger zone':ICONS.trash};
+      const SUBM={'Account':accountLabel(),'Profile':s.targetExam||'','Goal':s.goal?goalText(s.goal):'Not set','Target college':'Compare mocks with cutoffs','Daily targets':`${s.dailyStudyHours}h study · ${s.dailyQuestionTarget} questions`,'Revision schedule':(s.revisionIntervals||[1,3,7,15]).join(', ')+' days','Study streak':`${Math.max(60, Number(s.minStudyMinutesForStreak)||60)} min per day`,'Study timer':`${s.pomodoroMinutes} min focus · ${s.pomodoroBreak} min break`,'Notifications':(!pushSupported()?'Not supported':Notification.permission==='denied'?'Blocked in browser':(Notification.permission==='granted'&&s.pushSub)?'Enabled':'Off'),'Appearance':((s.theme==='black'?'Black':s.theme==='dark'?'Dark':'Light')+' · '+((ACCENTS[s.accent||'royal']||{}).name||'Coral')),'Backup & transfer':'Export or move progress to another account','Danger zone':(fbUser?'Reset data or delete account':'Reset all data')};
       h.innerHTML=`<span class="st-ico${danger?' dng':''}">${ICM[title]||''}</span><span class="st-t"><b>${esc(title)}</b><small>${esc(SUBM[title]||'')}</small></span><span class="st-chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>`;
       card.classList.remove('card'); card.classList.add('hx-card','st-acc'); card.style.removeProperty('border-color');
       const body=document.createElement('div'); body.className='st-body';
@@ -6416,6 +6466,73 @@ function confirmResetAll(){
       <button class="btn danger" onclick="resetAllData(); closeModal();">Yes, Reset Everything</button>
     </div>
   `);
+}
+function exportProgressJson(){
+  try{
+    const copy = JSON.parse(JSON.stringify(DATA));
+    if(copy.settings){
+      delete copy.settings.pushSub; delete copy.settings.grp; delete copy.settings.consent;
+      delete copy.settings.adminNote; delete copy.settings.appInstall;
+    }
+    delete copy.rev;
+    const blob = new Blob([JSON.stringify(copy, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'jee-tracker-progress-' + todayStr() + '.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+    toast('Progress exported');
+  }catch(e){ console.error(e); toast('Could not export progress'); }
+}
+function importProgressJson(){
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'application/json,.json';
+  inp.onchange = async ()=>{
+    const f = inp.files && inp.files[0]; if(!f) return;
+    try{
+      const parsed = JSON.parse(await f.text());
+      if(!parsed || typeof parsed!=='object' || !Array.isArray(parsed.chapters)){
+        toast('Invalid backup file'); return;
+      }
+      openModal(`
+        <div class="modal-head"><h3>Import progress?</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+        <p class="muted" style="margin-bottom:14px;">This will replace this account's current chapters (${parsed.chapters.length}), study sessions (${(parsed.studySessions||[]).length}), practice (${(parsed.practiceSessions||[]).length}), tests (${(parsed.tests||[]).length}) and revisions with the backup file.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
+          <button type="button" class="btn" id="impGoBtn">Import &amp; Sync</button>
+        </div>`);
+      document.getElementById('impGoBtn').onclick = async ()=>{
+        const keep = {
+          consent: DATA.settings.consent,
+          pushSub: DATA.settings.pushSub,
+          grp: DATA.settings.grp,
+          appInstall: DATA.settings.appInstall,
+          studentName: DATA.settings.studentName
+        };
+        DATA = Object.assign(defaultData(), parsed);
+        DATA.settings = Object.assign(defaultData().settings, parsed.settings||{}, {
+          consent: keep.consent || null,
+          pushSub: keep.pushSub || null,
+          grp: keep.grp || null,
+          appInstall: keep.appInstall || null,
+          studentName: (parsed.settings && parsed.settings.studentName) || keep.studentName || '',
+          lbOn: true
+        });
+        DATA.streaks = Object.assign(defaultData().streaks, parsed.streaks||{});
+        delete DATA._pristine;
+        normalizeData();
+        recomputeStreaks();
+        takeSnap();
+        saveData();
+        closeModal();
+        applyTheme();
+        renderAll();
+        try{ if(fbReady){ fbSave._pending=true; await fbFlush(); await lbPush(); } }catch(e){}
+        toast('Progress imported & synced!');
+      };
+    }catch(e){ console.error(e); toast('Could not read backup file'); }
+  };
+  inp.click();
 }
 /* ============================================================
    TIMETABLE / TIME BLOCKS
@@ -6959,19 +7076,38 @@ setInterval(()=>{ if(typeof CURRENT_VIEW!=='undefined' && CURRENT_VIEW==='timeta
    STUDY TIMER
    ============================================================ */
 const TimerState = {
-  mode: 'stopwatch', // stopwatch | pomodoro
+  mode: 'stopwatch', // stopwatch | pomodoro | custom
   running:false,
   phase:'study', // study | break | longbreak
   pomoCount:0,
-  elapsedSec:0, // stopwatch elapsed, or pomodoro elapsed within current phase
+  elapsedSec:0,
+  customTotalSec: 45*60, // default 45 min for Custom countdown timer
+  saved: {
+    stopwatch: {elapsedSec:0},
+    pomodoro: {elapsedSec:0, phase:'study', pomoCount:0},
+    custom: {elapsedSec:0, customTotalSec:45*60}
+  },
   intervalId:null,
-  startedAtTotalSec:0, // for pomodoro countdown total
-  baseSec:0,           // elapsed seconds when the timer was last started/resumed
-  startedAtMs:0,       // wall-clock start of the current run (keeps time right if the phone sleeps)
+  startedAtTotalSec:0,
+  baseSec:0,
+  startedAtMs:0,
   lastTickSec:-1,
   lastV:0,
   justFinished:false,
 };
+function customPresetsHtml(){
+  if(TimerState.mode!=='custom') return '';
+  const curMin=Math.round((TimerState.customTotalSec||2700)/60), dis=TimerState.running?'disabled':'';
+  return `<div class="tm-pre">${[15,30,45,60,90,120].map(m=>`<button type="button" class="${curMin===m?'on':''}" ${dis} onclick="setCustomTimerMins(${m})">${m}m</button>`).join('')}<input type="number" min="1" max="360" ${dis} value="${curMin}" aria-label="Custom minutes" onchange="setCustomTimerMins(this.value)"></div>`;
+}
+function setCustomTimerMins(m){
+  if(TimerState.running) return toast('Pause or stop the timer first');
+  const mins=Math.max(1, Math.min(360, Math.round(Number(m)||45)));
+  TimerState.customTotalSec = mins*60;
+  TimerState.elapsedSec = 0; TimerState.baseSec = 0;
+  TimerState.saved.custom = {elapsedSec:0, customTotalSec:TimerState.customTotalSec};
+  persistTimer(); renderTimer();
+}
 const TIMER_R = 104, TIMER_C = 2*Math.PI*TIMER_R;
 
 const TM_IC={
@@ -6984,17 +7120,18 @@ let TM_LAYOUT = (()=>{ try{ return localStorage.getItem('jeeTimerLayout')||'b'; 
 function toggleTimerLayout(){ TM_LAYOUT = TM_LAYOUT==='a' ? 'b' : 'a'; try{ localStorage.setItem('jeeTimerLayout', TM_LAYOUT); }catch(e){} renderTimer(); }
 /* Timer layout B: light focus card, big digits and a progress bar instead of the ring */
 function timerDesignB(s){
-  const st=TimerState, run=st.running, paused=!run && st.elapsedSec>0, brk=st.mode==='pomodoro' && st.phase!=='study', pomo=st.mode==='pomodoro';
-  const label = pomo ? (st.phase==='study'?'Focus session':(st.phase==='longbreak'?'Long break':'Short break')) : 'Free study session';
+  const st=TimerState, run=st.running, paused=!run && st.elapsedSec>0, brk=st.mode==='pomodoro' && st.phase!=='study', pomo=st.mode==='pomodoro', cust=st.mode==='custom';
+  const label = pomo ? (st.phase==='study'?'Focus session':(st.phase==='longbreak'?'Long break':'Short break')) : cust ? ('Custom timer · '+Math.round(st.customTotalSec/60)+'m') : 'Free study session';
   return `<div class="tb ${run?'running':paused?'paused':''} ${brk?'brk':''} ${st.justFinished?'done':''}" id="timerRing">
     <div class="tb-top">
-      <div class="tb-seg"><button type="button" class="${!pomo?'active':''}" onclick="setTimerMode('stopwatch')">Stopwatch</button><button type="button" class="${pomo?'active':''}" onclick="setTimerMode('pomodoro')">Pomodoro</button></div>
+      <div class="tb-seg"><button type="button" class="${st.mode==='stopwatch'?'active':''}" onclick="setTimerMode('stopwatch')">Stopwatch</button><button type="button" class="${pomo?'active':''}" onclick="setTimerMode('pomodoro')">Pomodoro</button><button type="button" class="${cust?'active':''}" onclick="setTimerMode('custom')">Custom</button></div>
       <span class="tb-st"><i></i>${run?'Running':paused?'Paused':'Ready'}</span>
     </div>
+    ${customPresetsHtml()}
     <div class="tb-label">${label}${pomo?' · Round '+(st.pomoCount+1):''}</div>
     <div class="timer-digits tb-digits" id="timerDisplay">${renderTimerText()}</div>
     <div class="tb-bar"><i id="tmBar"></i></div>
-    <div class="tb-hint">${pomo ? s.pomodoroMinutes+'m focus / '+s.pomodoroBreak+'m break' : 'The bar fills once every minute'}</div>
+    <div class="tb-hint">${pomo ? s.pomodoroMinutes+'m focus / '+s.pomodoroBreak+'m break' : cust ? 'Counts down to 00:00 and auto-saves' : 'The bar fills once every minute'}</div>
     ${run ? `<button type="button" class="tb-go" onclick="pauseTimer()">${TM_IC.pause}Pause</button>` : `<button type="button" class="tb-go" onclick="startTimer()">${TM_IC.play}${st.elapsedSec>0?'Resume':'Start session'}</button>`}
     <div class="tb-row"><button type="button" class="tb-sec" onclick="resetTimer()">${TM_IC.reset}Reset</button><button type="button" class="tb-sec stop" onclick="stopTimer()">${TM_IC.stop}Stop &amp; Save</button></div>
   </div>`;
@@ -7004,10 +7141,12 @@ function renderTimer(){
   let html = `
     ${LINKED_BLOCK ? linkedBlockNoteHtml() : ''}
     <div class="tm-hero">
-      <div class="tm-seg">
+      <div class="tm-seg" style="max-width:340px">
         <button type="button" class="${TimerState.mode==='stopwatch'?'active':''}" onclick="setTimerMode('stopwatch')">Stopwatch</button>
         <button type="button" class="${TimerState.mode==='pomodoro'?'active':''}" onclick="setTimerMode('pomodoro')">Pomodoro</button>
+        <button type="button" class="${TimerState.mode==='custom'?'active':''}" onclick="setTimerMode('custom')">Custom</button>
       </div>
+      ${customPresetsHtml()}
       <div class="timer-ring ${TimerState.running?'running':(TimerState.elapsedSec>0?'paused':'')} ${TimerState.mode==='pomodoro' && TimerState.phase!=='study'?'brk':''} ${TimerState.justFinished?'done':''}" id="timerRing">
         <div class="timer-glow"></div>
         <svg viewBox="0 0 260 260" aria-hidden="true">
@@ -7024,7 +7163,7 @@ function renderTimer(){
         </svg>
         <div class="timer-center">
           <div class="timer-digits" id="timerDisplay">${renderTimerText()}</div>
-          <div class="timer-mode-label">${TimerState.mode==='pomodoro' ? (TimerState.phase==='study'?'Focus session':(TimerState.phase==='longbreak'?'Long break':'Short break')) : 'Free study session'}${(!TimerState.running && TimerState.elapsedSec>0)?' · Paused':''}</div>
+          <div class="timer-mode-label">${TimerState.mode==='pomodoro' ? (TimerState.phase==='study'?'Focus session':(TimerState.phase==='longbreak'?'Long break':'Short break')) : TimerState.mode==='custom' ? ('Custom · '+Math.round(TimerState.customTotalSec/60)+'m') : 'Free study session'}${(!TimerState.running && TimerState.elapsedSec>0)?' · Paused':''}</div>
         </div>
       </div>
       <div class="tm-ctl">
@@ -7136,12 +7275,23 @@ function saveManualSession(){
   if(mockWasDue) toast('Mock marked complete', {label:'Add result', onClick:()=>openTestModal()});
   else toast(revDone ? 'Session logged · revision marked complete' : 'Study session logged');
 }
+function saveCurrentModeSnapshot(){
+  const m = TimerState.mode;
+  if(m==='stopwatch') TimerState.saved.stopwatch = {elapsedSec:TimerState.elapsedSec};
+  else if(m==='pomodoro') TimerState.saved.pomodoro = {elapsedSec:TimerState.elapsedSec, phase:TimerState.phase, pomoCount:TimerState.pomoCount};
+  else if(m==='custom') TimerState.saved.custom = {elapsedSec:TimerState.elapsedSec, customTotalSec:TimerState.customTotalSec};
+}
 function setTimerMode(mode){
-  if(TimerState.running) return toast('Stop the current session first');
+  if(TimerState.running) return toast('Pause or stop the current timer first');
+  if(TimerState.mode === mode) return;
+  saveCurrentModeSnapshot();
   TimerState.mode = mode;
-  TimerState.phase = 'study';
-  TimerState.pomoCount = 0;
-  TimerState.elapsedSec = 0;
+  const sv = TimerState.saved[mode] || {};
+  TimerState.elapsedSec = sv.elapsedSec || 0;
+  TimerState.baseSec = TimerState.elapsedSec;
+  if(mode==='pomodoro'){ TimerState.phase = sv.phase || 'study'; TimerState.pomoCount = sv.pomoCount || 0; }
+  else { TimerState.phase = 'study'; }
+  if(mode==='custom'){ TimerState.customTotalSec = sv.customTotalSec || TimerState.customTotalSec || 45*60; }
   persistTimer();
   renderTimer();
 }
@@ -7150,8 +7300,11 @@ function timerKey(){ return LS_KEY + '_timer'; }
 function persistTimer(){
   try{ liveSync(); }catch(e){}
   try{
-    if(!TimerState.running && TimerState.elapsedSec<=0){ localStorage.removeItem(timerKey()); return; }
+    saveCurrentModeSnapshot();
+    const anySaved = Object.values(TimerState.saved).some(x=>x && x.elapsedSec>0);
+    if(!TimerState.running && TimerState.elapsedSec<=0 && !anySaved){ localStorage.removeItem(timerKey()); return; }
     localStorage.setItem(timerKey(), JSON.stringify({mode:TimerState.mode, phase:TimerState.phase, pomoCount:TimerState.pomoCount,
+      customTotalSec:TimerState.customTotalSec, saved:TimerState.saved,
       running:TimerState.running, elapsedSec:TimerState.elapsedSec, baseSec:TimerState.baseSec, startedAtMs:TimerState.startedAtMs, linked:LINKED_BLOCK}));
   }catch(e){}
 }
@@ -7160,12 +7313,14 @@ function restoreTimer(){
     const raw = localStorage.getItem(timerKey()); if(!raw) return;
     const o = JSON.parse(raw);
     TimerState.mode = o.mode||'stopwatch'; TimerState.phase = o.phase||'study'; TimerState.pomoCount = o.pomoCount||0;
+    if(o.customTotalSec) TimerState.customTotalSec = o.customTotalSec;
+    if(o.saved) TimerState.saved = Object.assign(TimerState.saved, o.saved);
     LINKED_BLOCK = o.linked||null;
     if(o.running && o.startedAtMs){
       TimerState.elapsedSec = (o.baseSec||0) + Math.max(0, Math.floor((Date.now()-o.startedAtMs)/1000));
-      if(TimerState.mode==='pomodoro' && TimerState.elapsedSec >= currentPhaseTotalSec()){
+      if((TimerState.mode==='pomodoro' || TimerState.mode==='custom') && TimerState.elapsedSec >= currentPhaseTotalSec()){
         TimerState.elapsedSec = currentPhaseTotalSec();
-        handlePomodoroPhaseEnd();      // the phase finished while the app was closed
+        handlePomodoroPhaseEnd();
       } else startTimer();
     } else {
       TimerState.elapsedSec = o.elapsedSec||0; TimerState.baseSec = TimerState.elapsedSec;
@@ -7225,6 +7380,7 @@ function autoSaveTimerSession(minutes, keepLink){
   return ids;
 }
 function currentPhaseTotalSec(){
+  if(TimerState.mode==='custom') return Math.max(60, TimerState.customTotalSec || 45*60);
   const s = DATA.settings;
   if(TimerState.phase==='study') return s.pomodoroMinutes*60;
   if(TimerState.phase==='longbreak') return s.pomodoroLongBreak*60;
@@ -7257,7 +7413,7 @@ function updateTimerVisual(){
   // ring: pomodoro drains as the phase runs out, stopwatch sweeps once every minute
   const preciseSec = TimerState.running ? TimerState.baseSec + (Date.now()-TimerState.startedAtMs)/1000 : TimerState.elapsedSec;
   let v;
-  if(TimerState.mode==='pomodoro') v = Math.max(0, 1 - preciseSec/currentPhaseTotalSec());
+  if(TimerState.mode==='pomodoro' || TimerState.mode==='custom') v = Math.max(0, 1 - preciseSec/currentPhaseTotalSec());
   else v = (preciseSec % 60)/60;
   const prog = $('#timerProg'), dot = $('#timerDot');
   if(prog){
@@ -7294,7 +7450,7 @@ function startTimer(){
   TimerState.startedAtMs = Date.now();
   TimerState.intervalId = setInterval(()=>{
     syncTimerElapsed();
-    if(TimerState.mode==='pomodoro' && TimerState.elapsedSec >= currentPhaseTotalSec()){
+    if((TimerState.mode==='pomodoro' || TimerState.mode==='custom') && TimerState.elapsedSec >= currentPhaseTotalSec()){
       handlePomodoroPhaseEnd();
       return;
     }
@@ -7314,9 +7470,19 @@ function handlePomodoroPhaseEnd(){
   clearInterval(TimerState.intervalId);
   TimerState.running = false;
   TimerState.justFinished = true;
+  if(TimerState.mode==='custom'){
+    const mins = Math.round(currentPhaseTotalSec()/60);
+    const ids = autoSaveTimerSession(mins);
+    TimerState.elapsedSec = 0; TimerState.baseSec = 0;
+    persistTimer();
+    timerAlert('Custom timer finished! Session saved.');
+    toast('Custom timer saved', {label:'Add details', onClick:()=>openSessionDetails(ids, mins)});
+    renderTimer();
+    return;
+  }
   let ids = null; const mins = DATA.settings.pomodoroMinutes;
   if(TimerState.phase==='study'){
-    ids = autoSaveTimerSession(mins, true);      // saved immediately; details can be added afterwards
+    ids = autoSaveTimerSession(mins, true);
     TimerState.pomoCount += 1;
     TimerState.phase = (TimerState.pomoCount % 4 === 0) ? 'longbreak' : 'break';
   } else {
@@ -7648,7 +7814,7 @@ function lbWeekMinutes(){   // only timer-verified minutes count, max 16h per da
 function lbMyName(){ const n=String(profileName()||'Student').trim().slice(0,30); return n.length>=2?n:'Student'; }
 function lbFmt(m){ m=Math.round(m); const h=Math.floor(m/60), r=m%60; return h ? h+'h '+(r?r+'m':'') : r+'m'; }
 /* "Studying now": while the Study Timer runs (stopwatch, or a Pomodoro focus phase) a timestamp is shared with the leaderboard/group, refreshed every 2 minutes. */
-function liveNow(){ try{ return !!(TimerState&&TimerState.running&&(TimerState.mode==='stopwatch'||TimerState.phase==='study')); }catch(e){ return false; } }
+function liveNow(){ try{ return !!(TimerState&&TimerState.running&&(TimerState.mode==='stopwatch'||TimerState.mode==='custom'||TimerState.phase==='study')); }catch(e){ return false; } }
 function liveStamp(){ return liveNow()?Date.now():0; }
 function isLive(r){ return r.id===fbUid ? liveNow() : (Number(r.live)||0) > Date.now()-270000; }
 function liveBadge(r){ return isLive(r)?'<span class="lb-live">Studying now</span>':''; }
