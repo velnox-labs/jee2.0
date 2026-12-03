@@ -1966,6 +1966,53 @@ h1,h2,h3{letter-spacing:-.015em}
 :root:not([data-theme="dark"]){--paper:#F5F7FB;--paper-2:#ECF0F7;--card:#fff;--ink:#0E1A36;--ink-soft:#58627D;--line:#E1E6F0}
 :root[data-theme="dark"]{--shadow:0 1px 2px rgba(0,0,0,.25),0 10px 28px rgba(0,0,0,.35);--ink:#EAF0FF;--ink-soft:#9AA8CC}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ===== Theme Contrast & Readability Fixes (Light / Dark / Black / Gold) ===== */
+:root[data-theme="dark"] .hh-tile, html[data-look="lux"] .hh-tile{background:var(--tile) !important;color:var(--tile-ink) !important}
+:root[data-theme="dark"] .hh-tile b, html[data-look="lux"] .hh-tile b{color:var(--tile-ink) !important}
+:root[data-theme="dark"] .hh-tile small, html[data-look="lux"] .hh-tile small{color:var(--tile-sub) !important}
+:root[data-theme="dark"] .hh-ic, html[data-look="lux"] .hh-ic{color:var(--accent-ink) !important}
+:root[data-theme="dark"] .st-ico.dng{background:var(--red-tint) !important;color:var(--red) !important}
+:root[data-theme="dark"] .st-ico{color:var(--accent-ink) !important}
+:root[data-theme="dark"] .tb.running .tb-go{background:var(--paper-2) !important;color:var(--ink) !important;border:1px solid var(--line) !important}
+:root[data-theme="dark"] select option{background:var(--card);color:var(--ink)}
+:root[data-theme="dark"] .field input::placeholder, :root[data-theme="dark"] .field textarea::placeholder, :root[data-theme="dark"] input::placeholder, :root[data-theme="dark"] textarea::placeholder{color:var(--ink-soft);opacity:.85}
+:root[data-theme="dark"] .btn.ghost, :root[data-theme="dark"] .pf-edit, :root[data-theme="dark"] .hd-more, :root[data-theme="dark"] .plan-link, :root[data-theme="dark"] .dr-more, :root[data-theme="dark"] .gs-row .go{color:var(--accent-ink) !important}
+:root[data-theme="dark"] .lb-row.me, :root[data-theme="dark"] .ref-row.me{color:var(--ink) !important}
+:root[data-theme="dark"] .lb-row.me .nm, :root[data-theme="dark"] .ref-row.me .ref-nm{color:var(--ink) !important}
+:root[data-theme="dark"] .tb-seg button.active{color:#fff !important}
+html[data-look="lux"] .btn:not(.secondary):not(.danger):not(.ghost),
+html[data-look="lux"] .hm-cta,
+html[data-look="lux"] .seg button.active,
+html[data-look="lux"] .tab.active,
+html[data-look="lux"] .pl-chip.on,
+html[data-look="lux"] .pl-day.on,
+html[data-look="lux"] .pl-day.on span,
+html[data-look="lux"] .pf-tabs button.active,
+html[data-look="lux"] .tb-seg button.active,
+html[data-look="lux"] .tm-seg button.active,
+html[data-look="lux"] .vw-toggle button.on,
+html[data-look="lux"] .bn-item.active,
+html[data-look="lux"] .dr-next,
+html[data-look="lux"] .ref-copy{background:linear-gradient(135deg,#F8D978,#D4A52C) !important;color:#1D1400 !important}
+html[data-look="lux"] .pl-day.on span{background:none !important;color:#1D1400 !important}
+html[data-look="lux"] .bn-item.active svg, html[data-look="lux"] .hm-cta svg{color:#1D1400 !important;stroke:#1D1400 !important}
+html[data-look="lux"] .lb-card.promo{background:linear-gradient(145deg,#1C180E,#0E0F14) !important;border:1px solid rgba(229,184,66,.35) !important;color:#F5F2EA !important}
+html[data-look="lux"] .lb-card.promo h3, html[data-look="lux"] .lb-card.promo p, html[data-look="lux"] .lb-card.promo b{color:#F5F2EA !important}
+html[data-look="lux"] .lb-card.promo .btn{background:linear-gradient(135deg,#F8D978,#D4A52C) !important;color:#1D1400 !important}
+html[data-look="lux"] .nav-item.active{background:var(--accent-tint) !important;color:#F1CE6E !important;box-shadow:inset 3px 0 0 #E5B842 !important}
+html[data-look="lux"] .fab{background:linear-gradient(135deg,#F8D978,#D4A52C) !important;color:#1D1400 !important}
+html[data-look="lux"] .fab svg{stroke:#1D1400 !important}
+html[data-look="lux"] .tb-go{background:linear-gradient(135deg,#F8D978,#D4A52C) !important;color:#1D1400 !important}
+html[data-look="lux"] .tb-go svg{color:#1D1400 !important}
+html[data-look="lux"] .tt-score{background:linear-gradient(135deg,#F8D978,#D4A52C) !important;color:#1D1400 !important}
+html[data-look="lux"] .tt-score span{color:#3A2800 !important}
+html[data-look="lux"] .wk-d.on i{background:#E5B842 !important;color:#1D1400 !important}
+html[data-look="lux"] .tm-b.main i{background:linear-gradient(135deg,#F8D978,#D4A52C) !important;color:#1D1400 !important}
+html[data-look="lux"] .onb-ic{background:rgba(229,184,66,.16) !important;color:#F1CE6E !important}
+html[data-look="lux"] .pf-c-i .n, html[data-look="lux"] .pf-v-i .pf-lv{color:#F1CE6E !important}
+html[data-look="lux"] .hm-cdi b, html[data-look="lux"] #view-home .hm-cdi b{color:#F1CE6E !important}
+:root[data-oled="1"] .card, :root[data-oled="1"] .hx-card, :root[data-oled="1"] .lb-card, :root[data-oled="1"] .ref-surface, :root[data-oled="1"] .mr-card{border:1px solid #262626 !important}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
@@ -6564,7 +6611,7 @@ function renderSettings(){
       card.appendChild(h); card.appendChild(body); t.remove();
       h.addEventListener('click',()=>card.classList.toggle('open'));
     });
-    root.insertAdjacentHTML('afterbegin',`<div class="hx-card st-me" onclick="openProfileEdit()"><div class="pf-avatar" style="width:56px;height:56px;margin:0;font-size:24px${fbUid&&refTopOf(fbUid)?';cursor:pointer':''}" class="pf-avatar${fbUid&&refTopOf(fbUid)?' ref-top-'+refTopOf(fbUid).rank:''}"${fbUid&&refTopOf(fbUid)?` onclick="event.stopPropagation();openRefBadgePopup('${fbUid}')"`:""}>${avatarInner()}${fbUid&&refTopOf(fbUid)?refCrestHtml(refTopOf(fbUid).rank,20):""}</div><div><div class="hx-h" style="margin:0">${esc(profileName())}</div><div class="muted">${esc(accountLabel()||'Tap to edit profile')}</div></div></div>`);
+    root.insertAdjacentHTML('afterbegin',`<div class="hx-card st-me" onclick="openProfileEdit()"><div class="pf-avatar${fbUid&&refTopOf(fbUid)?' ref-top-'+refTopOf(fbUid).rank:''}" style="width:56px;height:56px;margin:0;font-size:24px${fbUid&&refTopOf(fbUid)?';cursor:pointer':''}"${fbUid&&refTopOf(fbUid)?` onclick="event.stopPropagation();openRefBadgePopup('${fbUid}')"`:""}>${avatarInner()}${fbUid&&refTopOf(fbUid)?refCrestHtml(refTopOf(fbUid).rank,20):""}</div><div><div class="hx-h" style="margin:0">${esc(profileName())}</div><div class="muted">${esc(accountLabel()||'Tap to edit profile')}</div></div></div>`);
   }
   $all('[data-theme]', view('settings')).forEach(b=>b.addEventListener('click', ()=>{
     $all('[data-theme]', view('settings')).forEach(x=>x.classList.remove('active'));
@@ -6663,7 +6710,9 @@ function importProgressJson(){
           pushSub: DATA.settings.pushSub,
           grp: DATA.settings.grp,
           appInstall: DATA.settings.appInstall,
-          studentName: DATA.settings.studentName
+          studentName: DATA.settings.studentName,
+          photoPublic: DATA.settings.photoPublic,
+          theme: DATA.settings.theme
         };
         DATA = Object.assign(defaultData(), parsed);
         DATA.settings = Object.assign(defaultData().settings, parsed.settings||{}, {
@@ -7781,9 +7830,10 @@ function saveStudySession(){
    PROFILE
    ============================================================ */
 function homeTitle(){ return 'Hi, <b>' + esc(profileName().split(/\s+/)[0] || 'Student') + '</b>'; }
-function svgSrc(svg){ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); }
+function photoDataUrl(sv){ if(!sv) return ''; if(/^data:image\//i.test(sv)) return sv; const m=/href=["'](data:image\/[^"']+)["']/i.exec(sv); return m ? m[1] : 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv); }
+function svgSrc(svg){ return photoDataUrl(svg); }
 function profileName(){ const s=DATA.settings; return (s.studentName||'').trim() || (fbUser&&fbUser.displayName) || ((fbUser&&fbUser.email)?fbUser.email.split('@')[0]:'Student'); }
-function avatarInner(){ const sv=DATA.settings.photoSvg; return sv ? `<img alt="" src="${svgSrc(sv)}">` : esc((profileName()[0]||'S').toUpperCase()); }
+function avatarInner(){ const u=photoDataUrl(DATA.settings.photoSvg); return u ? `<img alt="" src="${u}">` : esc((profileName()[0]||'S').toUpperCase()); }
 function updateAvatarBtn(){
   const b=$('#moreMenuBtn'); if(!b) return;
   const back = CURRENT_VIEW!=='home';   // profile photo on Home, Back arrow everywhere else
@@ -7896,7 +7946,7 @@ function openProfileEdit(){
       const N=192, c=document.createElement('canvas'); c.width=c.height=N;
       const z=Math.min(im.width,im.height), sx=(im.width-z)/2, sy=(im.height-z)/2;
       c.getContext('2d').drawImage(im,sx,sy,z,z,0,0,N,N);
-      photo=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N} ${N}"><image href="${c.toDataURL('image/jpeg',0.82)}" width="${N}" height="${N}"/></svg>`;
+      photo=c.toDataURL('image/jpeg',0.82);
       $('#pf-prev').innerHTML=ph();
       if(DATA.settings.photoPublic===undefined) $('#pf-pub').checked=true;
     }; im.src=r.result; };
@@ -8836,10 +8886,11 @@ function avQueue(uid){
 async function avFetch(){
   _avT=null;
   const ids=[...AV_WAIT]; AV_WAIT.clear();
-  ids.forEach(id=>{ AV_CACHE[id]=''; });
   for(let i=0;i<ids.length;i+=30){
+    const chunk=ids.slice(i,i+30);
     try{
-      const sn=await fbDb.collection('avatars').where(firebase.firestore.FieldPath.documentId(),'in',ids.slice(i,i+30)).get();
+      const sn=await fbDb.collection('avatars').where(firebase.firestore.FieldPath.documentId(),'in',chunk).get();
+      chunk.forEach(id=>{ if(!(id in AV_CACHE)) AV_CACHE[id]=''; });
       sn.forEach(d=>{ const p=d.data().p; if(avValid(p)){ AV_CACHE[d.id]=p; avPaint(d.id); } });
     }catch(e){ console.error('Photo load failed', e); }
   }
@@ -8851,13 +8902,13 @@ function avPaint(uid){
     el.insertAdjacentHTML('afterbegin', avImg(uid));
   });
 }
-function avShrink(svg){
+function avShrink(sv){
   return new Promise(res=>{
-    const m=/href="(data:image\/[^"]+)"/.exec(svg||''); if(!m) return res('');
+    const u=photoDataUrl(sv); if(!u||!/^data:image\//i.test(u)) return res('');
     const im=new Image();
     im.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=128; c.getContext('2d').drawImage(im,0,0,128,128); res(c.toDataURL('image/jpeg',0.8)); };
     im.onerror=()=>res('');
-    im.src=m[1];
+    im.src=u;
   });
 }
 /* Brings the public copy in line with the user's choice. Writes only when something changed. */
