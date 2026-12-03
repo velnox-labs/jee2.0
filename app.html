@@ -1591,7 +1591,8 @@ html[data-look="wa"] .bottomnav{border-top:1px solid var(--line);box-shadow:none
 .ref-av.ref-r2,.ref-top-2{--m:conic-gradient(from 210deg,#5B6678,#FFFFFF,#AEB9C9,#5B6678,#DCE3ED,#FFFFFF,#5B6678);--in:#141B28;--tx:#E6ECF5;--glow:rgba(120,138,165,.4)}
 .ref-av.ref-r3,.ref-top-3{--m:conic-gradient(from 210deg,#7A3E14,#FFD2A8,#C0702F,#7A3E14,#EBA468,#FFE0C4,#7A3E14);--in:#24120A;--tx:#FFC594;--glow:rgba(184,101,40,.4)}
 .ref-av.ref-r1,.ref-av.ref-r2,.ref-av.ref-r3,.ref-top-1,.ref-top-2,.ref-top-3{background:linear-gradient(var(--in),var(--in)) padding-box,var(--m) border-box!important;color:var(--tx)!important;border:2.5px solid transparent!important;box-shadow:0 3px 12px var(--glow)!important}
-.ref-crn{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:15px;height:15px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--card);pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.3);line-height:1}
+.ref-ph{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;pointer-events:none}
+.ref-crn{z-index:1;position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:15px;height:15px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--card);pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.3);line-height:1}
 .ref-crn.c1{background:linear-gradient(150deg,#FFF0AE,#C98F12);color:#3A2400}
 .ref-crn.c2{background:linear-gradient(150deg,#FFFFFF,#8D9AAE);color:#17202F}
 .ref-crn.c3{background:linear-gradient(150deg,#FFD3AA,#A85A1E);color:#2E1304}
@@ -2424,6 +2425,7 @@ async function deleteAccount(){
   try{
     if(g){ await quiet(fbDb.collection('groups').doc(g.code).collection('members').doc(me).delete()); await quiet(gbRecalcGroup(g.code)); }
     await quiet(fbDb.collection('leaderboard').doc(me).delete());
+    await quiet(fbDb.collection('avatars').doc(me).delete());
     await quiet(fbDb.collection('gboards').doc(me).delete());
     await quiet(fbDb.collection('reviews').doc(me).delete());
     await quiet(fbDb.collection('presence').doc(me).delete());
@@ -2993,9 +2995,11 @@ function resetAllData(){
   const keepConsent = DATA.settings && DATA.settings.consent;
   DATA = defaultData();
   if(keepConsent) DATA.settings.consent = keepConsent;
+  DATA.settings.photoPublic = false;
   saveData();
   applyTheme();
   renderAll();
+  avSync();
   toast('All data reset');
 }
 /* ============================================================
@@ -6667,6 +6671,7 @@ function importProgressJson(){
           pushSub: keep.pushSub || null,
           grp: keep.grp || null,
           appInstall: keep.appInstall || null,
+          photoPublic: keep.photoPublic,
           // an older backup must not undo the theme in use now
           ...((parsed.settings && parsed.settings.goldDefaultV1) ? {} : {theme: keep.theme || 'luxe', goldDefaultV1: true}),
           studentName: (parsed.settings && parsed.settings.studentName) || keep.studentName || '',
@@ -7881,6 +7886,7 @@ function openProfileEdit(){
       <label class="btn secondary sm" style="cursor:pointer">Change photo<input type="file" id="pf-file" accept="image/*" hidden></label>
       <button class="btn secondary sm" id="pf-rm" type="button">Remove</button>
     </div>
+    <label style="display:flex;gap:10px;align-items:flex-start;margin-bottom:14px;font-size:13px;cursor:pointer"><input type="checkbox" id="pf-pub" ${DATA.settings.photoPublic===true?'checked':''} style="width:18px;height:18px;flex:0 0 18px"><span>Show my photo on Leaderboard, Study Groups and Referralboard</span></label>
     <div class="field"><label>Name</label><input id="pf-name" value="${esc(DATA.settings.studentName||'')}" placeholder="Your name" maxlength="40"></div>
     <div class="modal-actions"><button class="btn" id="pf-save" type="button">Save</button></div>`);
   $('#pf-file').addEventListener('change',e=>{
@@ -7892,14 +7898,17 @@ function openProfileEdit(){
       c.getContext('2d').drawImage(im,sx,sy,z,z,0,0,N,N);
       photo=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N} ${N}"><image href="${c.toDataURL('image/jpeg',0.82)}" width="${N}" height="${N}"/></svg>`;
       $('#pf-prev').innerHTML=ph();
+      if(DATA.settings.photoPublic===undefined) $('#pf-pub').checked=true;
     }; im.src=r.result; };
     r.readAsDataURL(f);
   });
   $('#pf-rm').addEventListener('click',()=>{ photo=''; $('#pf-prev').innerHTML=ph(); });
   $('#pf-save').addEventListener('click',()=>{
     const nm=$('#pf-name').value.trim();
-    updateData(d=>{ d.settings.studentName=nm; if(photo!==undefined) d.settings.photoSvg=photo; });
+    const pub=$('#pf-pub').checked, hasPhoto=!!(photo===undefined ? DATA.settings.photoSvg : photo);
+    updateData(d=>{ d.settings.studentName=nm; if(photo!==undefined) d.settings.photoSvg=photo; if(hasPhoto) d.settings.photoPublic=pub; });
     closeModal(); renderAll(); toast('Profile updated');
+    avSync().then(ok=>{ if(!ok) toast('Profile saved, but the photo could not be shared.'); });
   });
 }
 
@@ -8004,6 +8013,7 @@ async function lbPush(){
   try{ await fbDb.collection('leaderboard').doc(fbUid).set({name:lbMyName(), weekMinutes:lbWeekMinutes(), updated:Date.now(), week:lbWeekStart(), live:liveStamp()}); }
   catch(e){ console.error('Leaderboard update failed', e); }
   await gbPush();
+  avSync();
 }
 let _lbT=null;
 function lbSoon(){ if(!fbDb||!fbUid) return; clearTimeout(_lbT); _lbT=setTimeout(lbPush, 45000); }
@@ -8238,7 +8248,7 @@ async function renderGroupBoard(root){
   if(!g){
     root.innerHTML=`<div class="lb-card promo"><h3 style="font-size:19px">👥 Study with friends</h3><p>Create a private group for your friends or class. Only people with your invite code can join, and rankings reset every Monday.</p><button class="btn block" onclick="gbCreateModal()">Create a group</button></div>
      <div class="lb-card"><b>Have an invite code?</b><div style="display:flex;gap:8px;margin-top:10px"><input id="gbCode" maxlength="8" placeholder="Enter code" style="flex:1;min-width:0;text-transform:uppercase"><button class="btn" style="width:auto;margin:0" onclick="gbJoinCode()">Join</button></div></div>
-     <p class="lb-note">Members see each other's name, weekly study time and whether the Study Timer is running.</p>
+     <p class="lb-note">Members see each other's name, weekly study time, whether the Study Timer is running, and profile photo if shared.</p>
      <div id="gbTop"></div>`;
     gbTopFill();
     return;
@@ -8273,6 +8283,7 @@ async function renderBoard(){
   const root=view('board');
   if(!fbDb||!fbUid){ root.innerHTML='<div class="card"><p>Log in to see the leaderboards.</p></div>'; return; }
   root.innerHTML=`<div class="seg" style="margin:2px 0 10px"><button class="${BOARD_TAB==='global'?'active':''}" onclick="BOARD_TAB='global';renderBoard()">Global</button><button class="${BOARD_TAB==='group'?'active':''}" onclick="BOARD_TAB='group';renderBoard()">Friends</button></div><div id="bdBody"></div>`;
+  avAsk();
   const b=document.getElementById('bdBody');
   if(BOARD_TAB==='group') await renderGroupBoard(b); else await renderBoardGlobal(b);
 }
@@ -8319,7 +8330,7 @@ function consentShow(done){
     <p style="color:var(--ink-soft);margin:10px 0 18px">JEE Tracker is made for students, and many of you are under 18. Please confirm both points to continue.</p>
     <label class="cns-row"><input type="checkbox" id="cns1"><span>I am 18 or older, or my parent or guardian knows about and agrees to my using JEE Tracker.</span></label>
     <label class="cns-row" style="margin-top:10px"><input type="checkbox" id="cns2"><span>I agree to the <a href="legal.html#terms" target="_blank" rel="noopener">Terms of Use</a> and I consent to my personal data being used as described in the <a href="legal.html#privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
-    <p class="cns-note">Your display name, weekly Study Timer time and “Studying now” status are shown on the weekly leaderboard (you can use a nickname in Profile). We save the version, date/time and your confirmation with your account. You can delete your account any time in Settings.</p>
+    <p class="cns-note">Your display name, weekly Study Timer time and “Studying now” status are shown on the weekly leaderboard (you can use a nickname in Profile). Your profile photo is shown only if you choose to share it. We save the version, date/time and your confirmation with your account. You can delete your account any time in Settings.</p>
   </div>
   <div class="onb-foot"><button type="button" class="btn block" id="cnsGo" disabled>Agree and continue</button><button type="button" class="onb-link" id="cnsOut">I do not agree, log out</button></div>`;
   document.body.appendChild(o); document.body.style.overflow='hidden';
@@ -8812,6 +8823,75 @@ const REF_COPY_SVG='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" 
 const REF_SHARE_SVG='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
 
 const REF_STAR_SVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+/* ---------- Public profile photos (only for users who agreed) ----------
+   Stored apart in avatars/{uid} as a small JPEG, so a rules problem here can never break the leaderboard itself. */
+const AV_CACHE={}, AV_WAIT=new Set(); let _avT=null, _avAsked=false;
+function avValid(p){ return typeof p==='string' && p.length<40000 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p); }
+function avImg(uid){ return avValid(AV_CACHE[uid]) ? `<img class="ref-ph" alt="" src="${AV_CACHE[uid]}">` : ''; }
+function avQueue(uid){
+  if(!uid || uid in AV_CACHE || !fbDb || !fbUid) return;
+  AV_WAIT.add(uid);
+  if(!_avT) _avT=setTimeout(avFetch, 30);
+}
+async function avFetch(){
+  _avT=null;
+  const ids=[...AV_WAIT]; AV_WAIT.clear();
+  ids.forEach(id=>{ AV_CACHE[id]=''; });
+  for(let i=0;i<ids.length;i+=30){
+    try{
+      const sn=await fbDb.collection('avatars').where(firebase.firestore.FieldPath.documentId(),'in',ids.slice(i,i+30)).get();
+      sn.forEach(d=>{ const p=d.data().p; if(avValid(p)){ AV_CACHE[d.id]=p; avPaint(d.id); } });
+    }catch(e){ console.error('Photo load failed', e); }
+  }
+}
+function avPaint(uid){
+  document.querySelectorAll('.ref-av[data-av]').forEach(el=>{
+    if(el.dataset.av!==uid) return;
+    const old=el.querySelector('.ref-ph'); if(old) old.remove();
+    el.insertAdjacentHTML('afterbegin', avImg(uid));
+  });
+}
+function avShrink(svg){
+  return new Promise(res=>{
+    const m=/href="(data:image\/[^"]+)"/.exec(svg||''); if(!m) return res('');
+    const im=new Image();
+    im.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=128; c.getContext('2d').drawImage(im,0,0,128,128); res(c.toDataURL('image/jpeg',0.8)); };
+    im.onerror=()=>res('');
+    im.src=m[1];
+  });
+}
+/* Brings the public copy in line with the user's choice. Writes only when something changed. */
+async function avSync(){
+  if(!fbDb||!fbUid||!fbReady||!DATA||!DATA.settings) return true;
+  const s=DATA.settings, uid=fbUid, key='jt_av_'+uid;
+  const pub = s.photoPublic===true && s.photoSvg ? await avShrink(s.photoSvg) : '';
+  let last=null; try{ last=localStorage.getItem(key); }catch(e){}
+  const want = pub || 'off';
+  AV_CACHE[uid]=pub; avPaint(uid);
+  if(last===want || (!pub && last===null && s.photoPublic===undefined)) return true;
+  try{
+    const ref=fbDb.collection('avatars').doc(uid);
+    if(pub) await ref.set({p:pub, updated:Date.now()}); else await ref.delete();
+    try{ localStorage.setItem(key, want); }catch(e){}
+    return true;
+  }catch(e){ console.error('Photo publish failed', e); return false; }
+}
+/* People who added a photo before this feature are asked once; nothing is shown until they say yes. */
+function avAsk(){
+  if(_avAsked||!fbDb||!fbUid||!fbReady||modalIsOpen()) return;
+  if(!DATA.settings.photoSvg || DATA.settings.photoPublic!==undefined) return;
+  _avAsked=true;
+  openModal(`<div class="modal-head"><h3>Show your photo?</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <p class="muted" style="margin-bottom:14px">Other signed-in students will see your profile photo on the Leaderboard, Study Groups and Referralboard. You can change this any time in Edit profile.</p>
+    <button class="btn block" onclick="avChoose(true)">Yes, show my photo</button>
+    <button class="btn secondary block" onclick="avChoose(false)">No, keep it private</button>`);
+}
+async function avChoose(yes){
+  updateData(d=>{ d.settings.photoPublic=yes; });
+  closeModal();
+  const ok=await avSync();
+  if(!ok) toast('Could not update your photo. Please try again later.');
+}
 function refCrestHtml(rank, size){
   const st = size ? ` style="width:${size}px;height:${size}px"` : '';
   const inner = rank===1 ? REF_CROWN_SVG : REF_STAR_SVG;
@@ -8820,18 +8900,21 @@ function refCrestHtml(rank, size){
 function refTopOf(uid){ return uid ? (_refTopMap[uid] || null) : null; }
 function refDaysHeld(ms){ if(!ms) return 0; return Math.max(0, Math.floor((Date.now()-Number(ms))/86400000)); }
 function refAvatarHtml(uid, name, size){
-  const ch = esc(((name||'S').trim().charAt(0)||'S').toUpperCase());
+  avQueue(uid);
+  const ch = (uid ? avImg(uid) : '') + esc(((name||'S').trim().charAt(0)||'S').toUpperCase());
+  const av = uid ? ` data-av="${esc(uid)}"` : '';
   const top = refTopOf(uid);
   const sz = size ? `width:${size}px;height:${size}px;font-size:${Math.round(size*0.42)}px;` : '';
-  if(!top) return `<span class="ref-av" style="${sz}">${ch}</span>`;
-  return `<span class="ref-av ref-r${top.rank} ref-click" style="${sz}" role="button" tabindex="0" title="Top #${top.rank} Referrer" onclick="event.stopPropagation();openRefBadgePopup('${esc(uid)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openRefBadgePopup('${esc(uid)}');}">${ch}${refCrestHtml(top.rank, size ? Math.max(14, Math.round(size*0.36)) : 15)}</span>`;
+  if(!top) return `<span class="ref-av"${av} style="${sz}">${ch}</span>`;
+  return `<span class="ref-av ref-r${top.rank} ref-click"${av} style="${sz}" role="button" tabindex="0" title="Top #${top.rank} Referrer" onclick="event.stopPropagation();openRefBadgePopup('${esc(uid)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openRefBadgePopup('${esc(uid)}');}">${ch}${refCrestHtml(top.rank, size ? Math.max(14, Math.round(size*0.36)) : 15)}</span>`;
 }
 function openRefBadgePopup(uid){
   const top = refTopOf(uid);
   if(!top){ switchView('referrals'); return; }
   const isMe = !!(fbUid && uid===fbUid);
   const tierName = ['Gold Tier · Rank #1','Silver Tier · Rank #2','Bronze Tier · Rank #3'][top.rank-1];
-  const ch = esc(((top.name||'S').trim().charAt(0)||'S').toUpperCase());
+  avQueue(uid);
+  const ch = avImg(uid) + esc(((top.name||'S').trim().charAt(0)||'S').toUpperCase());
   const days = top.rank===1 ? refDaysHeld(top.top1Since) : 0;
   const pct14 = Math.min(100, Math.round(days*100/14));
   const rewardBox = top.rank===1 ? `<div class="ref-qual" style="border:1px solid var(--line);border-radius:12px;text-align:left;margin:14px 0 4px">
@@ -8842,7 +8925,7 @@ function openRefBadgePopup(uid){
   openModal(`
     <div class="modal-head"><h3>Top Referrer Status</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
     <div style="text-align:center;padding:10px 4px 2px">
-      <div style="display:inline-flex;margin:4px 0 14px"><span class="ref-av ref-r${top.rank}" style="width:64px;height:64px;font-size:24px">${ch}${refCrestHtml(top.rank, 21)}</span></div>
+      <div style="display:inline-flex;margin:4px 0 14px"><span class="ref-av ref-r${top.rank}" data-av="${esc(uid)}" style="width:64px;height:64px;font-size:24px">${ch}${refCrestHtml(top.rank, 21)}</span></div>
       <div style="font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px">${tierName}</div>
       ${isMe
         ? `<h3 style="margin:0 0 6px;font-size:18px;letter-spacing:-.02em">You are Top #${top.rank} Referrer</h3>
@@ -8917,7 +9000,7 @@ function refFriendRowHtml(r){
   const lbl = r.status==='approved'?'Approved':r.status==='rejected'?'Rejected':'Pending review';
   const name = r.referredName||'Student';
   const date = r.createdAt ? 'Joined '+new Date(r.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '';
-  return `<div class="ref-row"><span class="ref-av">${esc((name.trim().charAt(0)||'S').toUpperCase())}</span><span class="ref-nm">${esc(name)}<small>${date}</small></span><span class="ref-dot-st ${cls}"><i></i>${lbl}</span></div>`;
+  return `<div class="ref-row">${refAvatarHtml(r.referredUid||r.id, name)}<span class="ref-nm">${esc(name)}<small>${date}</small></span><span class="ref-dot-st ${cls}"><i></i>${lbl}</span></div>`;
 }
 /* First five rows stay visible; the rest sit behind a toggle. */
 function refListHtml(rows, open, key){
@@ -8929,6 +9012,7 @@ async function renderReferrals(){
   if(!fbDb||!fbUid){ v.innerHTML='<div class="ref-surface ref-empty"><b>Sign in to continue</b><span>Sign in to access your referral link and the Referralboard.</span></div>'; return; }
   startRefBoardListener();
   const link = myRefLink();
+  avAsk();
 
   try{
     const sn = await fbDb.collection('referrals').where('referrerUid','==',fbUid).get();
