@@ -1739,6 +1739,29 @@ html[data-look="lux"] .btn:not(.secondary):not(.danger):not(.ghost),html[data-lo
 .ch-exam.mainonly{background:var(--green-tint);color:var(--green)}
 .ch-exam.both{background:var(--indigo-tint);color:var(--accent-ink)}
 .ch-exam.del{background:var(--red-tint);color:var(--red)}
+
+.sv-card{background:var(--card);border:1.5px solid var(--accent);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 4px 18px rgba(0,0,0,.06)}
+.sv-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.sv-badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);background:var(--indigo-tint);padding:3px 9px;border-radius:999px}
+.sv-title{font-size:16.5px;font-weight:800;color:var(--ink);margin:2px 0;line-height:1.25}
+.sv-desc{font-size:12.5px;color:var(--muted);margin:2px 0 10px;line-height:1.4}
+.sv-q{padding:10px 0;border-top:1px solid var(--line)}
+.sv-q:first-of-type{border-top:0;padding-top:6px}
+.sv-qlbl{font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:8px;line-height:1.35}
+.sv-qlbl em{color:var(--red,#DC2626);font-style:normal;margin-left:3px}
+.sv-opts{display:flex;flex-wrap:wrap;gap:7px}
+.sv-opt{background:var(--paper-2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;text-align:left;transition:all .15s;line-height:1.25}
+.sv-opt.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sv-stars{display:flex;gap:7px;flex-wrap:wrap}
+.sv-star{min-width:44px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--paper-2);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:3px;transition:all .15s}
+.sv-star.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sv-txt{width:100%;min-height:64px;border-radius:12px;border:1px solid var(--line);background:var(--paper-2);color:var(--ink);padding:9px 11px;font:13.5px/1.4 var(--font-body,inherit);resize:vertical}
+.sv-txt::placeholder{color:var(--muted);opacity:.8}
+.sv-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.sv-skip{background:transparent;border:0;color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer;padding:6px 4px}
+.sv-sub{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:10px 18px;font-size:13.5px;font-weight:700;cursor:pointer}
+.sv-sub:disabled{opacity:.6;cursor:default}
+html[data-theme="luxe"] .sv-opt.on,html[data-theme="luxe"] .sv-star.on,html[data-theme="luxe"] .sv-sub{color:#090806!important}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -2478,6 +2501,7 @@ async function deleteAccount(){
     await quiet(fbDb.collection('presence').doc(me).delete());
     try{ const ns=await fbDb.collection('notices').where('uid','==',me).get(); for(const d of ns.docs) await quiet(d.ref.delete()); }catch(e){}
     try{ const rqs=await fbDb.collection('requests').where('uid','==',me).get(); for(const d of rqs.docs) await quiet(d.ref.delete()); }catch(e){}
+    try{ const srs=await fbDb.collection('surveyResponses').where('uid','==',me).get(); for(const d of srs.docs) await quiet(d.ref.delete()); }catch(e){}
     const ge = googleEmail(); if(ge) await quiet(fbDb.collection('emails').doc(await emailKey(ge)).delete());
     await fbDb.collection('users').doc(me).delete();
     await u.delete();
@@ -4965,6 +4989,7 @@ function renderHome(){
   const sj=(n,v,c,sb)=>`<div class="hm-sj"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="${c}" stroke-opacity=".2" stroke-width="5"/><circle cx="22" cy="22" r="18" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="${113.1*(1-v/100)}" transform="rotate(-90 22 22)"/></svg><b>${v}%</b><span>${n}</span><small>${cnt(sb)}</small></div>`;
   const html = `
   ${homeHeroHtml()}
+  <div id="homeSurveysSlot"></div>
   ${installHomeCardHtml()}${pushHomeCardHtml()}${onbChecklistHtml()}${lbHomeCardHtml()}${friendsHomeCardHtml()}
   <div class="hm-cds">
     <div class="hm-cdi a"><span>JEE Main</span><b id="cd-main">${mDays}<span> days left</span></b><em>${esc(fmtDate(s.jeeMainDate)||'')}</em></div>
@@ -4984,7 +5009,7 @@ function renderHome(){
   `;
   view('home').innerHTML = html;
   renderQuickGrid();
-  lbHomeFill(); gbHomeFill();
+  lbHomeFill(); gbHomeFill(); if(typeof renderHomeSurveys==='function')renderHomeSurveys();
   $('#qaCustom').addEventListener('click', openQaCustomise);
   const unc = document.getElementById('upNextCard');
   if(unc) unc.addEventListener('click', ()=>{ TT_DATE = todayStr(); switchView('timetable'); });
@@ -8860,6 +8885,128 @@ window.addEventListener('unhandledrejection',e=>console.error('[app-promise]',e.
     fbDb.collection('notices').where('uid','==',fbUid).onSnapshot(function(s){
       queue=s.docs.map(function(d){var x=d.data();x.id=d.id;return x}).filter(function(n){return !n.sRead}).sort(function(a,b){return (a.updated||0)-(b.updated||0)});
       next();
+    },function(){});
+  },1500);
+})();
+
+/* ===== Real-Time Admin Surveys on Home Page ===== */
+(function(){
+  var activeSurveys=[], answeredIds=new Set(), dismissedIds=new Set(), drafts={}, started=false;
+  function pendingList(){
+    return activeSurveys.filter(function(sv){ return sv.active && !answeredIds.has(sv.id) && !dismissedIds.has(sv.id); });
+  }
+  window.renderHomeSurveys=function(){
+    var slot=document.getElementById('homeSurveysSlot');
+    if(!slot) return;
+    var list=pendingList();
+    if(!list.length){ slot.innerHTML=''; return; }
+    slot.innerHTML=list.map(function(sv){
+      var ans=drafts[sv.id]||(drafts[sv.id]={});
+      var qs=sv.questions||[];
+      var qHtml=qs.map(function(q,qi){
+        var req=q.required?'<em>*</em>':'';
+        if(q.type==='mcq'){
+          return '<div class="sv-q"><div class="sv-qlbl">'+(qi+1)+'. '+esc(q.text)+req+'</div><div class="sv-opts">'+(q.options||[]).map(function(opt){
+            var on=ans[q.id]===opt;
+            return '<button type="button" class="sv-opt'+(on?' on':'')+'" data-sv="'+esc(sv.id)+'" data-q="'+esc(q.id)+'" data-t="mcq" data-v="'+esc(opt)+'">'+esc(opt)+'</button>';
+          }).join('')+'</div></div>';
+        }
+        if(q.type==='multi'){
+          var arr=Array.isArray(ans[q.id])?ans[q.id]:[];
+          return '<div class="sv-q"><div class="sv-qlbl">'+(qi+1)+'. '+esc(q.text)+req+' <span style="font-size:11px;font-weight:500;color:var(--muted)">(Select all that apply)</span></div><div class="sv-opts">'+(q.options||[]).map(function(opt){
+            var on=arr.indexOf(opt)!==-1;
+            return '<button type="button" class="sv-opt'+(on?' on':'')+'" data-sv="'+esc(sv.id)+'" data-q="'+esc(q.id)+'" data-t="multi" data-v="'+esc(opt)+'">'+(on?'✓ ':'')+esc(opt)+'</button>';
+          }).join('')+'</div></div>';
+        }
+        if(q.type==='rating'){
+          var cur=Number(ans[q.id])||0;
+          return '<div class="sv-q"><div class="sv-qlbl">'+(qi+1)+'. '+esc(q.text)+req+'</div><div class="sv-stars">'+[1,2,3,4,5].map(function(n){
+            return '<button type="button" class="sv-star'+(cur===n?' on':'')+'" data-sv="'+esc(sv.id)+'" data-q="'+esc(q.id)+'" data-t="rating" data-v="'+n+'">'+n+' ★</button>';
+          }).join('')+'</div></div>';
+        }
+        return '<div class="sv-q"><div class="sv-qlbl">'+(qi+1)+'. '+esc(q.text)+req+'</div><textarea class="sv-txt" data-sv="'+esc(sv.id)+'" data-q="'+esc(q.id)+'" placeholder="Write your answer…">'+esc(ans[q.id]||'')+'</textarea></div>';
+      }).join('');
+      return '<div class="sv-card" data-svcard="'+esc(sv.id)+'">'
+        +'<div class="sv-head"><span class="sv-badge">Quick Survey</span><span style="font-size:11.5px;color:var(--muted)">'+qs.length+(qs.length===1?' question':' questions')+'</span></div>'
+        +'<div class="sv-title">'+esc(sv.title)+'</div>'
+        +(sv.desc?'<div class="sv-desc">'+esc(sv.desc)+'</div>':'')
+        +qHtml
+        +'<div class="sv-foot"><button type="button" class="sv-skip" data-svskip="'+esc(sv.id)+'">Later</button><button type="button" class="sv-sub" data-svsub="'+esc(sv.id)+'">Submit Response</button></div>'
+        +'</div>';
+    }).join('');
+
+    slot.querySelectorAll('.sv-opt,.sv-star').forEach(function(btn){
+      btn.onclick=function(){
+        var svid=btn.dataset.sv, qid=btn.dataset.q, tp=btn.dataset.t, val=btn.dataset.v;
+        var a=drafts[svid]||(drafts[svid]={});
+        if(tp==='mcq'){ a[qid]=val; }
+        else if(tp==='multi'){
+          var arr=Array.isArray(a[qid])?a[qid].slice():[];
+          var ix=arr.indexOf(val); if(ix===-1)arr.push(val); else arr.splice(ix,1);
+          a[qid]=arr;
+        }else if(tp==='rating'){ a[qid]=Number(val); }
+        window.renderHomeSurveys();
+      };
+    });
+    slot.querySelectorAll('.sv-txt').forEach(function(ta){
+      ta.oninput=function(){
+        var a=drafts[ta.dataset.sv]||(drafts[ta.dataset.sv]={});
+        a[ta.dataset.q]=ta.value;
+      };
+    });
+    slot.querySelectorAll('[data-svskip]').forEach(function(btn){
+      btn.onclick=function(){ dismissedIds.add(btn.dataset.svskip); window.renderHomeSurveys(); };
+    });
+    slot.querySelectorAll('[data-svsub]').forEach(function(btn){
+      btn.onclick=async function(){
+        var svid=btn.dataset.svsub;
+        var sv=activeSurveys.find(function(x){return x.id===svid;});
+        if(!sv||!fbDb||!fbUid) return;
+        var a=drafts[svid]||{};
+        var qs=sv.questions||[];
+        for(var i=0;i<qs.length;i++){
+          var q=qs[i], v=a[q.id];
+          if(q.required){
+            if(q.type==='multi'&&(!Array.isArray(v)||!v.length)){ toast('Please answer Q'+(i+1)); return; }
+            if(q.type==='rating'&&!(Number(v)>=1&&Number(v)<=5)){ toast('Please select a rating for Q'+(i+1)); return; }
+            if((q.type==='mcq'||q.type==='text')&&!String(v||'').trim()){ toast('Please answer Q'+(i+1)); return; }
+          }
+        }
+        btn.disabled=true; btn.textContent='Submitting…';
+        try{
+          var cleanAns={};
+          qs.forEach(function(q){
+            var v=a[q.id];
+            if(q.type==='multi') cleanAns[q.id]=Array.isArray(v)?v:[];
+            else if(q.type==='rating') cleanAns[q.id]=Number(v)||0;
+            else cleanAns[q.id]=String(v||'').trim();
+          });
+          var em=(typeof googleEmail==='function'?googleEmail():'')||(DATA&&DATA.settings&&DATA.settings.accountEmail)||'';
+          var nmStr=(DATA&&DATA.settings&&DATA.settings.studentName)||'Student';
+          await fbDb.collection('surveyResponses').doc(svid+'_'+fbUid).set({
+            surveyId:svid, uid:fbUid, name:nmStr, email:em, answers:cleanAns, submittedAt:Date.now()
+          });
+          answeredIds.add(svid);
+          delete drafts[svid];
+          toast('Thanks! Your survey response was saved.');
+          window.renderHomeSurveys();
+        }catch(e){
+          btn.disabled=false; btn.textContent='Submit Response';
+          toast('Could not submit survey. Try again.');
+        }
+      };
+    });
+  };
+  var iv=setInterval(function(){
+    if(started||typeof fbReady==='undefined'||!fbReady||!fbDb||!fbUid) return;
+    started=true; clearInterval(iv);
+    fbDb.collection('surveys').where('active','==',true).onSnapshot(function(s){
+      activeSurveys=s.docs.map(function(d){var x=d.data();x.id=d.id;return x;}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);});
+      window.renderHomeSurveys();
+    },function(){});
+    fbDb.collection('surveyResponses').where('uid','==',fbUid).onSnapshot(function(s){
+      answeredIds=new Set(s.docs.map(function(d){return (d.data()||{}).surveyId;}).filter(Boolean));
+      window.renderHomeSurveys();
     },function(){});
   },1500);
 })();
