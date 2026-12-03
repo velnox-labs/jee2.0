@@ -1691,6 +1691,14 @@ html[data-look="wa"] .bottomnav{border-top:1px solid var(--line);box-shadow:none
 .lb-medal.m2{background:linear-gradient(150deg,#FFFFFF,#9AA6B8);color:#17202F}
 .lb-medal.m3{background:linear-gradient(150deg,#FFD3AA,#A85A1E);color:#2E1304}
 
+/* ===== Black Gold theme (matches Referral and Leaderboard) ===== */
+.lux-note{display:none}
+html[data-look="lux"] .lux-note{display:block}
+html[data-look="lux"] .lux-note+.acc-row{opacity:.4;pointer-events:none}
+html[data-look="lux"][data-theme="dark"]{--ink:#F5F2EA;--ink-soft:#A6A399;--amber:#E8AE4D;--amber-tint:#2F2612;--green:#4FBE8A;--green-tint:#132A20;--red:#EF7B76;--red-tint:#331A1A;--tile-ink:#F5F2EA;--tile-sub:#BCB8AC}
+html[data-look="lux"] .card,html[data-look="lux"] .hx-card,html[data-look="lux"] .lb-card,html[data-look="lux"] .ref-surface,html[data-look="lux"] .mr-card,html[data-look="lux"] .stat{border:1px solid rgba(229,184,66,.18) !important;box-shadow:none}
+html[data-look="lux"] .btn:not(.secondary):not(.danger):not(.ghost),html[data-look="lux"] .hm-cta,html[data-look="lux"] .seg button.active,html[data-look="lux"] .ref-copy{background:linear-gradient(135deg,#F8D978,#D4A52C) !important;color:#241900 !important}
+
 /* ===== Requests & Reviews ===== */
 .rq-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:12px;box-shadow:var(--shadow)}
 .rq-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px}
@@ -1972,12 +1980,15 @@ Object.assign(ACCENTS,{
  wa:{name:'WhatsApp',fill:'#128C7E',deep:'#075E54',text:'#075E54',textDk:'#5FD8B0',light:'#25D366',a2:'#1FA67A',a3:'#075E54',a4:'#054740',tint:'#D4F1E4',tile:'#DDF4E8',hero:'#075E54',glow:'#128C7E',heroAcc:'#A6F2CE',rgb:'18,140,126',dk:{paper:'#0B141A',paper2:'#111B21',card:'#1F2C34',line:'#2A3942',tile:'#202C33',tint:'#12372F'}}
 });
 let ACC=Object.assign({},ACCENTS.royal);
+/* Black Gold theme: its own palette, so it is not listed with the accent swatches. */
+const LUXE={name:'Black Gold',fill:'#8C6A12',deep:'#72560E',text:'#7A5C0F',textDk:'#F1CE6E',light:'#E5B842',a2:'#B38A1E',a3:'#72560E',a4:'#4F3B08',tint:'#2E2610',tile:'#1F2230',hero:'#0B0D13',glow:'#332A12',heroAcc:'#F1CE6E',rgb:'212,165,44',dk:{paper:'#0A0C11',paper2:'#11141C',card:'#161A24',line:'#2C2E37',tile:'#1D212D',tint:'#2E2713'}};
 function applyLooks(theme, accent){
-  const A=ACCENTS[accent]||ACCENTS.royal; ACC=Object.assign({},A);
-  const r=document.documentElement, st=r.style, dark = theme==='dark'||theme==='black';
+  const lux=theme==='luxe';
+  const A=lux?LUXE:(ACCENTS[accent]||ACCENTS.royal); ACC=Object.assign({},A);
+  const r=document.documentElement, st=r.style, dark = theme==='dark'||theme==='black'||lux;
   r.setAttribute('data-theme', dark?'dark':'light');
   if(theme==='black') r.setAttribute('data-oled','1'); else r.removeAttribute('data-oled');
-  r.setAttribute('data-look', accent==='wa'?'wa':accent==='pw'?'pw':'');
+  r.setAttribute('data-look', lux?'lux':accent==='wa'?'wa':accent==='pw'?'pw':'');
   const set=(k,v)=>st.setProperty(k,v);
   set('--accent',A.fill); set('--accent-ink', dark?A.textDk:A.text); set('--accent-deep',A.deep); set('--accent-text',A.text); set('--accent-text-dk',A.textDk);
   set('--accent-light',A.light); set('--a2',A.a2); set('--a3',A.a3); set('--a4',A.a4); set('--accent-rgb',A.rgb); set('--hero',A.hero); set('--hero-glow',A.glow); set('--hero-acc',A.heroAcc); set('--hero-tile',A.tile);
@@ -6482,9 +6493,11 @@ function renderSettings(){
           <button type="button" class="${s.theme==='light'?'active':''}" data-theme="light">Light</button>
           <button type="button" class="${s.theme==='dark'?'active':''}" data-theme="dark">Dark</button>
           <button type="button" class="${s.theme==='black'?'active':''}" data-theme="black">Black</button>
+          <button type="button" class="${s.theme==='luxe'?'active':''}" data-theme="luxe">Gold</button>
         </div>
       </div>
       <div class="field"><label>Accent colour</label>
+        <p class="muted lux-note" style="font-size:12px;margin:0 0 8px">The Gold theme uses its own accent. Switch to Light, Dark or Black to apply these.</p>
         <div class="acc-row">${Object.keys(ACCENTS).map(k=>`<button type="button" class="acc-sw ${(s.accent||'royal')===k?'on':''}" data-accent="${k}" style="--sw:${ACCENTS[k].fill}" aria-label="${ACCENTS[k].name}"><span>${ACCENTS[k].name}</span></button>`).join('')}</div>
       </div>
     </div>
@@ -6523,7 +6536,7 @@ function renderSettings(){
       const FLAG=SVGW('<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>');
       const PAL=SVGW('<path d="M12 3a9 9 0 1 0 0 18 2 2 0 0 0 2-2c0-1.2-.8-1.6-.8-2.6 0-.9.7-1.4 1.6-1.4H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>');
       const ICM={'Account':USR,'Profile':USR,'Goal':ICONS.goal,'Target college':CAP,'Daily targets':FLAG,'Revision schedule':ICONS.revision,'Study streak':ICONS.flame,'Study timer':ICONS.timer,'Notifications':SVGW('<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/>'),'Appearance':PAL,'Backup & transfer':ICONS.book,'Danger zone':ICONS.trash};
-      const SUBM={'Account':accountLabel(),'Profile':s.targetExam||'','Goal':s.goal?goalText(s.goal):'Not set','Target college':'Compare mocks with cutoffs','Daily targets':`${s.dailyStudyHours}h study · ${s.dailyQuestionTarget} questions`,'Revision schedule':(s.revisionIntervals||[1,3,7,15]).join(', ')+' days','Study streak':`${Math.max(60, Number(s.minStudyMinutesForStreak)||60)} min per day`,'Study timer':`${s.pomodoroMinutes} min focus · ${s.pomodoroBreak} min break`,'Notifications':(!pushSupported()?'Not supported':Notification.permission==='denied'?'Blocked in browser':(Notification.permission==='granted'&&s.pushSub)?'Enabled':'Off'),'Appearance':((s.theme==='black'?'Black':s.theme==='dark'?'Dark':'Light')+' · '+((ACCENTS[s.accent||'royal']||{}).name||'Coral')),'Backup & transfer':'Export or move progress to another account','Danger zone':(fbUser?'Reset data or delete account':'Reset all data')};
+      const SUBM={'Account':accountLabel(),'Profile':s.targetExam||'','Goal':s.goal?goalText(s.goal):'Not set','Target college':'Compare mocks with cutoffs','Daily targets':`${s.dailyStudyHours}h study · ${s.dailyQuestionTarget} questions`,'Revision schedule':(s.revisionIntervals||[1,3,7,15]).join(', ')+' days','Study streak':`${Math.max(60, Number(s.minStudyMinutesForStreak)||60)} min per day`,'Study timer':`${s.pomodoroMinutes} min focus · ${s.pomodoroBreak} min break`,'Notifications':(!pushSupported()?'Not supported':Notification.permission==='denied'?'Blocked in browser':(Notification.permission==='granted'&&s.pushSub)?'Enabled':'Off'),'Appearance':(s.theme==='luxe'?'Black Gold':(s.theme==='black'?'Black':s.theme==='dark'?'Dark':'Light')+' · '+((ACCENTS[s.accent||'royal']||{}).name||'Coral')),'Backup & transfer':'Export or move progress to another account','Danger zone':(fbUser?'Reset data or delete account':'Reset all data')};
       h.innerHTML=`<span class="st-ico${danger?' dng':''}">${ICM[title]||''}</span><span class="st-t"><b>${esc(title)}</b><small>${esc(SUBM[title]||'')}</small></span><span class="st-chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>`;
       card.classList.remove('card'); card.classList.add('hx-card','st-acc'); card.style.removeProperty('border-color');
       const body=document.createElement('div'); body.className='st-body';
