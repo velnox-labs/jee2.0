@@ -2549,6 +2549,7 @@ async function submitAuth(e){
       pendingName = document.getElementById('authName').value.trim();
       const cred = await fbAuth.createUserWithEmailAndPassword(idv.includes('@') ? idv : idv+'@'+USER_DOMAIN, pass);
       try{ if(cred && cred.user && cred.user.updateProfile) await cred.user.updateProfile({displayName: pendingName}); }catch(e){}
+      notifyAdminPush('🎉 New Student Joined!',(pendingName||idv)+(idv.includes('@')?' ('+idv+')':''));
     } else {
       await loginWithIdentifier(idv, pass);
     }
@@ -8214,7 +8215,7 @@ async function gbSubmitDeleteRequest(){
       created:now, updated:now, aRead:false, sRead:true,
       thread:[{from:'student', text:reason, t:now}]
     });
-    closeModal(); toast('Deletion request sent to admin');
+    notifyAdminPush('📥 Group Delete Request',lbMyName()+' requested deleting '+g.name); closeModal(); toast('Deletion request sent to admin');
     renderBoard();
   }catch(e){ console.error(e); toast('Could not send request. Check your connection.'); }
 }
@@ -8628,7 +8629,7 @@ async function openAdminNoticesHistory(){
     $all('[data-nhs]', $('#modalBody')).forEach(b=>b.addEventListener('click', async ()=>{
       const id=b.dataset.nhs, inp=$('#modalBody').querySelector(`[data-nhi="${id}"]`), txt=(inp?.value||'').trim();
       if(!txt) return;
-      try{ await fbDb.collection('notices').doc(id).update({thread:firebase.firestore.FieldValue.arrayUnion({from:'student',text:txt,t:Date.now()}),updated:Date.now(),sRead:true,aRead:false}); toast('Reply sent'); openAdminNoticesHistory(); }
+      try{ await fbDb.collection('notices').doc(id).update({thread:firebase.firestore.FieldValue.arrayUnion({from:'student',text:txt,t:Date.now()}),updated:Date.now(),sRead:true,aRead:false}); notifyAdminPush('💬 Notice Reply: '+(DATA.settings.studentName||'Student'),txt); toast('Reply sent'); openAdminNoticesHistory(); }
       catch(e){ toast('Could not send reply'); }
     }));
   }catch(e){ openModal('<div class="modal-head"><h3>Admin Notices</h3><button class="modal-close" onclick="closeModal()">&times;</button></div><p class="muted">Could not load notices.</p>'); }
@@ -8667,6 +8668,7 @@ function drawRequestsList(){
         thread:firebase.firestore.FieldValue.arrayUnion({from:'student',text:txt,t:Date.now()}),
         updated:Date.now(), aRead:false, sRead:true
       });
+      notifyAdminPush('💬 Request Reply: '+(DATA.settings.studentName||'Student'),txt);
     }catch(e){ console.error(e); toast('Could not send message'); }
   }));
   _reqList.filter(r=>!r.sRead).forEach(r=>fbDb.collection('requests').doc(r.id).update({sRead:true}).catch(()=>{}));
@@ -8688,7 +8690,7 @@ async function submitNewRequest(){
       created:now, updated:now, aRead:false, sRead:true,
       thread:[{from:'student',text:msg,t:now}]
     });
-    closeModal(); toast('Request submitted');
+    notifyAdminPush('📥 Student Request: '+lbMyName(),title); closeModal(); toast('Request submitted');
   }catch(e){ console.error(e); toast('Could not submit request'); }
 }
 
@@ -8876,7 +8878,7 @@ window.addEventListener('unhandledrejection',e=>console.error('[app-promise]',e.
     box.querySelector('#adm-c').onclick=function(){ ref.update({sRead:true}).catch(function(){}); closeBox(); };
     box.querySelector('#adm-s').onclick=function(){
       var t=box.querySelector('#adm-r').value.trim(); if(!t) return;
-      ref.update({thread:firebase.firestore.FieldValue.arrayUnion({from:'student',text:t,t:Date.now()}),updated:Date.now(),sRead:true,aRead:false}).then(function(){closeBox();try{toast('Reply sent')}catch(e){}}).catch(function(){try{toast('Could not send reply')}catch(e){}});
+      ref.update({thread:firebase.firestore.FieldValue.arrayUnion({from:'student',text:t,t:Date.now()}),updated:Date.now(),sRead:true,aRead:false}).then(function(){notifyAdminPush('💬 Notice Reply: '+((DATA&&DATA.settings&&DATA.settings.studentName)||'Student'),t);closeBox();try{toast('Reply sent')}catch(e){}}).catch(function(){try{toast('Could not send reply')}catch(e){}});
     };
   }
   var iv=setInterval(function(){
@@ -8888,6 +8890,20 @@ window.addEventListener('unhandledrejection',e=>console.error('[app-promise]',e.
     },function(){});
   },1500);
 })();
+
+async function notifyAdminPush(title,body){
+  try{
+    if(typeof firebase==='undefined'||!firebase.auth) return;
+    const u=firebase.auth().currentUser;
+    if(!u) return;
+    const tok=await u.getIdToken();
+    fetch('/api/push',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},
+      body:JSON.stringify({target:'admin',title:String(title||'JEE Tracker').slice(0,95),body:String(body||'').slice(0,220),url:'/admin.html'})
+    }).catch(function(){});
+  }catch(e){}
+}
 
 /* ===== Real-Time Admin Surveys on Home Page ===== */
 (function(){
@@ -8955,7 +8971,21 @@ window.addEventListener('unhandledrejection',e=>console.error('[app-promise]',e.
       };
     });
     slot.querySelectorAll('[data-svskip]').forEach(function(btn){
-      btn.onclick=function(){ dismissedIds.add(btn.dataset.svskip); window.renderHomeSurveys(); };
+      btn.onclick=async function(){
+        var svid=btn.dataset.svskip;
+        dismissedIds.add(svid);
+        window.renderHomeSurveys();
+        if(fbDb&&fbUid){
+          try{
+            var em=String((typeof googleEmail==='function'?googleEmail():'')||(DATA&&DATA.settings&&DATA.settings.accountEmail)||'').trim().slice(0,120);
+            var nmStr=String((DATA&&DATA.settings&&DATA.settings.studentName)||'').trim().slice(0,40)||'Student';
+            await fbDb.collection('surveyResponses').doc(svid+'_'+fbUid).set({
+              surveyId:svid, uid:fbUid, name:nmStr, email:em, answers:{_later:true}, submittedAt:Date.now()
+            });
+            var svObj=activeSurveys.find(function(x){return x.id===svid;}); notifyAdminPush('⏳ Survey Later: '+nmStr,(svObj?svObj.title:'Survey')+' — tap Send Again anytime');
+          }catch(e){}
+        }
+      };
     });
     slot.querySelectorAll('[data-svsub]').forEach(function(btn){
       btn.onclick=async function(){
@@ -8981,14 +9011,14 @@ window.addEventListener('unhandledrejection',e=>console.error('[app-promise]',e.
             else if(q.type==='rating') cleanAns[q.id]=Number(v)||0;
             else cleanAns[q.id]=String(v||'').trim();
           });
-          var em=(typeof googleEmail==='function'?googleEmail():'')||(DATA&&DATA.settings&&DATA.settings.accountEmail)||'';
-          var nmStr=(DATA&&DATA.settings&&DATA.settings.studentName)||'Student';
+          var em=String((typeof googleEmail==='function'?googleEmail():'')||(DATA&&DATA.settings&&DATA.settings.accountEmail)||'').trim().slice(0,120);
+          var nmStr=String((DATA&&DATA.settings&&DATA.settings.studentName)||'').trim().slice(0,40)||'Student';
           await fbDb.collection('surveyResponses').doc(svid+'_'+fbUid).set({
             surveyId:svid, uid:fbUid, name:nmStr, email:em, answers:cleanAns, submittedAt:Date.now()
           });
           answeredIds.add(svid);
           delete drafts[svid];
-          toast('Thanks! Your survey response was saved.');
+          notifyAdminPush('📊 Survey Response: '+nmStr,sv.title||'New survey answer'); toast('Thanks! Your survey response was saved.');
           window.renderHomeSurveys();
         }catch(e){
           btn.disabled=false; btn.textContent='Submit Response';
@@ -9005,6 +9035,12 @@ window.addEventListener('unhandledrejection',e=>console.error('[app-promise]',e.
       window.renderHomeSurveys();
     },function(){});
     fbDb.collection('surveyResponses').where('uid','==',fbUid).onSnapshot(function(s){
+      s.docChanges().forEach(function(ch){
+        if(ch.type==='removed'){
+          var sid=(ch.doc.data()||{}).surveyId;
+          if(sid) dismissedIds.delete(sid);
+        }
+      });
       answeredIds=new Set(s.docs.map(function(d){return (d.data()||{}).surveyId;}).filter(Boolean));
       window.renderHomeSurveys();
     },function(){});
@@ -9169,6 +9205,7 @@ async function claimPendingReferral(){
         createdAt: Date.now(),
         approvedAt: null
       });
+      notifyAdminPush('🏆 New Referral Pending',(DATA.settings.studentName||'A student')+' joined via referral link');
     }
     updateData(d=>{ d.settings.referredBy = refBy; d.settingsU = d.settingsU||{}; d.settingsU.referredBy = Date.now(); });
     try{ localStorage.removeItem('jt_pending_ref'); }catch(e){}
@@ -9223,8 +9260,9 @@ async function renderReferrals(){
   const top1Days = top1 ? refDaysHeld(top1.top1Since) : 0;
   const claimed = !!(top1 && top1.giftCardClaimed);
   const daysOn = claimed ? 14 : Math.min(14, top1Days);
-  const myApproved = myRow ? (+myRow.approvedCount||0) : _myRefs.filter(r=>r.status==='approved').length;
+  const myApproved = _myRefs.filter(r=>r.status==='approved').length + (myRow ? Math.max(0, +myRow.manualBonus||0) : 0);
   const myPending = _myRefs.filter(r=>r.status==='pending').length;
+  const myRejected = _myRefs.filter(r=>r.status==='rejected').length;
   const goal = refGoal(myRowIdx, myApproved);
   const open = {};
   v.querySelectorAll('details.ref-more[open]').forEach(d=>{ open[d.dataset.k]=true; });
@@ -9238,10 +9276,11 @@ async function renderReferrals(){
       <div class="ref-kicker">Referral Program</div>
       <h2>Invite aspirants.<br>Earn a ₹100 Gift Card.</h2>
       <p>Hold Rank #1 for 14 consecutive days to qualify for an Amazon or Flipkart Gift Card.</p>
-      <div class="ref-stats">
+      <div class="ref-stats"${myRejected>0?' style="grid-template-columns:repeat(4,minmax(0,1fr))"':''}>
         <div class="ref-stat"><b>${myApproved}</b><span>Approved</span></div>
         <div class="ref-stat"><b>${myPending}</b><span>Pending</span></div>
-        <div class="ref-stat"><b>${myRowIdx>=0?'#'+(myRowIdx+1):'—'}</b><span>Your rank</span></div>
+        ${myRejected>0?`<div class="ref-stat"><b>${myRejected}</b><span>Rejected</span></div>`:''}
+        <div class="ref-stat"><b>${myRowIdx>=0&&myApproved>0?'#'+(myRowIdx+1):'—'}</b><span>Your rank</span></div>
       </div>
       <div class="ref-goal">
         <div class="ref-goal-t">${goal.text}</div>
