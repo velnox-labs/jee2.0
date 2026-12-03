@@ -1575,6 +1575,31 @@ html[data-look="wa"] .mr-ic{background:transparent !important;color:var(--accent
 html[data-look="wa"] .btn:not(.secondary):not(.danger),html[data-look="wa"] .hm-cta{background:#128C7E !important;border-radius:24px !important;box-shadow:none}
 html[data-look="wa"] .bottomnav{border-top:1px solid var(--line);box-shadow:none;border-radius:0}
 
+/* ===== Referral Top-3 Avatar Badges & Referral Page ===== */
+@keyframes refShine{0%,100%{filter:brightness(1)}50%{filter:brightness(1.16)}}
+.ref-av{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;font-weight:800;font-size:13px;flex:0 0 auto;background:var(--indigo-tint);color:var(--accent-ink);user-select:none;line-height:1}
+.ref-av.ref-click{cursor:pointer;transition:transform .15s}
+.ref-av.ref-click:hover{transform:scale(1.08)}
+.ref-av.ref-r1,.ref-top-1{background:linear-gradient(135deg,#FFF176 0%,#F59E0B 52%,#B45309 100%)!important;color:#3B1D00!important;box-shadow:0 0 0 2px var(--card),0 0 0 4px #F59E0B,0 4px 14px rgba(245,158,11,.55)!important;animation:refShine 2.6s ease-in-out infinite}
+.ref-av.ref-r2,.ref-top-2{background:linear-gradient(135deg,#FFFFFF 0%,#CBD5E1 52%,#475569 100%)!important;color:#0F172A!important;box-shadow:0 0 0 2px var(--card),0 0 0 4px #94A3B8,0 4px 12px rgba(148,163,184,.5)!important}
+.ref-av.ref-r3,.ref-top-3{background:linear-gradient(135deg,#FED7AA 0%,#EA580C 55%,#7C2D12 100%)!important;color:#FFF7ED!important;box-shadow:0 0 0 2px var(--card),0 0 0 4px #EA580C,0 4px 12px rgba(234,88,12,.45)!important}
+.ref-crn{position:absolute;top:-7px;right:-6px;font-size:12px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));pointer-events:none}
+.avatar-btn{position:relative;overflow:visible!important}
+.pf-avatar{position:relative;overflow:visible!important}
+.pf-avatar img,.avatar-btn img{border-radius:50%}
+.ref-hero{background:linear-gradient(135deg,#1E3A8A,#2F55D4 55%,#7C3AED);color:#fff;border-radius:22px;padding:20px;margin-bottom:14px;position:relative;overflow:hidden}
+.ref-hero h2{margin:0 0 6px;font-size:20px;font-weight:800;color:#fff}
+.ref-hero p{margin:0;font-size:13.5px;color:rgba(255,255,255,.88);line-height:1.45}
+.ref-prizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:14px}
+.ref-pz{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:12px}
+.ref-pz b{display:block;font-size:14px;color:#fff}.ref-pz span{display:block;font-size:12px;color:rgba(255,255,255,.85);margin-top:3px}
+.ref-linkbox{display:flex;gap:8px;align-items:center;background:var(--paper-2,var(--bg-2));border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
+.ref-linkbox code{flex:1;min-width:0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.ref-prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}
+.ref-prog i{display:block;height:100%;background:linear-gradient(90deg,#F59E0B,#FBBF24);border-radius:99px}
+.ref-tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--amber-tint);color:var(--amber);white-space:nowrap}
+.ref-tag.g{background:var(--green-tint);color:var(--green)}
+
 /* ===== Requests & Reviews ===== */
 .rq-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:12px;box-shadow:var(--shadow)}
 .rq-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px}
@@ -1738,6 +1763,8 @@ body:has(#view-home.active) .topbar{padding-top:calc(12px + env(safe-area-inset-
     <section class="view" id="view-requests"></section>
     <!-- REVIEWS -->
     <section class="view" id="view-reviews"></section>
+    <!-- REFERRALS -->
+    <section class="view" id="view-referrals"></section>
 
   </main>
 </div>
@@ -3458,6 +3485,7 @@ const NAV_ITEMS = [
   {id:'analytics', label:'Progress', icon:'analytics'},
   {id:'profile', label:'Profile', icon:'user'},
   {id:'requests', label:'Requests', icon:'add_task'},
+  {id:'referrals', label:'Referrals', icon:'users'},
   {id:'reviews', label:'Reviews', icon:'star'},
   {id:'settings', label:'Settings', icon:'settings'},
   {id:'more', label:'More', icon:'more'},
@@ -3591,7 +3619,7 @@ function switchView(viewId, fromBack){
   const target = $('#view-'+viewId);
   if(target) target.classList.add('active');
   const item = NAV_ITEMS.find(n=>n.id===viewId);
-  $('#viewTitle').innerHTML = viewId==='home' ? homeTitle() : esc(item ? item.label : (viewId==='timer'?'Study Timer':viewId==='profile'?'Profile':viewId==='analytics'?'Analytics':viewId==='deadlines'?'Deadlines':viewId==='notifications'?'Notifications':viewId==='requests'?'Requests':viewId==='reviews'?'Reviews':'JEE Tracker'));
+  $('#viewTitle').innerHTML = viewId==='home' ? homeTitle() : esc(item ? item.label : (viewId==='timer'?'Study Timer':viewId==='profile'?'Profile':viewId==='analytics'?'Analytics':viewId==='deadlines'?'Deadlines':viewId==='notifications'?'Notifications':viewId==='requests'?'Requests':viewId==='referrals'?'Referrals & Prizes':viewId==='reviews'?'Reviews':'JEE Tracker'));
   $all('.nav-item').forEach(b=>b.classList.toggle('active', b.dataset.view===viewId));
   $all('.bn-item').forEach(b=>b.classList.toggle('active', b.dataset.view===viewId));
   updateFab();
@@ -3665,6 +3693,7 @@ function renderView(viewId){
   else if(viewId==='timer') renderTimer();
   else if(viewId==='requests') renderRequests();
   else if(viewId==='reviews') renderReviews();
+  else if(viewId==='referrals') renderReferrals();
 }
 function renderAll(){
   try{ ensureRevisionBlocks(); }catch(e){ console.error(e); }
@@ -3768,7 +3797,7 @@ async function startSession(user){
   }
   const fastStart = !!(cloudP && hadLocal);   // app opens instantly from the local copy; cloud is applied in the background
 
-  if(!user || (!fastStart && fbReady)){ jee27Run(); if(fbReady){ lbPush(); startReqListener(); syncInstallStatus(); startPresence(); autoArmPush(); } }   // offline-with-account: wait until the cloud copy has been read
+  if(!user || (!fastStart && fbReady)){ jee27Run(); if(fbReady){ lbPush(); startReqListener(); startRefBoardListener(); claimPendingReferral(); syncInstallStatus(); startPresence(); autoArmPush(); } }   // offline-with-account: wait until the cloud copy has been read
   hideAuthScreen();
   applyTheme();
   buildSidebar();
@@ -3789,7 +3818,7 @@ async function startSession(user){
   $('#moreMenuBtn').addEventListener('click', ()=>{ if(CURRENT_VIEW==='home') switchView('profile'); else goBack(); });
   $('#tbGear').addEventListener('click', ()=>switchView('settings'));
   $('#tbBell').addEventListener('click', ()=>switchView('notifications'));
-  if(fastStart) cloudP.then(()=>{ if(fbReady){ jee27Run(); lbPush(); startReqListener(); syncInstallStatus(); startPresence(); autoArmPush(); applyTheme(); renderAll(); updateNotifDot(); } });
+  if(fastStart) cloudP.then(()=>{ if(fbReady){ jee27Run(); lbPush(); startReqListener(); startRefBoardListener(); claimPendingReferral(); syncInstallStatus(); startPresence(); autoArmPush(); applyTheme(); renderAll(); updateNotifDot(); } });
 }
 function saveDataLocalOnly(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify(DATA)); }catch(e){ console.error('Save failed', e); }
@@ -4122,7 +4151,9 @@ function syncInstallStatus(forceInstalled){
   const mode = standalone ? 'PWA' : 'Browser';
   const device = detectDeviceType();
   const now = Date.now();
-  const changed = cur.installed!==installed || cur.mode!==mode || cur.device!==device || !cur.lastOpened || (now - Number(cur.lastOpened) > 6*3600*1000);
+  const accEmail = (typeof googleEmail==='function' && googleEmail()) || (fbUser && fbUser.email ? (typeof isSyntheticEmail==='function' && isSyntheticEmail(fbUser.email) ? '@'+fbUser.email.split('@')[0] : fbUser.email) : '');
+  const emailChanged = !!(accEmail && DATA.settings.accountEmail !== accEmail);
+  const changed = emailChanged || cur.installed!==installed || cur.mode!==mode || cur.device!==device || !cur.lastOpened || (now - Number(cur.lastOpened) > 6*3600*1000);
   if(!changed) return;
   updateData(d=>{
     const prev = d.settings.appInstall || {};
@@ -4133,6 +4164,7 @@ function syncInstallStatus(forceInstalled){
       installedAt: installed ? (prev.installedAt || now) : null,
       lastOpened: now
     };
+    if(accEmail){ d.settings.accountEmail = accEmail; d.settingsU = d.settingsU || {}; d.settingsU.accountEmail = now; }
   });
 }
 window.addEventListener('appinstalled', ()=>{
@@ -6408,7 +6440,7 @@ function renderSettings(){
       card.appendChild(h); card.appendChild(body); t.remove();
       h.addEventListener('click',()=>card.classList.toggle('open'));
     });
-    root.insertAdjacentHTML('afterbegin',`<div class="hx-card st-me" onclick="openProfileEdit()"><div class="pf-avatar" style="width:56px;height:56px;margin:0;font-size:24px">${avatarInner()}</div><div><div class="hx-h" style="margin:0">${esc(profileName())}</div><div class="muted">${esc(accountLabel()||'Tap to edit profile')}</div></div></div>`);
+    root.insertAdjacentHTML('afterbegin',`<div class="hx-card st-me" onclick="openProfileEdit()"><div class="pf-avatar" style="width:56px;height:56px;margin:0;font-size:24px${fbUid&&refTopOf(fbUid)?';cursor:pointer':''}" class="pf-avatar${fbUid&&refTopOf(fbUid)?' ref-top-'+refTopOf(fbUid).rank:''}"${fbUid&&refTopOf(fbUid)?` onclick="event.stopPropagation();openRefBadgePopup('${fbUid}')"`:""}>${avatarInner()}${fbUid&&refTopOf(fbUid)?`<span class="ref-crn" style="font-size:16px">${['👑','🥈','🥉'][refTopOf(fbUid).rank-1]}</span>`:""}</div><div><div class="hx-h" style="margin:0">${esc(profileName())}</div><div class="muted">${esc(accountLabel()||'Tap to edit profile')}</div></div></div>`);
   }
   $all('[data-theme]', view('settings')).forEach(b=>b.addEventListener('click', ()=>{
     $all('[data-theme]', view('settings')).forEach(x=>x.classList.remove('active'));
@@ -7628,9 +7660,12 @@ function avatarInner(){ const sv=DATA.settings.photoSvg; return sv ? `<img alt="
 function updateAvatarBtn(){
   const b=$('#moreMenuBtn'); if(!b) return;
   const back = CURRENT_VIEW!=='home';   // profile photo on Home, Back arrow everywhere else
+  const top = !back && fbUid ? refTopOf(fbUid) : null;
   b.classList.toggle('back-mode', back);
-  b.setAttribute('aria-label', back ? 'Back' : 'Profile');
-  b.innerHTML = back ? ICONS.back : avatarInner();
+  b.classList.remove('ref-top-1','ref-top-2','ref-top-3');
+  if(top) b.classList.add('ref-top-'+top.rank);
+  b.setAttribute('aria-label', back ? 'Back' : (top ? `Top #${top.rank} Referrer` : 'Profile'));
+  b.innerHTML = back ? ICONS.back : (avatarInner() + (top ? `<span class="ref-crn">${['👑','🥈','🥉'][top.rank-1]}</span>` : ''));
 }
 function profileOverallHtml(){
   const T=DATA.tests, rec=computeRecords(), rd=readinessScore();
@@ -7697,7 +7732,7 @@ function renderProfile(){
   const m=Math.max(daysUntil(s.jeeMainDate),0), a=Math.max(daysUntil(s.jeeAdvancedDate),0);
   $('#view-profile').innerHTML=`
     <div class="home-hero pf-hero">
-      <div class="pf-avwrap"><div class="pf-avatar pf-hav">${avatarInner()}</div></div>
+      <div class="pf-avwrap">${(()=>{const tp=fbUid?refTopOf(fbUid):null;return `<div class="pf-avatar pf-hav${tp?' ref-top-'+tp.rank:''}"${tp?` style="cursor:pointer" onclick="openRefBadgePopup('${fbUid}')"`:""}>${avatarInner()}${tp?`<span class="ref-crn" style="font-size:18px;top:-8px;right:-6px">${['👑','🥈','🥉'][tp.rank-1]}</span>`:""}</div>`})()}</div>
       <div class="pf-hname">${esc(profileName())}</div>
       <div class="pf-hsub">${esc(accountLabel()||s.targetExam||'')}</div>
       <button class="pf-hedit" onclick="openProfileEdit()">Edit profile</button>
@@ -7768,6 +7803,7 @@ function renderMore(){
       ['share','Share Progress',"Send today's summary",ICO.share],
       ['requests','Requests', reqUnreadCount()? reqUnreadCount()+' unread update'+(reqUnreadCount()===1?'':'s') : 'Feature requests, issues & status chat',ICONS.add_task, reqUnreadCount()],
       ['admnotices','Admin Notices','View past notices & replies',ICONS.clock],
+      ['referrals','Referrals & Prizes','Invite friends, win Top 3 badge & ₹100 gift card',ICONS.users],
       ['reviews','Reviews','Rate each feature of the app',ICONS.star],
       ['guide','App Guide','Replay the quick walkthrough',ICONS.goal],
     ]],
@@ -7841,7 +7877,7 @@ function lbSoon(){ if(!fbDb||!fbUid) return; clearTimeout(_lbT); _lbT=setTimeout
    ===================================================================== */
 var APP_URL='https://jeettracker.vercel.app/';
 var BOARD_TAB='global', _gbCache=null, _gbAt=0, _gbJ=null;
-try{ const q=new URLSearchParams(location.search).get('g'); if(q&&/^[A-Za-z0-9]{4,8}$/.test(q)){ localStorage.setItem('jt_pending_g',q.toUpperCase()); history.replaceState(null,'',location.pathname); } }catch(e){}
+try{ const sp=new URLSearchParams(location.search); const q=sp.get('g'); if(q&&/^[A-Za-z0-9]{4,8}$/.test(q)){ localStorage.setItem('jt_pending_g',q.toUpperCase()); history.replaceState(null,'',location.pathname); } const rf=sp.get('ref'); if(rf&&/^[A-Za-z0-9_-]{6,64}$/.test(rf)){ localStorage.setItem('jt_pending_ref',rf); history.replaceState(null,'',location.pathname); } }catch(e){}
 function grpState(){ const g=DATA&&DATA.settings&&DATA.settings.grp; return (g&&g.code)?g:null; }
 function grpGenCode(){ const C='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', a=new Uint32Array(6); crypto.getRandomValues(a); let o=''; for(let i=0;i<6;i++) o+=C[a[i]%C.length]; return o; }
 async function gbPush(){
@@ -8043,7 +8079,7 @@ async function gbTopOpen(i){
     snap.forEach(d=>{ const v=d.data(); if(Number(v.updated)>=ws) rows.push({id:d.id,name:v.name,m:Number(v.weekMinutes)||0,live:Number(v.live)||0}); });
     rows.sort((a,b)=>b.m-a.m);
     const isMember=!!(grpState()&&grpState().code===t.id);
-    const row=(r,k)=>`<div class="lb-row ${r.id===fbUid?'me':''}"><span class="rk">${k<3?['🥇','🥈','🥉'][k]:k+1}</span><span class="nm">${esc(r.name||'Student')}${r.id===fbUid?' (you)':''}${liveBadge(r)}</span><span>${lbFmt(r.m)}</span></div>`;
+    const row=(r,k)=>`<div class="lb-row ${r.id===fbUid?'me':''}"><span class="rk">${k<3?['🥇','🥈','🥉'][k]:k+1}</span>${refAvatarHtml(r.id,r.name||'Student')}<span class="nm">${esc(r.name||'Student')}${r.id===fbUid?' (you)':''}${liveBadge(r)}</span><span>${lbFmt(r.m)}</span></div>`;
     const joinBox=isMember
       ? `<div class="lb-card" style="margin:12px 0 0"><b>✅ You are a member of this group</b></div>`
       : `<div class="lb-card" style="margin:12px 0 0"><b>Join this group</b><div style="display:flex;gap:8px;margin-top:10px"><input id="gbTopCode" maxlength="8" placeholder="Enter code" style="flex:1;min-width:0;text-transform:uppercase"><button class="btn" style="width:auto;margin:0" onclick="gbTopJoin()">Join</button></div></div>`;
@@ -8089,7 +8125,7 @@ async function renderGroupBoard(root){
   try{
     const rows=await gbRows(true);
     gbWriteTotal(rows).then(gbTopFill,gbTopFill);
-    const row=(r,i)=>`<div class="lb-row ${r.id===fbUid?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm">${esc(r.name||'Student')}${r.id===fbUid?' (you)':''}${liveBadge(r)}</span><span>${lbFmt(r.m)}</span></div>`;
+    const row=(r,i)=>`<div class="lb-row ${r.id===fbUid?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span>${refAvatarHtml(r.id,r.name||'Student')}<span class="nm">${esc(r.name||'Student')}${r.id===fbUid?' (you)':''}${liveBadge(r)}</span><span>${lbFmt(r.m)}</span></div>`;
     box.innerHTML=rows.length?rows.map(row).join(''):'<p class="muted" style="padding:10px 0">No one has studied yet this week. Be the first!</p>';
     const lc=liveCountHtml(rows); if(lc){ const m0=document.getElementById('gbMe'); if(m0) m0.insertAdjacentHTML('afterend',lc); }
     const i=rows.findIndex(r=>r.id===fbUid), me=document.getElementById('gbMe');
@@ -8317,7 +8353,7 @@ async function renderBoardGlobal(root){
   const box=$('#lbList'); if(!box) return;
   try{
     const rows=await lbPeek(true);
-    const row=(r,i)=>`<div class="lb-row ${r.id===fbUid?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm">${esc(r.name||'Student')}${r.id===fbUid?' (you)':''}${liveBadge(r)}</span><span>${lbFmt(r.m)}</span></div>`;
+    const row=(r,i)=>`<div class="lb-row ${r.id===fbUid?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span>${refAvatarHtml(r.id,r.name||'Student')}<span class="nm">${esc(r.name||'Student')}${r.id===fbUid?' (you)':''}${liveBadge(r)}</span><span>${lbFmt(r.m)}</span></div>`;
     box.innerHTML=rows.length ? rows.map(row).join('') : '<p class="muted" style="padding:10px 0">Nobody has studied yet this week. Be the first!</p>';
     const me=document.getElementById('lbMe');
     if(me){ const lc=liveCountHtml(rows); if(lc) me.insertAdjacentHTML('afterend',lc);
@@ -8628,6 +8664,181 @@ window.addEventListener('unhandledrejection',e=>console.error('[app-promise]',e.
     },function(){});
   },1500);
 })();
+
+/* =====================================================================
+   REFERRAL SYSTEM + TOP-3 AVATAR BADGES + ₹100 GIFT CARD (14-DAY #1 RULE)
+   ===================================================================== */
+let _refBoard=[], _refTopMap={}, _refBoardUnsub=null, _myRefs=[];
+function refTopOf(uid){ return uid ? (_refTopMap[uid] || null) : null; }
+function refDaysHeld(ms){ if(!ms) return 0; return Math.max(0, Math.floor((Date.now()-Number(ms))/86400000)); }
+function refAvatarHtml(uid, name, size){
+  const ch = esc(((name||'S').trim().charAt(0)||'S').toUpperCase());
+  const top = refTopOf(uid);
+  const sz = size ? `width:${size}px;height:${size}px;font-size:${Math.round(size*0.42)}px;` : '';
+  if(!top) return `<span class="ref-av" style="${sz}">${ch}</span>`;
+  const crn = ['👑','🥈','🥉'][top.rank-1];
+  return `<span class="ref-av ref-r${top.rank} ref-click" style="${sz}" role="button" tabindex="0" title="Top #${top.rank} Referrer" onclick="event.stopPropagation();openRefBadgePopup('${esc(uid)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openRefBadgePopup('${esc(uid)}');}">${ch}<span class="ref-crn">${crn}</span></span>`;
+}
+function openRefBadgePopup(uid){
+  const top = refTopOf(uid);
+  if(!top){ switchView('referrals'); return; }
+  const isMe = !!(fbUid && uid===fbUid);
+  const medal = ['🥇 Top #1 Referrer','🥈 Top #2 Referrer','🥉 Top #3 Referrer'][top.rank-1];
+  const crn = ['👑','🥈','🥉'][top.rank-1];
+  const ch = esc(((top.name||'S').trim().charAt(0)||'S').toUpperCase());
+  const days = top.rank===1 ? refDaysHeld(top.top1Since) : 0;
+  const pct14 = Math.min(100, Math.round(days*100/14));
+  const rewardBox = top.rank===1 ? `<div style="background:var(--amber-tint);border-radius:14px;padding:12px;margin:12px 0;text-align:left">
+    <div style="font-weight:700;font-size:13px;color:var(--amber)">🎁 ₹100 Amazon / Flipkart Gift Card Tracker</div>
+    <div class="muted" style="font-size:12px;margin-top:3px">${top.giftCardClaimed ? '✅ ₹100 Gift Card already awarded!' : days>=14 ? '🎉 14-day #1 streak complete! Eligible for ₹100 Gift Card!' : `Held #1 for <b>${days} / 14 days</b> (stay #1 for 2 weeks to win ₹100)`}</div>
+    <div class="ref-prog"><i style="width:${top.giftCardClaimed?100:pct14}%"></i></div>
+  </div>` : '';
+  openModal(`
+    <div class="modal-head"><h3>${medal}</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <div style="text-align:center;padding:8px 4px 4px">
+      <div style="display:inline-flex;margin:6px 0 12px"><span class="ref-av ref-r${top.rank}" style="width:68px;height:68px;font-size:28px">${ch}<span class="ref-crn" style="font-size:22px;top:-10px;right:-8px">${crn}</span></span></div>
+      ${isMe
+        ? `<h3 style="margin:0 0 6px">You are a Top Referrer! 🎉</h3>
+           <p class="muted" style="margin:0 0 8px;font-size:13.5px">You currently hold <b>Rank #${top.rank}</b> with <b>${top.approvedCount} approved referral${top.approvedCount===1?'':'s'}</b>. Your exclusive badge is visible across the entire app!</p>
+           ${rewardBox}
+           <button class="btn block" style="margin-top:10px" onclick="closeModal();switchView('referrals')">Open Referrals Page →</button>`
+        : `<h3 style="margin:0 0 6px">${esc(top.name||'Student')} is Top #${top.rank} Referrer!</h3>
+           <p class="muted" style="margin:0 0 8px;font-size:13.5px">With <b>${top.approvedCount} approved referral${top.approvedCount===1?'':'s'}</b>, they unlocked this exclusive avatar badge across JEE Tracker.</p>
+           <div style="background:var(--indigo-tint);color:var(--accent-ink);border-radius:14px;padding:12px;margin:10px 0;font-size:13px;font-weight:600">
+             🚀 You can become a Top Referrer too! Invite your JEE friends to unlock a Top 3 badge — and hold #1 for 2 weeks to win a <b>₹100 Amazon/Flipkart Gift Card</b>.
+           </div>
+           <button class="btn block" style="margin-top:10px" onclick="closeModal();switchView('referrals')">Become a Top Referrer →</button>`
+      }
+    </div>
+  `);
+}
+function startRefBoardListener(){
+  if(_refBoardUnsub||!fbDb||!fbUid) return;
+  _refBoardUnsub = fbDb.collection('referralBoard').onSnapshot(sn=>{
+    const rows = sn.docs.map(d=>({id:d.id,...d.data()})).filter(x=>(+x.approvedCount||0)>=1);
+    rows.sort((a,b)=>(+b.approvedCount||0)-(+a.approvedCount||0) || (Number(a.updatedAt)||0)-(Number(b.updatedAt)||0));
+    _refBoard = rows;
+    _refTopMap = {};
+    rows.slice(0,3).forEach((r,idx)=>{ _refTopMap[r.id] = {rank:idx+1, name:r.name||'Student', approvedCount:+r.approvedCount||0, top1Since:r.top1Since||null, giftCardClaimed:!!r.giftCardClaimed}; });
+    updateAvatarBtn();
+    if(CURRENT_VIEW==='referrals') renderReferrals();
+  }, ()=>{});
+}
+async function claimPendingReferral(){
+  if(!fbDb||!fbUid||!DATA||!DATA.settings) return;
+  let refBy='';
+  try{ refBy = localStorage.getItem('jt_pending_ref') || ''; }catch(e){}
+  if(!refBy) return;
+  if(refBy===fbUid || DATA.settings.referredBy){ try{ localStorage.removeItem('jt_pending_ref'); }catch(e){} return; }
+  try{
+    const docRef = fbDb.collection('referrals').doc(fbUid);
+    const existing = await docRef.get();
+    if(!existing.exists){
+      const accEmail = (typeof googleEmail==='function' && googleEmail()) || (fbUser && fbUser.email ? (typeof isSyntheticEmail==='function' && isSyntheticEmail(fbUser.email) ? '@'+fbUser.email.split('@')[0] : fbUser.email) : '');
+      await docRef.set({
+        referrerUid: refBy,
+        referredUid: fbUid,
+        referredName: (DATA.settings.studentName || 'Student').slice(0,40),
+        referredEmail: accEmail || '',
+        status: 'pending',
+        createdAt: Date.now(),
+        approvedAt: null
+      });
+    }
+    updateData(d=>{ d.settings.referredBy = refBy; d.settingsU = d.settingsU||{}; d.settingsU.referredBy = Date.now(); });
+    try{ localStorage.removeItem('jt_pending_ref'); }catch(e){}
+  }catch(e){ console.error('Referral claim error:', e); }
+}
+function myRefLink(){ return fbUid ? (`https://jeettracker.vercel.app/app.html?ref=${encodeURIComponent(fbUid)}`) : 'https://jeettracker.vercel.app/'; }
+async function renderReferrals(){
+  const v = view('referrals');
+  if(!fbDb||!fbUid){ v.innerHTML='<div class="hx-card"><p>Log in to get your referral link and view the Referralboard.</p></div>'; return; }
+  startRefBoardListener();
+  const link = myRefLink();
+  const myRowIdx = _refBoard.findIndex(r=>r.id===fbUid);
+  const myRow = myRowIdx>=0 ? _refBoard[myRowIdx] : null;
+  const top1 = _refBoard[0] || null;
+  const top1Days = top1 ? refDaysHeld(top1.top1Since) : 0;
+
+  try{
+    const sn = await fbDb.collection('referrals').where('referrerUid','==',fbUid).get();
+    _myRefs = sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  }catch(e){}
+  const myApproved = myRow ? (+myRow.approvedCount||0) : _myRefs.filter(r=>r.status==='approved').length;
+  const myPending = _myRefs.filter(r=>r.status==='pending').length;
+
+  const waText = encodeURIComponent(`Hey! I'm using JEE Tracker (free JEE Main & Advanced syllabus tracker, study timer, mock percentile & spaced revision app). Join using my link: ${link}`);
+
+  v.innerHTML = `
+    <div class="ref-hero">
+      <h2>🏆 Refer Friends &amp; Win Rewards</h2>
+      <p>Invite your JEE friends to JEE Tracker. Top 3 referrers unlock an exclusive glowing avatar badge across the entire app!</p>
+      <div class="ref-prizes">
+        <div class="ref-pz"><b>🥇 Top #1 Prize — ₹100 Gift Card</b><span>Amazon or Flipkart ₹100 Gift Card + Gold Crown Avatar Badge. <b>Rule:</b> Hold #1 on Referralboard for <b>2 consecutive weeks (14 days)</b> to claim.</span></div>
+        <div class="ref-pz"><b>🥈 Top #2 &amp; 🥉 Top #3 Badges</b><span>Exclusive Silver &amp; Bronze Avatar Badges shown everywhere (Leaderboard, Groups &amp; Profile). Tap any badge to view!</span></div>
+      </div>
+    </div>
+
+    <div class="hx-card">
+      <div class="hx-h" style="margin-bottom:4px">Your Invite Link</div>
+      <p class="muted" style="font-size:13px;margin:0">Share this link with friends. Once they sign up and Admin approves the referral, your count increases on the Referralboard.</p>
+      <div class="ref-linkbox"><code id="myRefCodeTxt">${esc(link)}</code><button class="btn sm" id="copyRefBtn" type="button">Copy</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn" style="flex:1;text-align:center;text-decoration:none" href="https://wa.me/?text=${waText}" target="_blank" rel="noopener">Share on WhatsApp</a>
+        <button class="btn ghost" id="nativeShareRef" type="button">Share…</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;text-align:center">
+        <div style="background:var(--paper-2,var(--bg-2));border-radius:12px;padding:10px 6px"><b style="font-size:20px;display:block;color:var(--green)">${myApproved}</b><span class="muted" style="font-size:11.5px">Approved</span></div>
+        <div style="background:var(--paper-2,var(--bg-2));border-radius:12px;padding:10px 6px"><b style="font-size:20px;display:block;color:var(--amber)">${myPending}</b><span class="muted" style="font-size:11.5px">Pending</span></div>
+        <div style="background:var(--paper-2,var(--bg-2));border-radius:12px;padding:10px 6px"><b style="font-size:20px;display:block;color:var(--accent-ink)">${myRowIdx>=0?'#'+(myRowIdx+1):'—'}</b><span class="muted" style="font-size:11.5px">Your Rank</span></div>
+      </div>
+    </div>
+
+    <div class="hx-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+        <div class="hx-h" style="margin:0">🏆 Referralboard</div>
+        <span class="muted" style="font-size:12px">${_refBoard.length} referrer${_refBoard.length===1?'':'s'} · Min 1 referral to appear</span>
+      </div>
+      ${top1 ? `<div style="background:var(--amber-tint);border-radius:14px;padding:10px 12px;margin-bottom:10px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <span style="font-size:12.5px;font-weight:700;color:var(--amber)">👑 Current #1: ${esc(top1.name||'Student')}</span>
+          <span class="ref-tag ${top1Days>=14||top1.giftCardClaimed?'g':''}">${top1.giftCardClaimed?'✅ ₹100 Awarded':top1Days>=14?'🎉 14/14d Eligible!':`⏳ ${top1Days} / 14 days at #1`}</span>
+        </div>
+        <div class="ref-prog"><i style="width:${top1.giftCardClaimed?100:Math.min(100,Math.round(top1Days*100/14))}%"></i></div>
+      </div>` : ''}
+      <div>
+        ${_refBoard.length ? _refBoard.map((r,i)=>`
+          <div class="lb-row ${r.id===fbUid?'me':''}">
+            <span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span>
+            ${refAvatarHtml(r.id, r.name||'Student')}
+            <span class="nm">${esc(r.name||'Student')}${r.id===fbUid?' (you)':''}</span>
+            <span style="font-weight:700;font-size:13px">${r.approvedCount} ref${r.approvedCount===1?'':'s'}</span>
+          </div>`).join('')
+        : '<p class="muted" style="margin:8px 0">No approved referrals yet. Invite your first friend to claim #1 and start your 14-day timer for the ₹100 Gift Card!</p>'}
+      </div>
+    </div>
+
+    <div class="hx-card">
+      <div class="hx-h" style="margin-bottom:8px">Your Invited Friends (${_myRefs.length})</div>
+      ${_myRefs.length ? _myRefs.map(r=>{
+        const stLbl = r.status==='approved'?'Approved':r.status==='rejected'?'Rejected':'Pending review';
+        return `<div class="lb-row" style="padding:9px 0"><span class="nm"><b>${esc(r.referredName||'Student')}</b><span class="muted" style="display:block;font-size:11.5px">${r.createdAt?new Date(r.createdAt).toLocaleDateString():''}</span></span><span class="rq-st ${r.status==='approved'?'Approved':r.status==='rejected'?'Rejected':'Pending'}">${stLbl}</span></div>`;
+      }).join('') : '<p class="muted" style="margin:0">Nobody has signed up with your link yet. Share it with your JEE friends!</p>'}
+    </div>
+  `;
+
+  $('#copyRefBtn').onclick = async()=>{
+    try{ await navigator.clipboard.writeText(link); toast('Referral link copied!'); }
+    catch(e){ toast(link); }
+  };
+  $('#nativeShareRef').onclick = async()=>{
+    try{
+      if(navigator.share) await navigator.share({title:'JEE Tracker', text:'Join me on JEE Tracker (free JEE syllabus, timer & mock tracker):', url:link});
+      else { await navigator.clipboard.writeText(link); toast('Referral link copied!'); }
+    }catch(e){}
+  };
+}
+
 </script>
 </body>
 </html>
