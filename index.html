@@ -7,8 +7,12 @@
 /* Returning logged-in users go straight to the app. Add ?landing to the URL to view this page anyway. */
 try{ if(localStorage.getItem('jt_auth')==='1' && !/[?&]landing\b/.test(location.search)){ document.documentElement.style.visibility='hidden'; location.replace('app.html'); } }catch(e){}
 </script>
-<title>JEE Tracker – Free JEE Main & Advanced Study Tracker App</title>
-<meta name="description" content="Track JEE syllabus chapter by chapter, log mock tests, schedule revisions, run a study timer and compete on a weekly leaderboard. Free JEE preparation tracker for Class 11, 12 and droppers.">
+<title>JEE Tracker – Free JEE Main &amp; Advanced 2027 Syllabus, Study Timer &amp; Mock Test Tracker</title>
+<meta name="description" content="Free JEE Main 2027 &amp; JEE Advanced study tracker: chapter-wise syllabus filter, Pomodoro &amp; custom study timer, mock test percentile tracker, spaced revision &amp; weekly leaderboard.">
+<meta name="keywords" content="JEE tracker, JEE Main 2027 syllabus tracker, JEE Advanced syllabus tracker, JEE study timer, YPT alternative for JEE, JEE mock test percentile tracker, JEE spaced revision app, IIT JEE preparation tracker, free JEE study app">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="application-name" content="JEE Tracker">
+<meta name="author" content="JEE Tracker">
 <meta name="theme-color" content="#E7EEFD" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B1630" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,13 +23,22 @@ try{ if(localStorage.getItem('jt_auth')==='1' && !/[?&]landing\b/.test(location.
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <meta property="og:type" content="website">
-<meta property="og:title" content="JEE Tracker – Syllabus, Mocks & Revision in one app">
-<meta property="og:description" content="Free JEE Main & Advanced study tracker. Know exactly where you stand.">
+<meta property="og:site_name" content="JEE Tracker">
+<meta property="og:locale" content="en_IN">
+<meta property="og:title" content="JEE Tracker – Free JEE Main &amp; Advanced Syllabus, Timer &amp; Mock Tracker">
+<meta property="og:description" content="Track JEE Main &amp; Advanced syllabus, study hours with Pomodoro/Custom timer, mock percentiles, spaced revisions and weekly leaderboard in one free app.">
 <meta property="og:url" content="https://jeettracker.vercel.app/">
 <meta property="og:image" content="https://jeettracker.vercel.app/og-image.png">
+<meta property="og:image:alt" content="JEE Tracker app preview showing syllabus, study timer, mock tests and leaderboard">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="JEE Tracker – Free JEE Main &amp; Advanced Study Tracker">
+<meta name="twitter:description" content="Chapter-wise JEE syllabus filter, Pomodoro &amp; custom study timer, mock test percentile tracker, spaced revision &amp; weekly leaderboard.">
+<meta name="twitter:image" content="https://jeettracker.vercel.app/og-image.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"JEE Tracker","applicationCategory":"EducationalApplication","operatingSystem":"Web, Android, iOS","url":"https://jeettracker.vercel.app/","description":"Study tracker for JEE Main and Advanced aspirants.","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
+{"@context": "https://schema.org", "@type": "WebApplication", "name": "JEE Tracker", "alternateName": ["JEE Main Tracker", "JEE Syllabus & Study Tracker"], "applicationCategory": "EducationalApplication", "operatingSystem": "Web, Android, iOS", "inLanguage": "en-IN", "url": "https://jeettracker.vercel.app/", "image": "https://jeettracker.vercel.app/og-image.png", "description": "Free JEE Main 2027 and JEE Advanced study tracker with chapter-wise syllabus filter, Pomodoro/Stopwatch/Custom study timer, mock test percentile analyzer, spaced revision scheduler, and weekly student leaderboard.", "featureList": ["Chapter-wise Physics, Chemistry & Maths syllabus tracker with JEE Main and JEE Advanced filters", "Stopwatch, Pomodoro, and Custom countdown study timers with daily streaks", "Mock test score & estimated JEE Main percentile tracker", "Automatic spaced revision schedule (Day 1, 3, 7, 15)", "Weekly fair leaderboard and private friend study groups", "Installable offline-ready PWA with cloud sync and JSON backup"], "audience": {"@type": "EducationalAudience", "educationalRole": "student", "audienceType": "JEE Main & JEE Advanced Aspirants (Class 11, Class 12, Droppers)"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is JEE Tracker free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, JEE Tracker is free to use for JEE Main and JEE Advanced aspirants on web, Android, and iOS."}}, {"@type": "Question", "name": "How does the JEE Tracker weekly leaderboard stay fair?", "acceptedAnswer": {"@type": "Answer", "text": "Only time recorded with the built-in Study Timer counts towards the weekly leaderboard, capped at 16 hours per day. Manually logged study time does not affect rankings."}}, {"@type": "Question", "name": "Can I study with my friends in a private group?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. You can create a private study group in JEE Tracker and share the invite link on WhatsApp. Group rankings reset every Monday."}}, {"@type": "Question", "name": "How do I install JEE Tracker on my phone or tablet?", "acceptedAnswer": {"@type": "Answer", "text": "On Android and Chrome, tap Install the app on the homepage. On iPhone and iPad, open jeettracker.vercel.app in Safari, tap Share, and choose Add to Home Screen."}}, {"@type": "Question", "name": "Will my JEE preparation data sync across devices?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Log in on any phone, tablet, or laptop and your syllabus, mock tests, revisions, and study hours sync automatically from the cloud."}}, {"@type": "Question", "name": "Is JEE Tracker affiliated with NTA or the IITs?", "acceptedAnswer": {"@type": "Answer", "text": "No. JEE Tracker is an independent free study tool built for students preparing for JEE Main and JEE Advanced."}}]}
 </script>
 <style>
 :root{--paper:#F5F7FB;--paper2:#ECF0F7;--ink:#0E1A36;--soft:#58627D;--line:#E1E6F0;--card:#fff;--accent:#2F55D4;--deep:#2443B0;--tint:#DCE5FB;--ink2:#2443B0;--hero:#0B1630;--glow:#1E3A8A;--hacc:#A9C0FF;--green:#2F9E63;--amber:#DD9A2E;--shadow:0 1px 2px rgba(14,26,54,.05),0 10px 30px rgba(14,26,54,.08);--hbg:radial-gradient(70% 90% at 85% 0%,#CBD9FF,transparent 60%),#E7EEFD;--hink:#0E1A36;--hsoft:#44506E;--hchip:#ffffffb8;--hchipb:#C5D3F4}
@@ -152,7 +165,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:12px 0 24px}fo
 </div></div>
 
 <div class="fr rev">
-<div><h3>Study with a timer, build a streak</h3><p>Start a focus session, and your hours are logged for you. Study at least 15 minutes a day to keep the flame going. From 6 PM the app shows a reminder if it is at risk.</p></div>
+<div><h3>Study with a timer, build a streak</h3><p>Start a focus session, and your hours are logged for you. Study at least 1 hour a day to keep the flame going. From 6 PM the app shows a reminder if it is at risk.</p></div>
 <div class="mini tm" aria-hidden="true"><div class="t">24:18</div><div class="l">Focus session · Physics</div>
 <div class="wk"><div class="d">M<i>🔥</i></div><div class="d">T<i>🔥</i></div><div class="d">W<i>🔥</i></div><div class="d">T<i>🔥</i></div><div class="d">F<i>🔥</i></div><div>S<i></i></div><div>S<i></i></div></div></div></div>
 
@@ -169,7 +182,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:12px 0 24px}fo
 <div class="row"><span>Organic Basics · Day 1</span><span class="chip c-g">Done</span></div>
 </div></div>
 
-<div class="ex"><span>Private friend groups</span><span>Invite links</span><span>Share progress card</span><span>Syncs across devices</span><span>Chapter deadlines</span><span>Light, dark and black</span><span>10 accent colours</span></div>
+<div class="ex"><span>JEE Main &amp; Adv syllabus filter</span><span>Pomodoro, Stopwatch &amp; Custom timer</span><span>Private friend groups</span><span>Export &amp; import backup</span><span>Share progress card</span><span>Syncs across devices</span><span>Chapter deadlines</span><span>Light, dark &amp; OLED black</span><span>10 accent colours</span></div>
 </section>
 
 
