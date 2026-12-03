@@ -1,9 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /admin.html
-Disallow: /admin-sw.js
-Disallow: /admin-manifest.json
-Disallow: /admin-icon.svg
-Disallow: /api/
-
-Sitemap: https://www.google.com/search?q=https://jeettracker.vercel.app/sitemap.xml
