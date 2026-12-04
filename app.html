@@ -1770,6 +1770,49 @@ html[data-theme="luxe"] .sv-opt.on,html[data-theme="luxe"] .sv-star.on,html[data
 .rq-lb{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px}
 .rq-lb img{max-width:95vw;max-height:82vh;border-radius:12px;object-fit:contain;box-shadow:0 8px 32px rgba(0,0,0,.5)}
 .rq-lb button{background:#fff;color:#0B1630;border:0;border-radius:999px;padding:8px 18px;font:700 13px inherit;cursor:pointer}
+
+.swa-list{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.swa-row{display:flex;align-items:center;gap:11px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s}
+.swa-row:last-child{border-bottom:0}
+.swa-row:active{background:var(--paper-2)}
+.swa-av{width:44px;height:44px;border-radius:50%;background:#075E54;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex:0 0 44px}
+.swa-b{flex:1;min-width:0}
+.swa-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.swa-t{font-weight:700;font-size:14.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swa-tm{font-size:11px;color:var(--muted);flex:0 0 auto}
+.swa-pre{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.swa-chat{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;border:1px solid var(--line);height:calc(100dvh - 155px);min-height:460px;background:#EFEAE2}
+html[data-theme="dark"] .swa-chat,html[data-theme="black"] .swa-chat,html[data-theme="luxe"] .swa-chat{background:#0B141A}
+.swa-hd{background:#075E54;color:#fff;padding:10px 12px;display:flex;align-items:center;gap:9px;flex:0 0 auto}
+html[data-theme="dark"] .swa-hd,html[data-theme="black"] .swa-hd,html[data-theme="luxe"] .swa-hd{background:#1F2C34;border-bottom:1px solid rgba(255,255,255,.08)}
+.swa-back{background:transparent;border:0;color:#fff;font-size:20px;padding:4px 6px;border-radius:999px;cursor:pointer;flex:0 0 auto}
+.swa-hd-av{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:0 0 36px}
+.swa-sub{font-size:11.5px;color:rgba(255,255,255,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swa-sub .on{color:#4ADE80;font-weight:700}
+.swa-bd{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 12px;display:flex;flex-direction:column;gap:6px;background-image:radial-gradient(rgba(0,0,0,.045) 1px,transparent 1px);background-size:18px 18px}
+html[data-theme="dark"] .swa-bd,html[data-theme="black"] .swa-bd,html[data-theme="luxe"] .swa-bd{background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px)}
+.swa-day{align-self:center;background:rgba(255,255,255,.88);color:#54656F;font-size:11px;font-weight:600;padding:3px 10px;border-radius:8px;margin:5px 0;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+html[data-theme="dark"] .swa-day,html[data-theme="black"] .swa-day,html[data-theme="luxe"] .swa-day{background:#182229;color:#8696A0}
+.swa-msg{max-width:84%;padding:7px 10px 5px;border-radius:12px;font-size:13.5px;line-height:1.4;word-break:break-word;box-shadow:0 1px 1.5px rgba(0,0,0,.1)}
+.swa-msg.in{align-self:flex-start;background:#fff;color:#111B21;border-top-left-radius:3px}
+.swa-msg.me{align-self:flex-end;background:#D9FDD3;color:#111B21;border-top-right-radius:3px}
+html[data-theme="dark"] .swa-msg.in,html[data-theme="black"] .swa-msg.in,html[data-theme="luxe"] .swa-msg.in{background:#202C33;color:#E9EDEF}
+html[data-theme="dark"] .swa-msg.me,html[data-theme="black"] .swa-msg.me,html[data-theme="luxe"] .swa-msg.me{background:#005C4B;color:#E9EDEF}
+.swa-meta{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:3px;font-size:10.5px;color:#667781}
+html[data-theme="dark"] .swa-msg.me .swa-meta,html[data-theme="black"] .swa-msg.me .swa-meta,html[data-theme="luxe"] .swa-msg.me .swa-meta{color:rgba(233,237,239,.72)}
+html[data-theme="dark"] .swa-msg.in .swa-meta,html[data-theme="black"] .swa-msg.in .swa-meta,html[data-theme="luxe"] .swa-msg.in .swa-meta{color:#8696A0}
+.swa-tk-s{color:#53BDEB;font-weight:800;font-size:12px;letter-spacing:-1px}
+.swa-tk-d{opacity:.75;font-size:11.5px}
+.swa-typ{align-self:flex-start;background:#fff;color:#16A34A;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:12px;border-top-left-radius:3px;box-shadow:0 1px 1.5px rgba(0,0,0,.08)}
+html[data-theme="dark"] .swa-typ,html[data-theme="black"] .swa-typ,html[data-theme="luxe"] .swa-typ{background:#202C33;color:#4ADE80}
+.swa-ft{background:#F0F2F5;padding:8px 9px;display:flex;align-items:center;gap:7px;flex:0 0 auto}
+html[data-theme="dark"] .swa-ft,html[data-theme="black"] .swa-ft,html[data-theme="luxe"] .swa-ft{background:#202C33}
+.swa-pill{flex:1;display:flex;align-items:center;gap:6px;background:#fff;border-radius:24px;padding:3px 10px;min-width:0}
+html[data-theme="dark"] .swa-pill,html[data-theme="black"] .swa-pill,html[data-theme="luxe"] .swa-pill{background:#2A3942}
+.swa-pill input{flex:1;min-width:0;border:0!important;background:transparent!important;padding:8px 3px!important;font-size:14px;color:#111B21;outline:none;box-shadow:none!important}
+html[data-theme="dark"] .swa-pill input,html[data-theme="black"] .swa-pill input,html[data-theme="luxe"] .swa-pill input{color:#E9EDEF}
+.swa-cam{background:transparent;border:0;font-size:19px;cursor:pointer;padding:4px;line-height:1;flex:0 0 auto}
+.swa-send{width:42px;height:42px;border-radius:50%;border:0;background:#00A884;color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;box-shadow:0 2px 6px rgba(0,168,132,.35)}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -8643,19 +8686,7 @@ async function openAdminNoticesHistory(){
   }catch(e){ openModal('<div class="modal-head"><h3>Admin Notices</h3><button class="modal-close" onclick="closeModal()">&times;</button></div><p class="muted">Could not load notices.</p>'); }
 }
 function reqStatusCls(s){ return String(s||'Pending').replace(/\s+/g,''); }
-function renderRequests(){
-  const v=view('requests');
-  if(!fbDb||!fbUid){ v.innerHTML='<div class="hx-card"><p>Log in to send and track requests.</p></div>'; return; }
-  v.innerHTML=`
-    <div class="hx-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-      <div><div class="hx-h" style="margin:0 0 2px">Your Requests</div><div class="muted">Request a feature, report an issue, or chat with admin. Status updates live.</div></div>
-      <button type="button" class="btn sm" onclick="openNewRequestModal()">+ New</button>
-    </div>
-    <div id="reqListBox"><div class="hx-card muted">Loading requests…</div></div>`;
-  startReqListener();
-  drawRequestsList();
-}
-let _nrImgData='', _rqReplyImgs={};
+let _nrImgData='', _rqReplyImgs={}, _stuReqOpen=null, _stuTypLast=0, _stuTypClr=null;
 function openImgZoom(src){
   const ov=document.createElement('div'); ov.className='rq-lb';
   ov.innerHTML=`<img src="${src}" alt="Attachment"><button type="button">Close</button>`;
@@ -8679,8 +8710,7 @@ function compressReqImg(file){
         const testWebp=c.toDataURL('image/webp',0.55);
         const mime=testWebp.startsWith('data:image/webp')?'image/webp':'image/jpeg';
         let out=mime==='image/webp'?testWebp:c.toDataURL('image/jpeg',0.58);
-        const quals=[0.46,0.36,0.28];
-        for(const q of quals){ if(out.length<=74000) break; out=c.toDataURL(mime,q); }
+        for(const q of [0.46,0.36,0.28]){ if(out.length<=74000) break; out=c.toDataURL(mime,q); }
         if(out.length>78000){
           const c2=document.createElement('canvas'); c2.width=Math.round(w*0.72); c2.height=Math.round(h*0.72);
           const x2=c2.getContext('2d'); x2.fillStyle='#ffffff'; x2.fillRect(0,0,c2.width,c2.height); x2.drawImage(c,0,0,c2.width,c2.height);
@@ -8693,7 +8723,6 @@ function compressReqImg(file){
     reader.readAsDataURL(file);
   });
 }
-let _stuTypLast=0, _stuTypClr=null;
 function sendStuTyping(reqId){
   if(!fbDb||!fbUid) return;
   const now=Date.now();
@@ -8709,61 +8738,149 @@ function sendStuTyping(reqId){
     fbDb.collection('presence').doc(fbUid).set({typingReq:'',typingAt:0},{merge:true}).catch(()=>{});
   }
 }
+function swaDayLabel(ts){
+  const d=new Date(ts), t=new Date(), y=new Date(Date.now()-86400000);
+  if(d.toDateString()===t.toDateString()) return 'Today';
+  if(d.toDateString()===y.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'});
+}
+function renderRequests(){
+  const v=view('requests');
+  if(!fbDb||!fbUid){ v.innerHTML='<div class="hx-card"><p>Log in to send and track requests.</p></div>'; return; }
+  v.innerHTML='<div id="reqListBox"><div class="hx-card muted">Loading chats…</div></div>';
+  startReqListener();
+  drawRequestsList();
+}
 function drawRequestsList(){
   const box=$('#reqListBox'); if(!box) return;
-  const savedDrafts={}, actEl=document.activeElement, actId=actEl&&actEl.dataset&&actEl.dataset.rqi?actEl.dataset.rqi:null;
-  const actSel=actId?[actEl.selectionStart,actEl.selectionEnd]:null;
-  $all('[data-rqi]', box).forEach(i=>{ if(i.value) savedDrafts[i.dataset.rqi]=i.value; });
-  if(!_reqList.length){ box.innerHTML='<div class="hx-card" style="text-align:center;color:var(--ink-soft)">No requests yet. Tap <b>+ New</b> to ask for a feature or help.</div>'; return; }
-  box.innerHTML=_reqList.map(r=>{
-    const st=r.status||'Pending', pendImg=_rqReplyImgs[r.id]||'', th=r.thread||[];
-    const lastStuIdx=th.reduce((acc,m,i)=>m.from==='student'?i:acc,-1);
-    const admTyp=r.aTyping&&Date.now()-(+r.aTyping)<6500;
-    return `<div class="rq-card" data-rq="${r.id}">
-      <div class="rq-top"><div><b>${esc(r.title||'Request')}</b><div class="muted">${esc(r.category||'General')} · Updated ${new Date(r.updated||r.created||Date.now()).toLocaleString()}</div></div><span class="rq-st ${reqStatusCls(st)}">${esc(st)}</span></div>
-      <div>${th.map((m,mi)=>{const isMe=m.from==='student';const tk=isMe&&mi===lastStuIdx?(r.aRead?' · <b style="color:var(--accent-ink)">✓✓ Seen</b>':' · ✓ Sent'):'';return `<div class="rq-msg ${isMe?'me':''}">${m.text?`<div>${esc(m.text)}</div>`:''}${m.img&&String(m.img).startsWith('data:image/')?`<img class="rq-img" src="${m.img}" alt="Attachment" data-zoom="1">`:''}<small>${isMe?'You':'Admin'} · ${new Date(m.t).toLocaleString()}${tk}</small></div>`}).join('')}${admTyp?'<div class="rq-msg" style="color:var(--green,#16A34A);font-weight:700;font-size:12.5px">Admin is typing…</div>':''}</div>
-      ${pendImg?`<div class="rq-att-prev"><img src="${pendImg}" alt="Preview"><span class="muted" style="flex:1;font-size:12px">Image ready (~${Math.round(pendImg.length*0.75/1024)} KB)</span><button type="button" class="btn secondary sm" data-rqrm="${r.id}">Remove</button></div>`:''}
-      <div style="display:flex;gap:6px;margin-top:10px;align-items:center">
-        <input type="file" accept="image/*" hidden data-rqf="${r.id}">
-        <button type="button" class="btn secondary sm" data-rqcam="${r.id}" title="Attach compressed screenshot" style="padding:9px 10px;flex:0 0 auto">📷</button>
-        <input data-rqi="${r.id}" placeholder="Write a follow-up message…" style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper-2);color:var(--ink)">
-        <button type="button" class="btn sm" data-rqs="${r.id}">Send</button>
+  const cur=_stuReqOpen?_reqList.find(x=>x.id===_stuReqOpen):null;
+  if(_stuReqOpen&&!cur) _stuReqOpen=null;
+
+  // If WhatsApp chat is already open, live-patch ONLY the chat body & subtitle without disturbing input focus!
+  const existingBd=cur?box.querySelector('#swaBd'):null;
+  if(cur && existingBd && existingBd.dataset.rid===cur.id){
+    if(!cur.sRead) fbDb.collection('requests').doc(cur.id).update({sRead:true}).catch(()=>{});
+    const th=cur.thread||[], lastStuIdx=th.reduce((a,m,i)=>m.from==='student'?i:a,-1);
+    const admTyp=cur.aTyping&&Date.now()-(+cur.aTyping)<6500;
+    let lastDay='', out='';
+    th.forEach((m,mi)=>{
+      const dl=swaDayLabel(m.t||Date.now());
+      if(dl!==lastDay){ lastDay=dl; out+=`<div class="swa-day">${esc(dl)}</div>`; }
+      const isMe=m.from==='student';
+      const tm=new Date(m.t||Date.now()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+      const tk=isMe?(mi===lastStuIdx?(cur.aRead?'<span class="swa-tk-s">✓✓</span>':'<span class="swa-tk-d">✓</span>'):'<span class="swa-tk-s">✓✓</span>'):'';
+      out+=`<div class="swa-msg ${isMe?'me':'in'}">${m.text?`<div>${esc(m.text)}</div>`:''}${m.img&&String(m.img).startsWith('data:image/')?`<img class="rq-img" src="${m.img}" alt="Attachment" data-zoom="1">`:''}<div class="swa-meta"><span>${tm}</span>${tk}</div></div>`;
+    });
+    if(admTyp) out+='<div class="swa-typ">typing…</div>';
+    const nearBot=(existingBd.scrollHeight-existingBd.scrollTop-existingBd.clientHeight)<95;
+    const prevCnt=existingBd.querySelectorAll('.swa-msg').length;
+    existingBd.innerHTML=out;
+    $all('[data-zoom]', existingBd).forEach(im=>im.addEventListener('click', ()=>openImgZoom(im.src)));
+    if(nearBot||existingBd.querySelectorAll('.swa-msg').length>prevCnt) existingBd.scrollTop=existingBd.scrollHeight;
+    const sub=box.querySelector('#swaSub');
+    if(sub) sub.innerHTML=admTyp?'<span class="on">typing…</span>':esc((cur.category||'Support')+' · '+(cur.status||'Pending'));
+    const stP=box.querySelector('#swaSt');
+    if(stP){ stP.className='rq-st '+reqStatusCls(cur.status||'Pending'); stP.textContent=cur.status||'Pending'; }
+    return;
+  }
+
+  // Full WhatsApp Chat screen when a request is opened
+  if(cur){
+    if(!cur.sRead) fbDb.collection('requests').doc(cur.id).update({sRead:true}).catch(()=>{});
+    const st=cur.status||'Pending', th=cur.thread||[], lastStuIdx=th.reduce((a,m,i)=>m.from==='student'?i:a,-1);
+    const admTyp=cur.aTyping&&Date.now()-(+cur.aTyping)<6500, pendImg=_rqReplyImgs[cur.id]||'';
+    let lastDay='', msgsHtml='';
+    th.forEach((m,mi)=>{
+      const dl=swaDayLabel(m.t||Date.now());
+      if(dl!==lastDay){ lastDay=dl; msgsHtml+=`<div class="swa-day">${esc(dl)}</div>`; }
+      const isMe=m.from==='student';
+      const tm=new Date(m.t||Date.now()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+      const tk=isMe?(mi===lastStuIdx?(cur.aRead?'<span class="swa-tk-s">✓✓</span>':'<span class="swa-tk-d">✓</span>'):'<span class="swa-tk-s">✓✓</span>'):'';
+      msgsHtml+=`<div class="swa-msg ${isMe?'me':'in'}">${m.text?`<div>${esc(m.text)}</div>`:''}${m.img&&String(m.img).startsWith('data:image/')?`<img class="rq-img" src="${m.img}" alt="Attachment" data-zoom="1">`:''}<div class="swa-meta"><span>${tm}</span>${tk}</div></div>`;
+    });
+    if(admTyp) msgsHtml+='<div class="swa-typ">typing…</div>';
+
+    box.innerHTML=`<div class="swa-chat">
+      <div class="swa-hd">
+        <button type="button" class="swa-back" id="swaBack">←</button>
+        <div class="swa-hd-av">A</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(cur.title||'Admin Support')}</div>
+          <div class="swa-sub" id="swaSub">${admTyp?'<span class="on">typing…</span>':esc((cur.category||'Support')+' · '+st)}</div>
+        </div>
+        <span id="swaSt" class="rq-st ${reqStatusCls(st)}" style="flex:0 0 auto">${esc(st)}</span>
+      </div>
+      <div class="swa-bd" id="swaBd" data-rid="${cur.id}">${msgsHtml}</div>
+      <div id="swaPrev">${pendImg?`<div class="rq-att-prev" style="margin:0;border-radius:0;border-left:0;border-right:0"><img src="${pendImg}" alt="Preview"><span class="muted" style="flex:1;font-size:12px">Image ready (~${Math.round(pendImg.length*0.75/1024)} KB)</span><button type="button" class="btn secondary sm" id="swaRmImg">Remove</button></div>`:''}</div>
+      <div class="swa-ft">
+        <input type="file" accept="image/*" hidden id="swaFile">
+        <div class="swa-pill">
+          <button type="button" class="swa-cam" id="swaCam" title="Attach image">📷</button>
+          <input id="swaInp" placeholder="Message Admin…">
+        </div>
+        <button type="button" class="swa-send" id="swaSend" title="Send">➤</button>
       </div>
     </div>`;
-  }).join('');
-  $all('[data-zoom]', box).forEach(im=>im.addEventListener('click', ()=>openImgZoom(im.src)));
-  $all('[data-rqcam]', box).forEach(b=>b.addEventListener('click', ()=>{ const f=box.querySelector(`[data-rqf="${b.dataset.rqcam}"]`); if(f) f.click(); }));
-  $all('[data-rqrm]', box).forEach(b=>b.addEventListener('click', ()=>{ delete _rqReplyImgs[b.dataset.rqrm]; drawRequestsList(); }));
-  $all('[data-rqf]', box).forEach(fi=>fi.addEventListener('change', async ()=>{
-    const file=fi.files&&fi.files[0]; if(!file) return;
-    try{
-      toast('Compressing image…');
-      _rqReplyImgs[fi.dataset.rqf]=await compressReqImg(file);
-      drawRequestsList();
-    }catch(e){ toast(e.message||'Could not attach image'); }
-  }));
-  $all('[data-rqi]', box).forEach(inp=>{
-    if(savedDrafts[inp.dataset.rqi]) inp.value=savedDrafts[inp.dataset.rqi];
-    inp.addEventListener('input', ()=>sendStuTyping(inp.value.trim()?inp.dataset.rqi:''));
-    inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ const btn=box.querySelector(`[data-rqs="${inp.dataset.rqi}"]`); if(btn) btn.click(); } });
-  });
-  if(actId){ const re=box.querySelector(`[data-rqi="${actId}"]`); if(re){ re.focus(); try{ if(actSel) re.setSelectionRange(actSel[0],actSel[1]); }catch(e){} } }
-  $all('[data-rqs]', box).forEach(b=>b.addEventListener('click', async ()=>{
-    const id=b.dataset.rqs, inp=box.querySelector(`[data-rqi="${id}"]`), txt=(inp?.value||'').trim(), img=_rqReplyImgs[id]||'';
-    if(!txt&&!img) return;
-    if(inp) inp.value=''; sendStuTyping('');
-    delete _rqReplyImgs[id];
-    const item={from:'student',text:txt||(img?'📷 Screenshot attached':''),t:Date.now()};
-    if(img) item.img=img;
-    try{
-      await fbDb.collection('requests').doc(id).update({
-        thread:firebase.firestore.FieldValue.arrayUnion(item),
-        updated:Date.now(), aRead:false, sRead:true
-      });
-      notifyAdminPush('💬 Request Reply: '+(DATA.settings.studentName||'Student'),txt||'📷 Sent a screenshot');
-    }catch(e){ console.error(e); toast('Could not send message'); }
-  }));
-  _reqList.filter(r=>!r.sRead).forEach(r=>fbDb.collection('requests').doc(r.id).update({sRead:true}).catch(()=>{}));
+
+    const bd=$('#swaBd'); if(bd){ bd.scrollTop=bd.scrollHeight; $all('[data-zoom]', bd).forEach(im=>im.addEventListener('click', ()=>openImgZoom(im.src))); }
+    $('#swaBack').onclick=()=>{ sendStuTyping(''); _stuReqOpen=null; drawRequestsList(); };
+    if($('#swaRmImg')) $('#swaRmImg').onclick=()=>{ delete _rqReplyImgs[cur.id]; $('#swaPrev').innerHTML=''; };
+    $('#swaCam').onclick=()=>$('#swaFile').click();
+    $('#swaFile').onchange=async e=>{
+      const file=e.target.files&&e.target.files[0]; if(!file) return;
+      try{
+        toast('Compressing image…');
+        const out=await compressReqImg(file);
+        _rqReplyImgs[cur.id]=out;
+        $('#swaPrev').innerHTML=`<div class="rq-att-prev" style="margin:0;border-radius:0;border-left:0;border-right:0"><img src="${out}" alt="Preview"><span class="muted" style="flex:1;font-size:12px">Image ready (~${Math.round(out.length*0.75/1024)} KB)</span><button type="button" class="btn secondary sm" id="swaRmImg">Remove</button></div>`;
+        $('#swaRmImg').onclick=()=>{ delete _rqReplyImgs[cur.id]; $('#swaPrev').innerHTML=''; $('#swaFile').value=''; };
+      }catch(err){ toast(err.message||'Could not attach image'); }
+    };
+    const inp=$('#swaInp');
+    inp.oninput=()=>sendStuTyping(inp.value.trim()?cur.id:'');
+    const doSend=async()=>{
+      const txt=(inp.value||'').trim(), img=_rqReplyImgs[cur.id]||'';
+      if(!txt&&!img) return;
+      inp.value=''; sendStuTyping('');
+      delete _rqReplyImgs[cur.id]; $('#swaPrev').innerHTML=''; $('#swaFile').value='';
+      const item={from:'student',text:txt||(img?'📷 Screenshot':''),t:Date.now()};
+      if(img) item.img=img;
+      try{
+        await fbDb.collection('requests').doc(cur.id).update({
+          thread:firebase.firestore.FieldValue.arrayUnion(item),
+          updated:Date.now(), aRead:false, sRead:true
+        });
+        notifyAdminPush('💬 Request Reply: '+(DATA.settings.studentName||'Student'),txt||'📷 Sent a screenshot');
+      }catch(e){ console.error(e); toast('Could not send message'); }
+    };
+    $('#swaSend').onclick=doSend;
+    inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); doSend(); } };
+    return;
+  }
+
+  // WhatsApp Chats List Screen
+  const headHtml=`<div class="hx-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
+    <div><div class="hx-h" style="margin:0 0 2px">Support Chats</div><div class="muted">Tap any request to chat live with Admin.</div></div>
+    <button type="button" class="btn sm" onclick="openNewRequestModal()">+ New</button>
+  </div>`;
+  if(!_reqList.length){
+    box.innerHTML=headHtml+'<div class="hx-card" style="text-align:center;color:var(--ink-soft)">No requests yet. Tap <b>+ New</b> to ask for a feature, report a bug, or chat with Admin.</div>';
+    return;
+  }
+  box.innerHTML=headHtml+`<div class="swa-list">${_reqList.map(r=>{
+    const st=r.status||'Pending', th=r.thread||[], last=th[th.length-1];
+    const tm=new Date(r.updated||r.created||Date.now()).toLocaleDateString([],{day:'numeric',month:'short'});
+    const pre=last?(last.from==='student'?'You: ':'Admin: ')+(last.img?'📷 ':'')+esc(last.text||''):'No messages';
+    return `<div class="swa-row" data-rqopen="${r.id}">
+      <div class="swa-av">${esc((r.category||'R').charAt(0).toUpperCase())}</div>
+      <div class="swa-b">
+        <div class="swa-top"><span class="swa-t">${!r.sRead?'<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#00A884;margin-right:6px"></span>':''}${esc(r.title||'Request')}</span><span class="swa-tm">${tm}</span></div>
+        <div class="swa-pre">${pre}</div>
+      </div>
+      <span class="rq-st ${reqStatusCls(st)}" style="flex:0 0 auto">${esc(st)}</span>
+    </div>`;
+  }).join('')}</div>`;
+  $all('[data-rqopen]', box).forEach(row=>row.addEventListener('click', ()=>{ _stuReqOpen=row.dataset.rqopen; drawRequestsList(); }));
 }
 function openNewRequestModal(){
   _nrImgData='';
