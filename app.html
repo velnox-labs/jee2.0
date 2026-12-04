@@ -3686,7 +3686,7 @@ const NAV_ITEMS = [
   {id:'analytics', label:'Progress', icon:'analytics'},
   {id:'profile', label:'Profile', icon:'user'},
   {id:'requests', label:'Requests', icon:'add_task'},
-  {id:'referrals', label:'Referrals', icon:'users'},
+  {id:'referrals', label:'My Earnings', icon:'users'},
   {id:'reviews', label:'Reviews', icon:'star'},
   {id:'settings', label:'Settings', icon:'settings'},
   {id:'more', label:'More', icon:'more'},
@@ -3821,7 +3821,7 @@ function switchView(viewId, fromBack){
   const target = $('#view-'+viewId);
   if(target) target.classList.add('active');
   const item = NAV_ITEMS.find(n=>n.id===viewId);
-  $('#viewTitle').innerHTML = viewId==='home' ? homeTitle() : esc(item ? item.label : (viewId==='timer'?'Study Timer':viewId==='profile'?'Profile':viewId==='analytics'?'Analytics':viewId==='deadlines'?'Deadlines':viewId==='notifications'?'Notifications':viewId==='requests'?'Requests':viewId==='referrals'?'Referrals':viewId==='reviews'?'Reviews':'JEE Tracker'));
+  $('#viewTitle').innerHTML = viewId==='home' ? homeTitle() : esc(item ? item.label : (viewId==='timer'?'Study Timer':viewId==='profile'?'Profile':viewId==='analytics'?'Analytics':viewId==='deadlines'?'Deadlines':viewId==='notifications'?'Notifications':viewId==='requests'?'Requests':viewId==='referrals'?'My Earnings':viewId==='reviews'?'Reviews':'JEE Tracker'));
   $all('.nav-item').forEach(b=>b.classList.toggle('active', b.dataset.view===viewId));
   $all('.bn-item').forEach(b=>b.classList.toggle('active', b.dataset.view===viewId));
   updateFab();
@@ -8014,7 +8014,7 @@ function renderMore(){
     ['Compete & friends', [
       ['board','Leaderboard','See your weekly rank',ICONS.analytics],
       ['group','Study Group','Private leaderboard with friends',ICONS.users],
-      ['referrals','Referrals','Top 3 badges & ₹100 gift card',ICONS.star],
+      ['referrals','My Earnings','Private referrals · Max 30 friends',ICONS.star],
       ['invite','Invite Friends','Share the app on WhatsApp',ICO.share],
       ['share','Share Progress',"Send today's summary",ICO.share],
     ]],
@@ -8693,14 +8693,35 @@ function compressReqImg(file){
     reader.readAsDataURL(file);
   });
 }
+let _stuTypLast=0, _stuTypClr=null;
+function sendStuTyping(reqId){
+  if(!fbDb||!fbUid) return;
+  const now=Date.now();
+  if(reqId && now-_stuTypLast>2000){
+    _stuTypLast=now;
+    fbDb.collection('presence').doc(fbUid).set({typingReq:reqId,typingAt:now},{merge:true}).catch(()=>{});
+  }
+  clearTimeout(_stuTypClr);
+  if(reqId){
+    _stuTypClr=setTimeout(()=>{ _stuTypLast=0; fbDb.collection('presence').doc(fbUid).set({typingReq:'',typingAt:0},{merge:true}).catch(()=>{}); }, 4200);
+  }else{
+    _stuTypLast=0;
+    fbDb.collection('presence').doc(fbUid).set({typingReq:'',typingAt:0},{merge:true}).catch(()=>{});
+  }
+}
 function drawRequestsList(){
   const box=$('#reqListBox'); if(!box) return;
+  const savedDrafts={}, actEl=document.activeElement, actId=actEl&&actEl.dataset&&actEl.dataset.rqi?actEl.dataset.rqi:null;
+  const actSel=actId?[actEl.selectionStart,actEl.selectionEnd]:null;
+  $all('[data-rqi]', box).forEach(i=>{ if(i.value) savedDrafts[i.dataset.rqi]=i.value; });
   if(!_reqList.length){ box.innerHTML='<div class="hx-card" style="text-align:center;color:var(--ink-soft)">No requests yet. Tap <b>+ New</b> to ask for a feature or help.</div>'; return; }
   box.innerHTML=_reqList.map(r=>{
-    const st=r.status||'Pending', pendImg=_rqReplyImgs[r.id]||'';
+    const st=r.status||'Pending', pendImg=_rqReplyImgs[r.id]||'', th=r.thread||[];
+    const lastStuIdx=th.reduce((acc,m,i)=>m.from==='student'?i:acc,-1);
+    const admTyp=r.aTyping&&Date.now()-(+r.aTyping)<6500;
     return `<div class="rq-card" data-rq="${r.id}">
       <div class="rq-top"><div><b>${esc(r.title||'Request')}</b><div class="muted">${esc(r.category||'General')} · Updated ${new Date(r.updated||r.created||Date.now()).toLocaleString()}</div></div><span class="rq-st ${reqStatusCls(st)}">${esc(st)}</span></div>
-      <div>${(r.thread||[]).map(m=>`<div class="rq-msg ${m.from==='student'?'me':''}">${m.text?`<div>${esc(m.text)}</div>`:''}${m.img&&String(m.img).startsWith('data:image/')?`<img class="rq-img" src="${m.img}" alt="Attachment" data-zoom="1">`:''}<small>${m.from==='admin'?'Admin':'You'} · ${new Date(m.t).toLocaleString()}</small></div>`).join('')}</div>
+      <div>${th.map((m,mi)=>{const isMe=m.from==='student';const tk=isMe&&mi===lastStuIdx?(r.aRead?' · <b style="color:var(--accent-ink)">✓✓ Seen</b>':' · ✓ Sent'):'';return `<div class="rq-msg ${isMe?'me':''}">${m.text?`<div>${esc(m.text)}</div>`:''}${m.img&&String(m.img).startsWith('data:image/')?`<img class="rq-img" src="${m.img}" alt="Attachment" data-zoom="1">`:''}<small>${isMe?'You':'Admin'} · ${new Date(m.t).toLocaleString()}${tk}</small></div>`}).join('')}${admTyp?'<div class="rq-msg" style="color:var(--green,#16A34A);font-weight:700;font-size:12.5px">Admin is typing…</div>':''}</div>
       ${pendImg?`<div class="rq-att-prev"><img src="${pendImg}" alt="Preview"><span class="muted" style="flex:1;font-size:12px">Image ready (~${Math.round(pendImg.length*0.75/1024)} KB)</span><button type="button" class="btn secondary sm" data-rqrm="${r.id}">Remove</button></div>`:''}
       <div style="display:flex;gap:6px;margin-top:10px;align-items:center">
         <input type="file" accept="image/*" hidden data-rqf="${r.id}">
@@ -8721,11 +8742,16 @@ function drawRequestsList(){
       drawRequestsList();
     }catch(e){ toast(e.message||'Could not attach image'); }
   }));
-  $all('[data-rqi]', box).forEach(inp=>inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ const btn=box.querySelector(`[data-rqs="${inp.dataset.rqi}"]`); if(btn) btn.click(); } }));
+  $all('[data-rqi]', box).forEach(inp=>{
+    if(savedDrafts[inp.dataset.rqi]) inp.value=savedDrafts[inp.dataset.rqi];
+    inp.addEventListener('input', ()=>sendStuTyping(inp.value.trim()?inp.dataset.rqi:''));
+    inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ const btn=box.querySelector(`[data-rqs="${inp.dataset.rqi}"]`); if(btn) btn.click(); } });
+  });
+  if(actId){ const re=box.querySelector(`[data-rqi="${actId}"]`); if(re){ re.focus(); try{ if(actSel) re.setSelectionRange(actSel[0],actSel[1]); }catch(e){} } }
   $all('[data-rqs]', box).forEach(b=>b.addEventListener('click', async ()=>{
     const id=b.dataset.rqs, inp=box.querySelector(`[data-rqi="${id}"]`), txt=(inp?.value||'').trim(), img=_rqReplyImgs[id]||'';
     if(!txt&&!img) return;
-    if(inp) inp.value='';
+    if(inp) inp.value=''; sendStuTyping('');
     delete _rqReplyImgs[id];
     const item={from:'student',text:txt||(img?'📷 Screenshot attached':''),t:Date.now()};
     if(img) item.img=img;
@@ -9261,16 +9287,9 @@ function openRefBadgePopup(uid){
   `);
 }
 function startRefBoardListener(){
-  if(_refBoardUnsub||!fbDb||!fbUid) return;
-  _refBoardUnsub = fbDb.collection('referralBoard').onSnapshot(sn=>{
-    const rows = sn.docs.map(d=>({id:d.id,...d.data()})).filter(x=>(+x.approvedCount||0)>=1);
-    rows.sort((a,b)=>(+b.approvedCount||0)-(+a.approvedCount||0) || (Number(a.updatedAt)||0)-(Number(b.updatedAt)||0));
-    _refBoard = rows;
-    _refTopMap = {};
-    rows.slice(0,3).forEach((r,idx)=>{ _refTopMap[r.id] = {rank:idx+1, name:r.name||'Student', approvedCount:+r.approvedCount||0, top1Since:r.top1Since||null, giftCardClaimed:!!r.giftCardClaimed}; });
-    updateAvatarBtn();
-    if(CURRENT_VIEW==='referrals') renderReferrals();
-  }, ()=>{});
+  // Public Referralboard removed — private My Earnings dashboard only
+  _refBoard = [];
+  _refTopMap = {};
 }
 async function claimPendingReferral(){
   if(!fbDb||!fbUid||!DATA||!DATA.settings) return;
@@ -9329,10 +9348,10 @@ function refListHtml(rows, open, key){
   if(rows.length<=5) return rows.join('');
   return rows.slice(0,5).join('')+`<details class="ref-more" data-k="${key}"${open[key]?' open':''}><summary>View all (${rows.length})</summary>${rows.slice(5).join('')}</details>`;
 }
+const REF_MAX_FRIENDS = 30;
 async function renderReferrals(){
   const v = view('referrals');
-  if(!fbDb||!fbUid){ v.innerHTML='<div class="ref-surface ref-empty"><b>Sign in to continue</b><span>Sign in to access your referral link and the Referralboard.</span></div>'; return; }
-  startRefBoardListener();
+  if(!fbDb||!fbUid){ v.innerHTML='<div class="ref-surface ref-empty"><b>Sign in to continue</b><span>Sign in to access your private My Earnings &amp; referral dashboard.</span></div>'; return; }
   const link = myRefLink();
   avAsk();
 
@@ -9340,17 +9359,13 @@ async function renderReferrals(){
     const sn = await fbDb.collection('referrals').where('referrerUid','==',fbUid).get();
     _myRefs = sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   }catch(e){}
-  /* read the board after the await so a live update is never drawn stale */
-  const myRowIdx = _refBoard.findIndex(r=>r.id===fbUid);
-  const myRow = myRowIdx>=0 ? _refBoard[myRowIdx] : null;
-  const top1 = _refBoard[0] || null;
-  const top1Days = top1 ? refDaysHeld(top1.top1Since) : 0;
-  const claimed = !!(top1 && top1.giftCardClaimed);
-  const daysOn = claimed ? 14 : Math.min(14, top1Days);
-  const myApproved = _myRefs.filter(r=>r.status==='approved').length + (myRow ? Math.max(0, +myRow.manualBonus||0) : 0);
-  const myPending = _myRefs.filter(r=>r.status==='pending').length;
+
+  const myApproved = _myRefs.filter(r=>r.status==='approved').length;
+  const myPending = _myRefs.filter(r=>(r.status||'pending')==='pending').length;
   const myRejected = _myRefs.filter(r=>r.status==='rejected').length;
-  const goal = refGoal(myRowIdx, myApproved);
+  const remaining = Math.max(0, REF_MAX_FRIENDS - myApproved);
+  const limitHit = myApproved >= REF_MAX_FRIENDS;
+  const pctLim = Math.min(100, Math.round((myApproved / REF_MAX_FRIENDS) * 100));
   const open = {};
   v.querySelectorAll('details.ref-more[open]').forEach(d=>{ open[d.dataset.k]=true; });
 
@@ -9360,57 +9375,41 @@ async function renderReferrals(){
 
   v.innerHTML = `<div class="ref-page">
     <div class="ref-hero-pro">
-      <div class="ref-kicker">Referral Program</div>
-      <h2>Invite aspirants.<br>Earn a ₹100 Gift Card.</h2>
-      <p>Hold Rank #1 for 14 consecutive days to qualify for an Amazon or Flipkart Gift Card.</p>
+      <div class="ref-kicker">My Earnings · Private Dashboard</div>
+      <h2>Invite JEE aspirants.<br>Unlock real rewards.</h2>
+      <p>Your referrals are completely private. Invite up to <b>${REF_MAX_FRIENDS} friends</b> — each referral unlocks after your friend tracks study for <b>3–5 active days</b>.</p>
       <div class="ref-stats"${myRejected>0?' style="grid-template-columns:repeat(4,minmax(0,1fr))"':''}>
         <div class="ref-stat"><b>${myApproved}</b><span>Approved</span></div>
         <div class="ref-stat"><b>${myPending}</b><span>Pending</span></div>
         ${myRejected>0?`<div class="ref-stat"><b>${myRejected}</b><span>Rejected</span></div>`:''}
-        <div class="ref-stat"><b>${myRowIdx>=0&&myApproved>0?'#'+(myRowIdx+1):'—'}</b><span>Your rank</span></div>
+        <div class="ref-stat"><b>${remaining}</b><span>Slots left</span></div>
       </div>
       <div class="ref-goal">
-        <div class="ref-goal-t">${goal.text}</div>
-        <div class="ref-goal-bar"><i style="width:${goal.pct}%"></i></div>
+        <div class="ref-goal-t">${limitHit ? `Maximum limit reached (<b>${REF_MAX_FRIENDS}/${REF_MAX_FRIENDS}</b> approved referrals).` : `<b>${myApproved} of ${REF_MAX_FRIENDS}</b> referral slots used · ${remaining} remaining`}</div>
+        <div class="ref-goal-bar"><i style="width:${pctLim}%"></i></div>
       </div>
     </div>
 
     <div>
-      <div class="ref-lbl"><span>Your invite link</span><small>Counted after admin verification</small></div>
+      <div class="ref-lbl"><span>Your invite link</span><small>${limitHit ? 'Max 30 referrals reached' : 'Max 30 friends · 3–5 study days required'}</small></div>
       <div class="ref-surface ref-pad">
-        <div class="ref-link-row"><code id="myRefCodeTxt">${esc(link)}</code><button class="ref-copy" id="copyRefBtn" type="button">${REF_COPY_SVG}<span>Copy</span></button></div>
-        <a class="ref-wa" href="https://wa.me/?text=${waText}" target="_blank" rel="noopener">${REF_SHARE_SVG}<span>Share on WhatsApp</span></a>
-        <div class="ref-alt">
-          <a class="ref-ghost" href="${tgUrl}" target="_blank" rel="noopener">Telegram</a>
-          <button class="ref-ghost" id="nativeShareRef" type="button">More options</button>
-        </div>
+        ${limitHit
+          ? `<div class="ref-empty" style="padding:14px 8px"><b>Referral limit reached (30/30)</b><span>You have completed the maximum 30 approved referrals allowed per account.</span></div>`
+          : `<div class="ref-link-row"><code id="myRefCodeTxt">${esc(link)}</code><button class="ref-copy" id="copyRefBtn" type="button">${REF_COPY_SVG}<span>Copy</span></button></div>
+             <a class="ref-wa" href="https://wa.me/?text=${waText}" target="_blank" rel="noopener">${REF_SHARE_SVG}<span>Share on WhatsApp</span></a>
+             <div class="ref-alt">
+               <a class="ref-ghost" href="${tgUrl}" target="_blank" rel="noopener">Telegram</a>
+               <button class="ref-ghost" id="nativeShareRef" type="button">More options</button>
+             </div>`
+        }
       </div>
     </div>
 
     <div>
-      <div class="ref-lbl"><span>Referralboard</span><small>${_refBoard.length} ranked · min. 1 approved</small></div>
-      <div class="ref-surface">
-        <div class="ref-podium">${refPodiumHtml(1)}${refPodiumHtml(0)}${refPodiumHtml(2)}</div>
-        ${top1 ? `<div class="ref-qual">
-          <div class="ref-qual-top"><span><b>${top1.id===fbUid?'Your':esc(top1.name||'Student')+'’s'}</b> ₹100 qualification</span><span class="ref-dot-st ${top1Days>=14||claimed?'ok':'pd'}"><i></i>${claimed?'Awarded':top1Days>=14?'Qualified':`Day ${top1Days} of 14`}</span></div>
-          <div class="ref-days" aria-hidden="true">${Array.from({length:14},(_,i)=>`<i${i<daysOn?' class="on"':''}></i>`).join('')}</div>
-        </div>` : '<div class="ref-qual"><div class="ref-qual-top">No verified referrals yet. Be the first to take Rank #1.</div></div>'}
-        ${_refBoard.length>3 ? `<div style="border-top:1px solid var(--line)">${refListHtml(_refBoard.slice(3).map((r,i)=>refBoardRowHtml(r,i+3)), open, 'board')}</div>` : ''}
-      </div>
-    </div>
-
-    <div>
-      <div class="ref-lbl"><span>Your invited friends</span><small>${_myRefs.length} total</small></div>
+      <div class="ref-lbl"><span>Your invited friends</span><small>${_myRefs.length} total · only visible to you</small></div>
       <div class="ref-surface">
         ${_myRefs.length ? refListHtml(_myRefs.map(refFriendRowHtml), open, 'friends')
-        : '<div class="ref-empty"><b>No signups yet</b><span>Friends who join through your link will appear here with their verification status.</span></div>'}
-      </div>
-    </div>
-
-    <div>
-      <div class="ref-lbl"><span>Rewards</span><small>Top 3 referrers</small></div>
-      <div class="ref-surface">
-        ${[['Gold · Rank #1','Gold avatar badge, plus a ₹100 Gift Card after 14 consecutive days at #1.'],['Silver · Rank #2','Silver avatar badge on Leaderboard, Groups and Profile.'],['Bronze · Rank #3','Bronze avatar badge, visible across the app.']].map((t,i)=>`<div class="ref-tier"><span class="ref-av ref-r${i+1}">${i+1}${refCrestHtml(i+1)}</span><div><b>${t[0]}</b><small>${t[1]}</small></div></div>`).join('')}
+        : '<div class="ref-empty"><b>No invites yet</b><span>Friends who join with your link will appear here privately with their verification status.</span></div>'}
       </div>
     </div>
 
@@ -9418,23 +9417,26 @@ async function renderReferrals(){
       <div class="ref-lbl"><span>How it works</span></div>
       <div class="ref-surface">
         <ol class="ref-steps">
-          <li class="ref-step"><em>1</em><div><b>Share your link</b><span>Send your personal invite link to JEE friends on WhatsApp or Telegram.</span></div></li>
-          <li class="ref-step"><em>2</em><div><b>Friend creates an account</b><span>An admin reviews and approves the referral.</span></div></li>
-          <li class="ref-step"><em>3</em><div><b>Climb the Referralboard</b><span>Top 3 unlock badges. Hold #1 for 14 consecutive days to qualify for ₹100.</span></div></li>
+          <li class="ref-step"><em>1</em><div><b>Share your personal link</b><span>Invite genuine JEE aspirants on WhatsApp or Telegram (maximum ${REF_MAX_FRIENDS} approved friends per account).</span></div></li>
+          <li class="ref-step"><em>2</em><div><b>Friend studies for 3–5 days</b><span>Signups alone do not count — your friend must actively track study sessions for at least 3–5 days on JEE Tracker.</span></div></li>
+          <li class="ref-step"><em>3</em><div><b>Verified into My Earnings</b><span>Once admin confirms genuine study activity, the referral moves from Pending to Approved in your private dashboard.</span></div></li>
         </ol>
       </div>
     </div>
   </div>`;
 
-  $('#copyRefBtn').onclick = async()=>{
-    try{ await navigator.clipboard.writeText(link); toast('Referral link copied'); }
-    catch(e){ toast(link); }
+  const cpBtn = $('#copyRefBtn');
+  if(cpBtn) cpBtn.onclick = async ()=>{
+    try{ await navigator.clipboard.writeText(link); }
+    catch(e){ const ta=document.createElement('textarea'); ta.value=link; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(_){} ta.remove(); }
+    const sp = cpBtn.querySelector('span'); if(sp) sp.textContent='Copied';
+    toast('Invite link copied');
+    setTimeout(()=>{ if(sp) sp.textContent='Copy'; }, 1800);
   };
-  $('#nativeShareRef').onclick = async()=>{
-    try{
-      if(navigator.share) await navigator.share({title:'JEE Tracker', text:msg, url:link});
-      else { await navigator.clipboard.writeText(link); toast('Referral link copied'); }
-    }catch(e){}
+  const nsBtn = $('#nativeShareRef');
+  if(nsBtn) nsBtn.onclick = async ()=>{
+    if(navigator.share){ try{ await navigator.share({title:'Join JEE Tracker', text:msg, url:link}); return; }catch(e){} }
+    if(cpBtn) cpBtn.click();
   };
 }
 
