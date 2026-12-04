@@ -1762,6 +1762,14 @@ html[data-look="lux"] .btn:not(.secondary):not(.danger):not(.ghost),html[data-lo
 .sv-sub{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:10px 18px;font-size:13.5px;font-weight:700;cursor:pointer}
 .sv-sub:disabled{opacity:.6;cursor:default}
 html[data-theme="luxe"] .sv-opt.on,html[data-theme="luxe"] .sv-star.on,html[data-theme="luxe"] .sv-sub{color:#090806!important}
+
+.rq-img{display:block;max-width:210px;max-height:220px;width:auto;height:auto;border-radius:10px;margin-top:6px;border:1px solid var(--line);cursor:zoom-in;object-fit:contain;background:var(--paper-2)}
+.rq-att-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.rq-att-prev{display:flex;align-items:center;gap:8px;margin-top:8px;padding:7px 10px;border-radius:12px;background:var(--paper-2);border:1px solid var(--line)}
+.rq-att-prev img{width:46px;height:46px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.rq-lb{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px}
+.rq-lb img{max-width:95vw;max-height:82vh;border-radius:12px;object-fit:contain;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.rq-lb button{background:#fff;color:#0B1630;border:0;border-radius:999px;padding:8px 18px;font:700 13px inherit;cursor:pointer}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -8647,50 +8655,129 @@ function renderRequests(){
   startReqListener();
   drawRequestsList();
 }
+let _nrImgData='', _rqReplyImgs={};
+function openImgZoom(src){
+  const ov=document.createElement('div'); ov.className='rq-lb';
+  ov.innerHTML=`<img src="${src}" alt="Attachment"><button type="button">Close</button>`;
+  ov.onclick=e=>{ if(e.target===ov||e.target.tagName==='BUTTON') ov.remove(); };
+  document.body.appendChild(ov);
+}
+function compressReqImg(file){
+  return new Promise((resolve,reject)=>{
+    if(!file||!file.type||!file.type.startsWith('image/')){ reject(new Error('Select an image file')); return; }
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error('Could not read file'));
+    reader.onload=ev=>{
+      const img=new Image();
+      img.onerror=()=>reject(new Error('Invalid image'));
+      img.onload=()=>{
+        const MAX=720;
+        let w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+        if(w>MAX||h>MAX){ if(w>=h){ h=Math.round(h*(MAX/w)); w=MAX; } else { w=Math.round(w*(MAX/h)); h=MAX; } }
+        const c=document.createElement('canvas'); c.width=w; c.height=h;
+        const ctx=c.getContext('2d'); ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,w,h); ctx.drawImage(img,0,0,w,h);
+        const testWebp=c.toDataURL('image/webp',0.55);
+        const mime=testWebp.startsWith('data:image/webp')?'image/webp':'image/jpeg';
+        let out=mime==='image/webp'?testWebp:c.toDataURL('image/jpeg',0.58);
+        const quals=[0.46,0.36,0.28];
+        for(const q of quals){ if(out.length<=74000) break; out=c.toDataURL(mime,q); }
+        if(out.length>78000){
+          const c2=document.createElement('canvas'); c2.width=Math.round(w*0.72); c2.height=Math.round(h*0.72);
+          const x2=c2.getContext('2d'); x2.fillStyle='#ffffff'; x2.fillRect(0,0,c2.width,c2.height); x2.drawImage(c,0,0,c2.width,c2.height);
+          out=c2.toDataURL(mime,0.32);
+        }
+        resolve(out);
+      };
+      img.src=ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 function drawRequestsList(){
   const box=$('#reqListBox'); if(!box) return;
   if(!_reqList.length){ box.innerHTML='<div class="hx-card" style="text-align:center;color:var(--ink-soft)">No requests yet. Tap <b>+ New</b> to ask for a feature or help.</div>'; return; }
   box.innerHTML=_reqList.map(r=>{
-    const st=r.status||'Pending';
+    const st=r.status||'Pending', pendImg=_rqReplyImgs[r.id]||'';
     return `<div class="rq-card" data-rq="${r.id}">
       <div class="rq-top"><div><b>${esc(r.title||'Request')}</b><div class="muted">${esc(r.category||'General')} · Updated ${new Date(r.updated||r.created||Date.now()).toLocaleString()}</div></div><span class="rq-st ${reqStatusCls(st)}">${esc(st)}</span></div>
-      <div>${(r.thread||[]).map(m=>`<div class="rq-msg ${m.from==='student'?'me':''}">${esc(m.text)}<small>${m.from==='admin'?'Admin':'You'} · ${new Date(m.t).toLocaleString()}</small></div>`).join('')}</div>
-      <div style="display:flex;gap:8px;margin-top:10px"><input data-rqi="${r.id}" placeholder="Write a follow-up message…" style="flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper-2);color:var(--ink)"><button type="button" class="btn sm" data-rqs="${r.id}">Send</button></div>
+      <div>${(r.thread||[]).map(m=>`<div class="rq-msg ${m.from==='student'?'me':''}">${m.text?`<div>${esc(m.text)}</div>`:''}${m.img&&String(m.img).startsWith('data:image/')?`<img class="rq-img" src="${m.img}" alt="Attachment" data-zoom="1">`:''}<small>${m.from==='admin'?'Admin':'You'} · ${new Date(m.t).toLocaleString()}</small></div>`).join('')}</div>
+      ${pendImg?`<div class="rq-att-prev"><img src="${pendImg}" alt="Preview"><span class="muted" style="flex:1;font-size:12px">Image ready (~${Math.round(pendImg.length*0.75/1024)} KB)</span><button type="button" class="btn secondary sm" data-rqrm="${r.id}">Remove</button></div>`:''}
+      <div style="display:flex;gap:6px;margin-top:10px;align-items:center">
+        <input type="file" accept="image/*" hidden data-rqf="${r.id}">
+        <button type="button" class="btn secondary sm" data-rqcam="${r.id}" title="Attach compressed screenshot" style="padding:9px 10px;flex:0 0 auto">📷</button>
+        <input data-rqi="${r.id}" placeholder="Write a follow-up message…" style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper-2);color:var(--ink)">
+        <button type="button" class="btn sm" data-rqs="${r.id}">Send</button>
+      </div>
     </div>`;
   }).join('');
+  $all('[data-zoom]', box).forEach(im=>im.addEventListener('click', ()=>openImgZoom(im.src)));
+  $all('[data-rqcam]', box).forEach(b=>b.addEventListener('click', ()=>{ const f=box.querySelector(`[data-rqf="${b.dataset.rqcam}"]`); if(f) f.click(); }));
+  $all('[data-rqrm]', box).forEach(b=>b.addEventListener('click', ()=>{ delete _rqReplyImgs[b.dataset.rqrm]; drawRequestsList(); }));
+  $all('[data-rqf]', box).forEach(fi=>fi.addEventListener('change', async ()=>{
+    const file=fi.files&&fi.files[0]; if(!file) return;
+    try{
+      toast('Compressing image…');
+      _rqReplyImgs[fi.dataset.rqf]=await compressReqImg(file);
+      drawRequestsList();
+    }catch(e){ toast(e.message||'Could not attach image'); }
+  }));
   $all('[data-rqi]', box).forEach(inp=>inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ const btn=box.querySelector(`[data-rqs="${inp.dataset.rqi}"]`); if(btn) btn.click(); } }));
   $all('[data-rqs]', box).forEach(b=>b.addEventListener('click', async ()=>{
-    const id=b.dataset.rqs, inp=box.querySelector(`[data-rqi="${id}"]`), txt=(inp?.value||'').trim();
-    if(!txt) return;
-    inp.value='';
+    const id=b.dataset.rqs, inp=box.querySelector(`[data-rqi="${id}"]`), txt=(inp?.value||'').trim(), img=_rqReplyImgs[id]||'';
+    if(!txt&&!img) return;
+    if(inp) inp.value='';
+    delete _rqReplyImgs[id];
+    const item={from:'student',text:txt||(img?'📷 Screenshot attached':''),t:Date.now()};
+    if(img) item.img=img;
     try{
       await fbDb.collection('requests').doc(id).update({
-        thread:firebase.firestore.FieldValue.arrayUnion({from:'student',text:txt,t:Date.now()}),
+        thread:firebase.firestore.FieldValue.arrayUnion(item),
         updated:Date.now(), aRead:false, sRead:true
       });
-      notifyAdminPush('💬 Request Reply: '+(DATA.settings.studentName||'Student'),txt);
+      notifyAdminPush('💬 Request Reply: '+(DATA.settings.studentName||'Student'),txt||'📷 Sent a screenshot');
     }catch(e){ console.error(e); toast('Could not send message'); }
   }));
   _reqList.filter(r=>!r.sRead).forEach(r=>fbDb.collection('requests').doc(r.id).update({sRead:true}).catch(()=>{}));
 }
 function openNewRequestModal(){
+  _nrImgData='';
   openModal(`<div class="modal-head"><h3>New Request</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
     <div class="field"><label>Category</label><select id="nr-cat"><option>Feature Request</option><option>Bug Report</option><option>Account / Group Help</option><option>Other</option></select></div>
     <div class="field"><label>Title</label><input id="nr-title" maxlength="80" placeholder="Short summary of your request"></div>
     <div class="field"><label>Details</label><textarea id="nr-msg" rows="4" placeholder="Explain what you need…"></textarea></div>
+    <div class="field"><label>Screenshot / Image (optional · auto-compressed)</label>
+      <div class="rq-att-row"><input type="file" id="nr-file" accept="image/*" hidden><button type="button" class="btn secondary sm" id="nr-pick">📷 Attach Image</button><span class="muted" id="nr-kb" style="font-size:12px">Compressed under 55 KB</span></div>
+      <div id="nr-prev"></div>
+    </div>
     <div class="modal-actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button type="button" class="btn" onclick="submitNewRequest()">Submit</button></div>`);
+  const pk=$('#nr-pick'), fi=$('#nr-file'), pv=$('#nr-prev'), kb=$('#nr-kb');
+  if(pk&&fi) pk.onclick=()=>fi.click();
+  if(fi) fi.onchange=async ()=>{
+    const file=fi.files&&fi.files[0]; if(!file) return;
+    if(kb) kb.textContent='Compressing…';
+    try{
+      _nrImgData=await compressReqImg(file);
+      const sz=Math.round(_nrImgData.length*0.75/1024);
+      if(kb) kb.textContent=`Ready (~${sz} KB)`;
+      if(pv) pv.innerHTML=`<div class="rq-att-prev"><img src="${_nrImgData}" alt="Preview"><span class="muted" style="flex:1;font-size:12px">Compressed screenshot (~${sz} KB)</span><button type="button" class="btn secondary sm" id="nr-rm">Remove</button></div>`;
+      const rm=$('#nr-rm'); if(rm) rm.onclick=()=>{ _nrImgData=''; fi.value=''; pv.innerHTML=''; if(kb) kb.textContent='Compressed under 55 KB'; };
+    }catch(e){ _nrImgData=''; if(kb) kb.textContent='Failed'; toast(e.message||'Could not attach image'); }
+  };
 }
 async function submitNewRequest(){
   const cat=$('#nr-cat').value, title=($('#nr-title').value||'').trim(), msg=($('#nr-msg').value||'').trim();
-  if(!title||!msg){ toast('Enter title and details'); return; }
+  if(!title||(!msg&&!_nrImgData)){ toast('Enter title and details'); return; }
   try{
     const now=Date.now();
+    const firstMsg={from:'student',text:msg||'📷 Screenshot attached',t:now};
+    if(_nrImgData) firstMsg.img=_nrImgData;
     await fbDb.collection('requests').add({
       uid:fbUid, name:lbMyName(), category:cat, title, status:'Pending',
       created:now, updated:now, aRead:false, sRead:true,
-      thread:[{from:'student',text:msg,t:now}]
+      thread:[firstMsg]
     });
-    notifyAdminPush('📥 Student Request: '+lbMyName(),title); closeModal(); toast('Request submitted');
+    _nrImgData='';
+    notifyAdminPush('📥 Student Request: '+lbMyName(),title+(_nrImgData?' (📷)':'')); closeModal(); toast('Request submitted');
   }catch(e){ console.error(e); toast('Could not submit request'); }
 }
 
