@@ -1820,6 +1820,9 @@ html[data-theme="dark"] .swa-pill input,html[data-theme="black"] .swa-pill input
 .ses-tag.mock{background:var(--red-tint);color:var(--red);border-color:transparent}
 .ses-tag.prac{background:var(--green-tint);color:var(--green);border-color:transparent}
 .tm-lec-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 13px;margin:0 0 12px;font-size:12.5px}
+
+.ch-lec-pill{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(124,58,237,.14);color:#8B5CF6;border:1px solid rgba(124,58,237,.28);white-space:nowrap}
+.ch-lec-g{display:inline-block;margin-top:4px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:rgba(124,58,237,.16);color:#8B5CF6}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -5481,15 +5484,26 @@ function chapterProgressPct(c){ return Math.round(chapterProgress(c)*100); }
 function chapterExamTag(c){ const k=chapterExamKind(c); return k==='mainonly'?'<span class="ch-exam mainonly">JEE Main only</span>':k==='adv'?'<span class="ch-exam adv">JEE Adv only</span>':k==='del'?'<span class="ch-exam del">Deleted</span>':'<span class="ch-exam both">Main + Adv</span>'; }
 const CH_DOTS_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
 function chMoreBtn(c){ return `<button type="button" class="ch-more" aria-label="Edit ${esc(c.name)}" onclick="event.stopPropagation();openChapterMenu('${c.id}')">${CH_DOTS_SVG}</button>`; }
+function chapterLectureMins(c){
+  return Math.round((DATA.studySessions||[]).filter(s=>s.type==='Lecture'&&s.chapter===c.name&&(!s.subject||s.subject===c.subject)).reduce((a,s)=>a+(Number(s.minutes)||0),0));
+}
+function fmtLecMins(m){
+  if(!m||m<=0) return '';
+  if(m<60) return m+' min';
+  const h=Math.floor(m/60), r=m%60;
+  return r?`${h}h ${r}m`:`${h}h`;
+}
 function chapterRowHtml(c){
   const pctV = chapterProgressPct(c);
+  const lecM = chapterLectureMins(c);
+  const lecTxt = fmtLecMins(lecM);
   if(CHAPTER_VIEW==='list'){
     const st=c.status||'Not Started', stCls=st==='Revised'?'rev':st==='Completed'?'done':st==='Studying'?'on':'';
     const wt=c.weightage||'Medium';
     return `<div class="ch-tile-wrap ch-row ${stCls}" data-id="${c.id}" role="button" tabindex="0">
       <div class="chr-main">
         <div class="chr-top"><span class="chr-name">${esc(c.name)}</span>${c.important?`<span class="chr-star">${ICONS.star}</span>`:''}</div>
-        <div class="chr-meta">${chapterExamTag(c)}<span class="chr-st">${esc(st)}</span><span>·</span><span>${esc(wt)} weightage</span>${(st==='Completed'||st==='Revised')&&!c.pyqsDone?'<span class="chr-pyq">PYQ pending</span>':''}</div>
+        <div class="chr-meta">${chapterExamTag(c)}<span class="chr-st">${esc(st)}</span><span>·</span><span>${esc(wt)} weightage</span>${lecTxt?`<span class="ch-lec-pill">▶ ${lecTxt} lecture</span>`:''}${(st==='Completed'||st==='Revised')&&!c.pyqsDone?'<span class="chr-pyq">PYQ pending</span>':''}</div>
         ${c.completeByDate?`<div class="chr-meta" style="margin-top:3px">${deadlineChipHtml(c)}</div>`:''}
         <div class="pbar chr-bar"><div style="width:${pctV}%"></div></div>
       </div>
@@ -5508,7 +5522,7 @@ function chapterRowHtml(c){
   <div class="ch-tile-wrap" data-id="${c.id}">
     ${badge}
     <div class="ch-tile ${c.important?'gold':''} ${pctV===100?'full':''}" style="--p:${pctV}" role="button" tabindex="0">
-      <div class="ch-tile-in"><span>${esc(c.name)}</span></div>
+      <div class="ch-tile-in"><span>${esc(c.name)}</span>${lecTxt?`<small class="ch-lec-g">▶ ${lecTxt}</small>`:""}</div>
     </div>
     <div class="ch-pw"><div class="ch-pct ${isRev?'rev':isDone?'done':''}">${pctV}%${isRev?' · Revised':isDone?' · Completed':''}${(isDone||isRev)&&!c.pyqsDone?' · PYQ pending':''}</div>${chMoreBtn(c)}</div>
     <div style="text-align:center;margin-top:2px">${chapterExamTag(c)}</div>
