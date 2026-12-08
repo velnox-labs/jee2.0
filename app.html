@@ -544,7 +544,7 @@ body.nofab .fab-alert{bottom:28px;}}
 .ch-tile:active{transform:scale(.97);}
 .ch-tile.full{--ring:var(--green);}
 .ch-tile-in{width:100%; height:100%; border-radius:15px; background:var(--card); color:var(--ink);
-  display:flex; align-items:center; justify-content:center; text-align:center; padding:10px; overflow:hidden;}
+  display:flex; flex-direction:column; gap:3px; align-items:center; justify-content:center; text-align:center; padding:10px; overflow:hidden;}
 .ch-tile-in span{font-weight:700; font-size:14px; line-height:1.3; word-break:break-word;
   display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden;}
 .ch-tile.gold .ch-tile-in{background:linear-gradient(135deg,#FCE38A,#F2B705); color:#4A3500;}
@@ -5627,6 +5627,7 @@ function openChapterDetail(id){
 
     <div class="dl-sum">
       ${tile(ACC.fill, hoursToHM(chapterStudyOnlyMin(c)/60)+' / '+chapterTargetHours(c)+'h', 'Study time')}
+      ${tile('#7C3AED', fmtLecMins(chapterLectureMins(c)) || '0 min', 'Lecture time')}
       ${tile(ACC.a3, hoursToHM(chapterPracticeMin(c)/60), 'PYQ / practice')}
       ${tile('#64748B', hoursToHM((chapterStudyOnlyMin(c)+chapterPracticeMin(c))/60), 'Total time')}
       ${tile(ACC.a3, ps.avgSec==null?'—':formatSeconds(ps.avgSec), 'Avg / question')}
