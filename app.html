@@ -4405,7 +4405,7 @@ function syncInstallStatus(forceInstalled){
   const now = Date.now();
   const accEmail = (typeof googleEmail==='function' && googleEmail()) || (fbUser && fbUser.email ? (typeof isSyntheticEmail==='function' && isSyntheticEmail(fbUser.email) ? '@'+fbUser.email.split('@')[0] : fbUser.email) : '');
   const emailChanged = !!(accEmail && DATA.settings.accountEmail !== accEmail);
-  const changed = emailChanged || cur.installed!==installed || cur.mode!==mode || cur.device!==device || !cur.lastOpened || (now - Number(cur.lastOpened) > 6*3600*1000);
+  const changed = emailChanged || cur.installed!==installed || cur.mode!==mode || cur.device!==device || !cur.lastOpened || (now - Number(cur.lastOpened) > 10*60*1000);
   if(!changed) return;
   updateData(d=>{
     const prev = d.settings.appInstall || {};
@@ -5379,6 +5379,7 @@ function renderChapters(){
         <div class="dl-tile" style="background:#3DBE7E"><b>${stats.completed}</b><span>Completed</span></div>
         <div class="dl-tile" style="background:#C0302D"><b>${stats.weak}</b><span>Weak</span></div>
         <div class="dl-tile" style="background:var(--a3)"><b>${impPct}%</b><span>Important</span></div>
+        <div class="dl-tile" style="background:#7C3AED"><b>${hoursToHM(((DATA.studySessions||[]).filter(x=>x.type==='Lecture'&&x.subject===CHAPTER_SUBJECT).reduce((a,x)=>a+(Number(x.minutes)||0),0))/60)}</b><span>Lectures</span></div>
       </div>
     </div>
     <div class="ch-sr">
