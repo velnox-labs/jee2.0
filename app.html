@@ -9921,7 +9921,9 @@ function openClassroom3D(classId){
 
 function closeClassroom3D(){
   const ov = document.getElementById('classroomOverlay');
+  const fr = document.getElementById('classroomFrame');
   if(ov) ov.style.display = 'none';
+  if(fr){ fr.src = 'about:blank'; delete fr.dataset.loaded; }
   if(_clsUnsubDoc){ _clsUnsubDoc(); _clsUnsubDoc=null; }
   if(_clsUnsubMem){ _clsUnsubMem(); _clsUnsubMem=null; }
   if(_clsUnsubLb){ _clsUnsubLb(); _clsUnsubLb=null; }
