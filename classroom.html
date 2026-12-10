@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>JEE Tracker — 3D Classroom</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            background: #1a1f2c;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+            background: #1a1f2c;
+            touch-action: none;
+            cursor: grab;
+        }
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Loading Overlay */
+        #loading-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            background: #1a1f2c;
+            color: #e2e8f0;
+            transition: opacity 0.3s ease;
+        }
+        .spinner {
+            width: 38px;
+            height: 38px;
+            border: 3px solid rgba(255, 255, 255, 0.14);
+            border-top-color: #38bdf8;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        #loading-text {
+            font-size: 14px;
+            font-weight: 500;
+            color: #94a3b8;
+        }
+
+        /* Top-Left Minimal Glassmorphic Stack */
+        .top-left-ui {
+            position: fixed;
+            top: max(12px, env(safe-area-inset-top));
+            left: 12px;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 7px;
+            pointer-events: none;
+            max-width: calc(100vw - 110px);
+        }
+        .brand-badge {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 8px 14px 8px 12px;
+            border-radius: 9999px;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+            pointer-events: auto;
+        }
+        .live-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.85);
+            flex-shrink: 0;
+        }
+        .brand-title {
+            color: #f8fafc;
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: 0.2px;
+        }
+        .studying-chip {
+            padding: 2px 9px;
+            border-radius: 9999px;
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid rgba(34, 197, 94, 0.45);
+            color: #86efac;
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+        .class-switcher {
+            display: flex;
+            gap: 5px;
+            pointer-events: auto;
+            flex-wrap: wrap;
+        }
+        .cls-pill {
+            appearance: none;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: #cbd5e1;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 5px 11px;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .cls-pill.active {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            border-color: rgba(147, 197, 253, 0.6);
+            color: #fff;
+        }
+        .helper-pill {
+            padding: 5px 11px;
+            border-radius: 9999px;
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #cbd5e1;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        /* Top-Right Close Button */
+        .top-right-ui {
+            position: fixed;
+            top: max(12px, env(safe-area-inset-top));
+            right: 12px;
+            z-index: 25;
+            display: flex;
+            gap: 8px;
+        }
+        .close-btn {
+            appearance: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #f8fafc;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+        }
+        .close-btn:hover {
+            background: rgba(239, 68, 68, 0.85);
+        }
+
+        /* Student Seat Info Card */
+        #seat-card {
+            position: fixed;
+            bottom: 84px;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            z-index: 22;
+            min-width: 240px;
+            max-width: calc(100vw - 24px);
+            padding: 12px 15px;
+            border-radius: 16px;
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+            color: #f8fafc;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+        #seat-card.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            pointer-events: auto;
+        }
+        .sc-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+        .sc-name {
+            font-weight: 700;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .sc-you {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.25);
+            color: #fde68a;
+            border: 1px solid rgba(245, 158, 11, 0.5);
+        }
+        .sc-pos {
+            font-size: 11px;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+        .sc-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+        }
+        .sc-status.up {
+            background: rgba(34, 197, 94, 0.2);
+            color: #86efac;
+            border: 1px solid rgba(34, 197, 94, 0.4);
+        }
+        .sc-status.down {
+            background: rgba(148, 163, 184, 0.18);
+            color: #cbd5e1;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+        }
+        .sc-meta {
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+
+        /* Start Studying CTA */
+        #btn-start-study {
+            display: none;
+            position: fixed;
+            bottom: 84px;
+            right: 14px;
+            z-index: 21;
+            appearance: none;
+            border: 1px solid rgba(110, 231, 183, 0.55);
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 10px 15px;
+            border-radius: 9999px;
+            cursor: pointer;
+            box-shadow: 0 8px 22px rgba(16, 185, 129, 0.4);
+        }
+        #btn-start-study.visible {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Bottom-Center Floating Glassmorphic Pill Bar */
+        .control-pill {
+            position: fixed;
+            bottom: max(18px, env(safe-area-inset-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 9px;
+            border-radius: 9999px;
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+            max-width: calc(100vw - 16px);
+        }
+        .ctrl-btn {
+            appearance: none;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.08);
+            color: #f1f5f9;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 10px 15px;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .ctrl-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+            transform: translateY(-1px);
+        }
+        .ctrl-btn:active {
+            transform: translateY(0);
+        }
+        .ctrl-btn.nav-arrow {
+            padding: 10px 14px;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.12);
+        }
+        .ctrl-btn.primary {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            border-color: rgba(147, 197, 253, 0.5);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.42);
+        }
+        .ctrl-btn.active {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-color: rgba(110, 231, 183, 0.55);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.42);
+        }
+
+        /* Subtle Toast */
+        #toast {
+            position: fixed;
+            top: 60px;
+            right: 14px;
+            z-index: 30;
+            padding: 9px 14px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(10px);
+            color: #f8fafc;
+            font-size: 12.5px;
+            font-weight: 500;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transform: translateY(-8px);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            pointer-events: none;
+        }
+        #toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Fallback Error Box */
+        #error-box {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 50;
+            background: rgba(15, 23, 42, 0.95);
+            color: #f8fafc;
+            padding: 22px 28px;
+            border-radius: 16px;
+            border: 1px solid rgba(248, 113, 113, 0.5);
+            max-width: 90vw;
+            text-align: center;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 540px) {
+            .ctrl-btn {
+                font-size: 12px;
+                padding: 9px 12px;
+            }
+            .ctrl-btn.nav-arrow {
+                padding: 9px 12px;
+            }
+            .control-pill {
+                bottom: max(14px, env(safe-area-inset-bottom));
+                gap: 5px;
+                padding: 6px 7px;
+            }
+            .helper-pill {
+                display: none;
+            }
+            #btn-start-study {
+                bottom: 72px;
+                right: 12px;
+                font-size: 12px;
+                padding: 8px 13px;
+            }
+            #seat-card {
+                bottom: 74px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 3D Viewport -->
+    <div id="canvas-container"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+        <div id="loading-text">Loading 3D Classroom...</div>
+    </div>
+
+    <!-- Top-Left Brand Badge & Classroom Switcher -->
+    <div class="top-left-ui">
+        <div class="brand-badge">
+            <div class="live-dot"></div>
+            <div id="brand-title" class="brand-title">Classroom 1</div>
+            <div id="studying-chip" class="studying-chip">0/15 Studying</div>
+        </div>
+        <div id="class-switcher" class="class-switcher"></div>
+        <div class="helper-pill">Tap any student • Drag to look • ◀ ▶ to move</div>
+    </div>
+
+    <!-- Top-Right Close Button -->
+    <div class="top-right-ui">
+        <button id="btn-close" class="close-btn" type="button" aria-label="Close Classroom" title="Close Classroom">✕</button>
+    </div>
+
+    <!-- Seat Details Floating Card -->
+    <div id="seat-card">
+        <div class="sc-top">
+            <div id="sc-name" class="sc-name">Student</div>
+            <div id="sc-pos" class="sc-pos">Row 1 • Seat 1</div>
+        </div>
+        <div id="sc-status" class="sc-status down">😴 Head Down</div>
+        <div id="sc-meta" class="sc-meta"></div>
+    </div>
+
+    <!-- Quick Start Studying CTA (shown when user is not studying) -->
+    <button id="btn-start-study" type="button">▶ Start Timer &amp; Head Up</button>
+
+    <!-- Bottom-Center 4-Button Pill Bar (Set Face removed for users) -->
+    <div class="control-pill">
+        <button id="btn-prev" class="ctrl-btn nav-arrow" type="button" aria-label="Previous or Left View">◀</button>
+        <button id="btn-overview" class="ctrl-btn primary" type="button">Overview</button>
+        <button id="btn-autorotate" class="ctrl-btn" type="button">Auto Rotate</button>
+        <button id="btn-next" class="ctrl-btn nav-arrow" type="button" aria-label="Next or Right View">▶</button>
+    </div>
+
+    <!-- Subtle Status Toast -->
+    <div id="toast"></div>
+
+    <!-- Graceful Error Box -->
+    <div id="error-box"></div>
+
+    <script>
+        (function loadThreeAndStart() {
+            'use strict';
+
+            const CDN_URLS = [
+                'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+                'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+                'https://unpkg.com/three@0.128.0/build/three.min.js'
+            ];
+
+            function showError(msg) {
+                const loader = document.getElementById('loading-overlay');
+                if (loader) loader.style.display = 'none';
+                const box = document.getElementById('error-box');
+                if (box) {
+                    box.textContent = msg;
+                    box.style.display = 'block';
+                }
+            }
+
+            function tryLoadScript(index) {
+                if (window.THREE) {
+                    initClassroom();
+                    return;
+                }
+                if (index >= CDN_URLS.length) {
+                    showError('Unable to load 3D engine (Three.js). Please check your internet connection and reload.');
+                    return;
+                }
+                const script = document.createElement('script');
+                script.src = CDN_URLS[index];
+                script.async = true;
+                script.onload = function () {
+                    if (window.THREE) initClassroom();
+                    else tryLoadScript(index + 1);
+                };
+                script.onerror = function () { tryLoadScript(index + 1); };
+                document.head.appendChild(script);
+            }
+
+            if (document.readyState === 'loading') {
+                window.addEventListener('DOMContentLoaded', function () { tryLoadScript(0); });
+            } else {
+                tryLoadScript(0);
+            }
+
+            function initClassroom() {
+                try {
+                    const container = document.getElementById('canvas-container');
+                    const loaderOverlay = document.getElementById('loading-overlay');
+                    const brandTitle = document.getElementById('brand-title');
+                    const studyingChip = document.getElementById('studying-chip');
+                    const classSwitcher = document.getElementById('class-switcher');
+                    const seatCard = document.getElementById('seat-card');
+                    const scName = document.getElementById('sc-name');
+                    const scPos = document.getElementById('sc-pos');
+                    const scStatus = document.getElementById('sc-status');
+                    const scMeta = document.getElementById('sc-meta');
+                    const btnStartStudy = document.getElementById('btn-start-study');
+                    const btnClose = document.getElementById('btn-close');
+                    const toastEl = document.getElementById('toast');
+                    let toastTimer = null;
+
+                    function showToast(msg) {
+                        if (!toastEl) return;
+                        toastEl.textContent = msg;
+                        toastEl.classList.add('show');
+                        clearTimeout(toastTimer);
+                        toastTimer = setTimeout(function () {
+                            toastEl.classList.remove('show');
+                        }, 2400);
+                    }
+
+                    function postParent(payload) {
+                        try {
+                            if (window.parent && window.parent !== window) {
+                                window.parent.postMessage(payload, '*');
+                            }
+                        } catch (e) {}
+                    }
+
+                    btnClose.addEventListener('click', function () {
+                        if (window.parent && window.parent !== window) {
+                            postParent({ type: 'classroom_action', action: 'close' });
+                        } else {
+                            window.history.back();
+                        }
+                    });
+
+                    btnStartStudy.addEventListener('click', function () {
+                        postParent({ type: 'classroom_action', action: 'start_timer' });
+                    });
+
+                    // 1. Scene & Renderer
+                    const scene = new THREE.Scene();
+                    scene.background = new THREE.Color(0x1a1f2c);
+
+                    const renderer = new THREE.WebGLRenderer({
+                        antialias: true,
+                        powerPreference: 'high-performance'
+                    });
+                    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                    renderer.shadowMap.enabled = true;
+                    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                    renderer.outputEncoding = THREE.sRGBEncoding;
+                    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                    renderer.toneMappingExposure = 1.08;
+                    container.appendChild(renderer.domElement);
+
+                    // 2. Room Dimensions & Strict Interior Bounds (3x5 Layout)
+                    const ROOM = {
+                        width: 11.6,
+                        depth: 14.8,
+                        height: 4.8,
+                        zCenter: 0.2,
+                        xMin: -5.8, xMax: 5.8,
+                        zFront: -7.2, zBack: 7.6
+                    };
+
+                    const CAM_BOUNDS = {
+                        minX: -5.25, maxX: 5.25,
+                        minY: 0.95,  maxY: 4.25,
+                        minZ: -6.55, maxZ: 6.95
+                    };
+
+                    const TARGET_BOUNDS = {
+                        minX: -4.4, maxX: 4.4,
+                        minY: 0.5,  maxY: 3.2,
+                        minZ: -5.5, maxZ: 6.0
+                    };
+
+                    // 3. Camera Setup
+                    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 80);
+
+                    const OVERVIEW_PRESETS = [
+                        { label: 'Left Side View',  theta: Math.PI + 0.34, phi: 1.25,   radius: 6.9,   target: new THREE.Vector3(-1.6, 1.0, 1.0) },
+                        { label: 'Full Overview',   theta: Math.PI,        phi: 1.2614, radius: 7.716, target: new THREE.Vector3(0.0, 1.0, 1.0) },
+                        { label: 'Right Side View', theta: Math.PI - 0.34, phi: 1.25,   radius: 6.9,   target: new THREE.Vector3(1.6, 1.0, 1.0) }
+                    ];
+
+                    const camState = {
+                        theta: OVERVIEW_PRESETS[1].theta,
+                        phi: OVERVIEW_PRESETS[1].phi,
+                        radius: OVERVIEW_PRESETS[1].radius,
+                        targetTheta: OVERVIEW_PRESETS[1].theta,
+                        targetPhi: OVERVIEW_PRESETS[1].phi,
+                        targetRadius: OVERVIEW_PRESETS[1].radius,
+                        target: OVERVIEW_PRESETS[1].target.clone(),
+                        desiredTarget: OVERVIEW_PRESETS[1].target.clone(),
+                        autoRotate: false,
+                        autoPhase: 0,
+                        overviewIndex: 1,
+                        selectedSeatIndex: -1,
+                        dragMode: 'none',
+                        downX: 0, downY: 0, lastX: 0, lastY: 0,
+                        movedDist: 0, pinchDist: 0, lastMidX: 0, lastMidY: 0
+                    };
+
+                    const keysPressed = {};
+
+                    // 4. Lighting
+                    const hemiLight = new THREE.HemisphereLight(0xfffbeb, 0x334155, 0.74);
+                    hemiLight.position.set(0, ROOM.height, 0);
+                    scene.add(hemiLight);
+
+                    const sunLight = new THREE.DirectionalLight(0xfff7ed, 0.92);
+                    sunLight.position.set(-7.0, 6.8, 2.0);
+                    sunLight.castShadow = true;
+                    sunLight.shadow.mapSize.width = 1024;
+                    sunLight.shadow.mapSize.height = 1024;
+                    sunLight.shadow.camera.near = 1;
+                    sunLight.shadow.camera.far = 28;
+                    sunLight.shadow.camera.left = -9;
+                    sunLight.shadow.camera.right = 9;
+                    sunLight.shadow.camera.top = 9;
+                    sunLight.shadow.camera.bottom = -9;
+                    sunLight.shadow.bias = -0.0008;
+                    scene.add(sunLight);
+
+                    const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.42);
+                    fillLight.position.set(6.0, 4.4, -4.0);
+                    scene.add(fillLight);
+
+                    const clock = new THREE.Clock();
+                    const fans = [];
+                    const students = [];
+                    const seatPickables = [];
+                    const zoomTargets = [];
+                    let clockHands = { hour: null, minute: null, second: null };
+                    let selectionFloorRing = null;
+                    let boardFaceMesh = null;
+                    let activeClassLabel = 'Classroom 1';
+                    let activeClassStudyingCount = 0;
+                    let activeClassTotalCount = 0;
+
+                    // ==========================================
+                    // PROCEDURAL TEXTURES
+                    // ==========================================
+
+                    function createFloorTexture() {
+                        const c = document.createElement('canvas');
+                        c.width = 512; c.height = 512;
+                        const ctx = c.getContext('2d');
+                        ctx.fillStyle = '#e7dfd2';
+                        ctx.fillRect(0, 0, 512, 512);
+                        const step = 128;
+                        for (let y = 0; y < 512; y += step) {
+                            for (let x = 0; x < 512; x += step) {
+                                const alt = ((x / step) + (y / step)) % 2 === 0;
+                                ctx.fillStyle = alt ? '#ede6da' : '#dfd6c5';
+                                ctx.fillRect(x + 2, y + 2, step - 4, step - 4);
+                            }
+                        }
+                        ctx.strokeStyle = '#c8bdab';
+                        ctx.lineWidth = 3;
+                        for (let i = 0; i <= 512; i += step) {
+                            ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+                            ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+                        }
+                        const tex = new THREE.CanvasTexture(c);
+                        tex.wrapS = THREE.RepeatWrapping;
+                        tex.wrapT = THREE.RepeatWrapping;
+                        tex.repeat.set(5.5, 5);
+                        tex.encoding = THREE.sRGBEncoding;
+                        return tex;
+                    }
+
+                    function createOakTexture() {
+                        const c = document.createElement('canvas');
+                        c.width = 256; c.height = 256;
+                        const ctx = c.getContext('2d');
+                        ctx.fillStyle = '#b9814c';
+                        ctx.fillRect(0, 0, 256, 256);
+                        for (let i = 0; i < 42; i++) {
+                            ctx.fillStyle = i % 2 === 0 ? 'rgba(130, 82, 40, 0.16)' : 'rgba(220, 175, 120, 0.14)';
+                            ctx.fillRect(0, i * 6, 256, 3);
+                        }
+                        const tex = new THREE.CanvasTexture(c);
+                        tex.encoding = THREE.sRGBEncoding;
+                        return tex;
+                    }
+
+                    function createChalkboardTexture(titleText, subText) {
+                        const c = document.createElement('canvas');
+                        c.width = 1024; c.height = 512;
+                        const ctx = c.getContext('2d');
+
+                        const grad = ctx.createRadialGradient(512, 256, 60, 512, 256, 620);
+                        grad.addColorStop(0, '#1f4d3a');
+                        grad.addColorStop(1, '#143326');
+                        ctx.fillStyle = grad;
+                        ctx.fillRect(0, 0, 1024, 512);
+
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+                        for (let i = 0; i < 24; i++) {
+                            ctx.beginPath();
+                            ctx.arc(80 + (i * 41) % 860, 70 + (i * 67) % 360, 48, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+
+                        ctx.fillStyle = '#fef3c7';
+                        ctx.font = 'bold 64px "Segoe UI", sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(titleText || 'JEE Tracker', 512, 104);
+
+                        ctx.strokeStyle = 'rgba(254, 243, 199, 0.75)';
+                        ctx.lineWidth = 4;
+                        ctx.beginPath(); ctx.moveTo(260, 122); ctx.lineTo(764, 122); ctx.stroke();
+
+                        ctx.textAlign = 'left';
+                        ctx.fillStyle = 'rgba(241, 245, 249, 0.92)';
+                        ctx.font = '600 28px "Segoe UI", sans-serif';
+                        ctx.fillText('Physics — Motion:', 60, 195);
+                        ctx.font = '25px monospace';
+                        ctx.fillStyle = '#bae6fd';
+                        ctx.fillText('v = u + a·t', 75, 240);
+                        ctx.fillText('s = u·t + ½ a·t²', 75, 282);
+                        ctx.fillText('F = m · a', 75, 324);
+
+                        ctx.fillStyle = 'rgba(241, 245, 249, 0.92)';
+                        ctx.font = '600 28px "Segoe UI", sans-serif';
+                        ctx.fillText('Geometry:', 620, 195);
+                        ctx.font = '25px monospace';
+                        ctx.fillStyle = '#fde68a';
+                        ctx.fillText('a² + b² = c²', 635, 240);
+                        ctx.fillText('Area = π · r²', 635, 282);
+
+                        ctx.strokeStyle = '#fde68a';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.moveTo(640, 395); ctx.lineTo(780, 395); ctx.lineTo(640, 315);
+                        ctx.closePath(); ctx.stroke();
+
+                        ctx.textAlign = 'center';
+                        ctx.fillStyle = '#86efac';
+                        ctx.font = '600 24px "Segoe UI", sans-serif';
+                        ctx.fillText(subText || 'Live Study Classroom', 512, 462);
+
+                        const tex = new THREE.CanvasTexture(c);
+                        tex.encoding = THREE.sRGBEncoding;
+                        return tex;
+                    }
+
+                    function updateChalkboard(titleText, subText) {
+                        if (!boardFaceMesh) return;
+                        const oldMap = boardFaceMesh.material.map;
+                        boardFaceMesh.material.map = createChalkboardTexture(titleText, subText);
+                        boardFaceMesh.material.needsUpdate = true;
+                        if (oldMap) oldMap.dispose();
+                    }
+
+                    function createNameplateTexture(name, studying, isMe) {
+                        const c = document.createElement('canvas');
+                        c.width = 320; c.height = 84;
+                        const ctx = c.getContext('2d');
+                        ctx.clearRect(0, 0, 320, 84);
+
+                        // Rounded pill
+                        const r = 24;
+                        ctx.fillStyle = isMe ? 'rgba(217, 119, 6, 0.92)' : (studying ? 'rgba(15, 23, 42, 0.88)' : 'rgba(15, 23, 42, 0.72)');
+                        ctx.strokeStyle = isMe ? '#fde68a' : (studying ? '#22c55e' : 'rgba(148, 163, 184, 0.45)');
+                        ctx.lineWidth = 4;
+                        ctx.beginPath();
+                        ctx.moveTo(r + 8, 12);
+                        ctx.lineTo(312 - r, 12);
+                        ctx.quadraticCurveTo(312, 12, 312, 12 + r);
+                        ctx.lineTo(312, 72 - r);
+                        ctx.quadraticCurveTo(312, 72, 312 - r, 72);
+                        ctx.lineTo(r + 8, 72);
+                        ctx.quadraticCurveTo(8, 72, 8, 72 - r);
+                        ctx.lineTo(8, 12 + r);
+                        ctx.quadraticCurveTo(8, 12, r + 8, 12);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+
+                        // Live dot
+                        ctx.beginPath();
+                        ctx.arc(36, 42, 9, 0, Math.PI * 2);
+                        ctx.fillStyle = studying ? '#22c55e' : '#64748b';
+                        ctx.fill();
+
+                        const shortName = String(name || 'Student').trim().split(/\s+/)[0].slice(0, 12) + (isMe ? ' (You)' : '');
+                        ctx.fillStyle = '#f8fafc';
+                        ctx.font = 'bold 28px "Segoe UI", sans-serif';
+                        ctx.textAlign = 'left';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(shortName, 56, 43);
+
+                        const tex = new THREE.CanvasTexture(c);
+                        tex.encoding = THREE.sRGBEncoding;
+                        return tex;
+                    }
+
+                    const oakMat = new THREE.MeshStandardMaterial({ map: createOakTexture(), roughness: 0.65, metalness: 0.05 });
+                    const darkOakMat = new THREE.MeshStandardMaterial({ color: 0x7c4d2b, roughness: 0.7 });
+                    const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.45, metalness: 0.55 });
+                    const creamWallMat = new THREE.MeshStandardMaterial({ color: 0xf6f0e4, roughness: 0.9 });
+                    const wainscotMat = new THREE.MeshStandardMaterial({ color: 0xdfd3be, roughness: 0.85 });
+
+                    // ==========================================
+                    // CLASSROOM ARCHITECTURE
+                    // ==========================================
+
+                    function buildRoom() {
+                        const floor = new THREE.Mesh(
+                            new THREE.PlaneGeometry(ROOM.width, ROOM.depth),
+                            new THREE.MeshStandardMaterial({ map: createFloorTexture(), roughness: 0.75 })
+                        );
+                        floor.rotation.x = -Math.PI / 2;
+                        floor.position.z = ROOM.zCenter;
+                        floor.receiveShadow = true;
+                        scene.add(floor);
+                        zoomTargets.push(floor);
+
+                        const ceiling = new THREE.Mesh(
+                            new THREE.PlaneGeometry(ROOM.width, ROOM.depth),
+                            new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.92 })
+                        );
+                        ceiling.rotation.x = Math.PI / 2;
+                        ceiling.position.set(0, ROOM.height, ROOM.zCenter);
+                        scene.add(ceiling);
+
+                        const frontWall = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.width, ROOM.height), creamWallMat);
+                        frontWall.position.set(0, ROOM.height / 2, ROOM.zFront);
+                        frontWall.receiveShadow = true;
+                        scene.add(frontWall);
+
+                        const backWall = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.width, ROOM.height), creamWallMat);
+                        backWall.rotation.y = Math.PI;
+                        backWall.position.set(0, ROOM.height / 2, ROOM.zBack);
+                        backWall.receiveShadow = true;
+                        scene.add(backWall);
+
+                        const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.depth, ROOM.height), creamWallMat);
+                        leftWall.rotation.y = Math.PI / 2;
+                        leftWall.position.set(ROOM.xMin, ROOM.height / 2, ROOM.zCenter);
+                        leftWall.receiveShadow = true;
+                        scene.add(leftWall);
+
+                        const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.depth, ROOM.height), creamWallMat);
+                        rightWall.rotation.y = -Math.PI / 2;
+                        rightWall.position.set(ROOM.xMax, ROOM.height / 2, ROOM.zCenter);
+                        rightWall.receiveShadow = true;
+                        scene.add(rightWall);
+
+                        const wH = 1.05;
+                        const wFront = new THREE.Mesh(new THREE.BoxGeometry(ROOM.width, wH, 0.04), wainscotMat);
+                        wFront.position.set(0, wH / 2, ROOM.zFront + 0.02);
+                        const wBack = new THREE.Mesh(new THREE.BoxGeometry(ROOM.width, wH, 0.04), wainscotMat);
+                        wBack.position.set(0, wH / 2, ROOM.zBack - 0.02);
+                        const wLeft = new THREE.Mesh(new THREE.BoxGeometry(0.04, wH, ROOM.depth), wainscotMat);
+                        wLeft.position.set(ROOM.xMin + 0.02, wH / 2, ROOM.zCenter);
+                        const wRight = new THREE.Mesh(new THREE.BoxGeometry(0.04, wH, ROOM.depth), wainscotMat);
+                        wRight.position.set(ROOM.xMax - 0.02, wH / 2, ROOM.zCenter);
+                        scene.add(wFront, wBack, wLeft, wRight);
+
+                        const boardGrp = new THREE.Group();
+                        boardGrp.position.set(0, 2.35, ROOM.zFront + 0.07);
+                        const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(6.0, 2.25, 0.08), darkOakMat);
+                        boardFaceMesh = new THREE.Mesh(
+                            new THREE.PlaneGeometry(5.76, 2.02),
+                            new THREE.MeshStandardMaterial({ map: createChalkboardTexture('JEE Tracker', 'Live Study Classroom'), roughness: 0.85 })
+                        );
+                        boardFaceMesh.position.z = 0.045;
+                        const chalkRail = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.08, 0.2), darkOakMat);
+                        chalkRail.position.set(0, -1.14, 0.12);
+                        boardGrp.add(boardFrame, boardFaceMesh, chalkRail);
+
+                        const chalkMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.9 });
+                        [-0.9, -0.72, 0.45].forEach(function (cx) {
+                            const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.12, 8), chalkMat);
+                            ch.rotation.z = Math.PI / 2;
+                            ch.position.set(cx, -1.09, 0.16);
+                            boardGrp.add(ch);
+                        });
+                        const duster = new THREE.Mesh(
+                            new THREE.BoxGeometry(0.24, 0.06, 0.09),
+                            new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.8 })
+                        );
+                        duster.position.set(1.25, -1.07, 0.15);
+                        boardGrp.add(duster);
+                        scene.add(boardGrp);
+
+                        const podium = new THREE.Group();
+                        podium.position.set(-4.55, 0, -5.5);
+                        const podTop = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.07, 0.68), oakMat);
+                        podTop.position.y = 0.84; podTop.castShadow = true; podTop.receiveShadow = true;
+                        const podFront = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.74, 0.05), darkOakMat);
+                        podFront.position.set(0, 0.42, 0.30);
+                        podium.add(podTop, podFront);
+                        [[-0.50, -0.28], [0.50, -0.28], [-0.50, 0.28], [0.50, 0.28]].forEach(function (p) {
+                            const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.82, 0.06), steelMat);
+                            leg.position.set(p[0], 0.41, p[1]);
+                            podium.add(leg);
+                        });
+                        scene.add(podium);
+
+                        const skyMat = new THREE.MeshBasicMaterial({ color: 0xdbeafe });
+                        const frameMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+                        const shaftMat = new THREE.MeshBasicMaterial({
+                            color: 0xfef9c3, transparent: true, opacity: 0.07, depthWrite: false, side: THREE.DoubleSide
+                        });
+                        [-3.2, 0.4, 4.0].forEach(function (wz) {
+                            const wGrp = new THREE.Group();
+                            wGrp.position.set(ROOM.xMin + 0.05, 2.5, wz);
+                            wGrp.rotation.y = Math.PI / 2;
+                            wGrp.add(new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.95), skyMat));
+
+                            const topBar = new THREE.Mesh(new THREE.BoxGeometry(2.46, 0.1, 0.08), frameMat); topBar.position.y = 1.0;
+                            const botBar = new THREE.Mesh(new THREE.BoxGeometry(2.46, 0.12, 0.14), frameMat); botBar.position.y = -1.0;
+                            const lBar = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.0, 0.08), frameMat); lBar.position.x = -1.18;
+                            const rBar = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.0, 0.08), frameMat); rBar.position.x = 1.18;
+                            const midV = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.95, 0.06), frameMat);
+                            const midH = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.06, 0.06), frameMat);
+                            wGrp.add(topBar, botBar, lBar, rBar, midV, midH);
+                            scene.add(wGrp);
+
+                            const shaft = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 5.2), shaftMat);
+                            shaft.position.set(ROOM.xMin + 1.8, 1.5, wz);
+                            shaft.rotation.z = -0.62; shaft.rotation.y = Math.PI / 2;
+                            scene.add(shaft);
+                        });
+
+                        const nbGrp = new THREE.Group();
+                        nbGrp.position.set(ROOM.xMax - 0.06, 2.25, 0.6);
+                        nbGrp.rotation.y = -Math.PI / 2;
+                        const nbFrame = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.55, 0.08), darkOakMat);
+                        const nbCork = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.35), new THREE.MeshStandardMaterial({ color: 0xc28e5c, roughness: 0.95 }));
+                        nbCork.position.z = 0.045;
+                        nbGrp.add(nbFrame, nbCork);
+
+                        const pinColors = [0xfef08a, 0xbfdbfe, 0xfecaca, 0xbbf7d0, 0xfde68a, 0xe9d5ff];
+                        for (let i = 0; i < 6; i++) {
+                            const note = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.50), new THREE.MeshStandardMaterial({ color: pinColors[i], roughness: 0.8 }));
+                            note.position.set(-1.1 + (i % 3) * 1.05, i < 3 ? 0.30 : -0.30, 0.055);
+                            note.rotation.z = (i % 2 === 0 ? 1 : -1) * 0.04;
+                            nbGrp.add(note);
+                        }
+                        scene.add(nbGrp);
+
+                        const clkGrp = new THREE.Group();
+                        clkGrp.position.set(ROOM.xMax - 0.06, 3.65, -2.8);
+                        clkGrp.rotation.y = -Math.PI / 2;
+                        const clkRim = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.06, 24), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 }));
+                        clkRim.rotation.x = Math.PI / 2;
+                        const clkFace = new THREE.Mesh(new THREE.CircleGeometry(0.30, 24), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 }));
+                        clkFace.position.z = 0.035;
+                        clkGrp.add(clkRim, clkFace);
+
+                        const hHand = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.15, 0.01), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+                        hHand.position.set(0, 0.065, 0.045);
+                        const hPivot = new THREE.Group(); hPivot.add(hHand);
+
+                        const mHand = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.22, 0.01), new THREE.MeshBasicMaterial({ color: 0x334155 }));
+                        mHand.position.set(0, 0.10, 0.048);
+                        const mPivot = new THREE.Group(); mPivot.add(mHand);
+
+                        const sHand = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.23, 0.01), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+                        sHand.position.set(0, 0.105, 0.052);
+                        const sPivot = new THREE.Group(); sPivot.add(sHand);
+
+                        clkGrp.add(hPivot, mPivot, sPivot);
+                        clockHands = { hour: hPivot, minute: mPivot, second: sPivot };
+                        scene.add(clkGrp);
+
+                        [-3.4, 3.4].forEach(function (bx) {
+                            const shelfGrp = new THREE.Group();
+                            shelfGrp.position.set(bx, 0, ROOM.zBack - 0.26);
+                            const frame = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.8, 0.42), darkOakMat);
+                            frame.position.y = 0.9; frame.castShadow = true;
+                            shelfGrp.add(frame);
+
+                            const bookColors = [0xef4444, 0x3b82f6, 0x10b981, 0xf59e0b, 0x8b5cf6, 0xec4899];
+                            for (let row = 0; row < 3; row++) {
+                                for (let b = 0; b < 7; b++) {
+                                    const book = new THREE.Mesh(
+                                        new THREE.BoxGeometry(0.18, 0.34, 0.28),
+                                        new THREE.MeshStandardMaterial({ color: bookColors[(row * 3 + b) % bookColors.length], roughness: 0.7 })
+                                    );
+                                    book.position.set(-0.78 + b * 0.25, 0.36 + row * 0.52, -0.06);
+                                    shelfGrp.add(book);
+                                }
+                            }
+                            scene.add(shelfGrp);
+                        });
+
+                        const posterColors = [0xbfdbfe, 0xfef08a, 0xbbf7d0];
+                        [-1.6, 0, 1.6].forEach(function (px, idx) {
+                            const pFrame = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.45, 0.04), darkOakMat);
+                            pFrame.position.set(px, 2.55, ROOM.zBack - 0.03);
+                            const pFace = new THREE.Mesh(new THREE.PlaneGeometry(1.03, 1.33), new THREE.MeshStandardMaterial({ color: posterColors[idx], roughness: 0.8 }));
+                            pFace.rotation.y = Math.PI;
+                            pFace.position.set(px, 2.55, ROOM.zBack - 0.055);
+                            scene.add(pFrame, pFace);
+                        });
+
+                        const ledMat = new THREE.MeshBasicMaterial({ color: 0xfffbeb });
+                        [-3.2, 0.4, 4.0].forEach(function (fz) {
+                            const fanGrp = new THREE.Group();
+                            fanGrp.position.set(0, ROOM.height - 0.02, fz);
+                            const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.50, 8), steelMat);
+                            rod.position.y = -0.25;
+                            const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.08, 16), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 }));
+                            hub.position.y = -0.52;
+                            fanGrp.add(rod, hub);
+
+                            const blades = new THREE.Group();
+                            blades.position.y = -0.52;
+                            const bladeMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.45 });
+                            for (let b = 0; b < 3; b++) {
+                                const bHolder = new THREE.Group();
+                                bHolder.rotation.y = (b * Math.PI * 2) / 3;
+                                const blade = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.02, 0.90), bladeMat);
+                                blade.position.z = 0.52; blade.rotation.z = 0.12;
+                                bHolder.add(blade);
+                                blades.add(bHolder);
+                            }
+                            fanGrp.add(blades);
+                            scene.add(fanGrp);
+                            fans.push(blades);
+
+                            [-3.1, 3.1].forEach(function (lx) {
+                                const housing = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 0.16), steelMat);
+                                housing.position.set(lx, ROOM.height - 0.04, fz);
+                                const tube = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.04, 0.10), ledMat);
+                                tube.position.set(lx, ROOM.height - 0.075, fz);
+                                scene.add(housing, tube);
+                            });
+                        });
+
+                        selectionFloorRing = new THREE.Mesh(
+                            new THREE.RingGeometry(0.68, 0.80, 36),
+                            new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85, side: THREE.DoubleSide })
+                        );
+                        selectionFloorRing.rotation.x = -Math.PI / 2;
+                        selectionFloorRing.position.y = 0.015;
+                        selectionFloorRing.visible = false;
+                        scene.add(selectionFloorRing);
+                    }
+
+                    // ==========================================
+                    // CURVED 3D FACE OVERLAY FOR PROFILE PHOTOS
+                    // ==========================================
+
+                    function createCurvedFaceOverlay() {
+                        const segsW = 28, segsH = 28;
+                        const geom = new THREE.BufferGeometry();
+                        const positions = [], normals = [], uvs = [], indices = [];
+                        const rx = 0.135 * 0.92 + 0.008;
+                        const ry = 0.135 * 1.08 + 0.008;
+                        const rz = 0.135 * 0.96 + 0.009;
+                        const maxAz = 0.80, maxEl = 0.70;
+
+                        for (let j = 0; j <= segsH; j++) {
+                            const v = j / segsH;
+                            const el = (v - 0.5) * 2 * maxEl;
+                            const cosEl = Math.cos(el), sinEl = Math.sin(el);
+                            for (let i = 0; i <= segsW; i++) {
+                                const u = i / segsW;
+                                const az = (0.5 - u) * 2 * maxAz;
+                                const x = rx * cosEl * Math.sin(az);
+                                const y = ry * sinEl;
+                                const z = -rz * cosEl * Math.cos(az);
+                                positions.push(x, y, z);
+                                const nx = x / rx, ny = y / ry, nz = z / rz;
+                                const len = Math.hypot(nx, ny, nz) || 1;
+                                normals.push(nx / len, ny / len, nz / len);
+                                uvs.push(u, v);
+                            }
+                        }
+
+                        for (let j = 0; j < segsH; j++) {
+                            for (let i = 0; i < segsW; i++) {
+                                const a = j * (segsW + 1) + i, b = a + 1, c = a + (segsW + 1), d = c + 1;
+                                indices.push(a, b, d, a, d, c);
+                            }
+                        }
+
+                        geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+                        geom.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+                        geom.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+                        geom.setIndex(indices);
+
+                        const mat = new THREE.MeshStandardMaterial({
+                            color: 0xffffff, transparent: true, alphaTest: 0.02, roughness: 0.72, metalness: 0.0,
+                            polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: true
+                        });
+                        const mesh = new THREE.Mesh(geom, mat);
+                        mesh.renderOrder = 10;
+                        mesh.visible = false;
+                        return mesh;
+                    }
+
+                    function applyPhotoUrlToStudent(st, url) {
+                        if (!st) return;
+                        if (st.appliedPhotoUrl === (url || '')) return;
+                        st.appliedPhotoUrl = url || '';
+
+                        if (!url) {
+                            st.facePhotoMesh.visible = false;
+                            st.defaultFaceFeatures.visible = true;
+                            st.frontHairMeshes.forEach(function (m) { m.visible = true; });
+                            if (st.hairShifted) {
+                                st.backHairGroup.position.z -= 0.052;
+                                st.backHairGroup.scale.set(1, 1, 1);
+                                st.hairShifted = false;
+                            }
+                            st.skinMat.color.setHex(st.defaultSkinColor);
+                            return;
+                        }
+
+                        const img = new Image();
+                        img.crossOrigin = 'anonymous';
+                        img.onload = function () {
+                            try {
+                                const size = 256;
+                                const canvas = document.createElement('canvas');
+                                canvas.width = size; canvas.height = size;
+                                const ctx = canvas.getContext('2d');
+                                ctx.clearRect(0, 0, size, size);
+                                const iw = img.naturalWidth || img.width;
+                                const ih = img.naturalHeight || img.height;
+                                const side = Math.min(iw, ih);
+                                const sx = (iw - side) / 2;
+                                const sy = (ih - side) / 2;
+
+                                ctx.filter = 'brightness(1.04) contrast(1.04)';
+                                ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+                                ctx.filter = 'none';
+
+                                try {
+                                    const pts = [
+                                        [size * 0.28, size * 0.55], [size * 0.72, size * 0.55],
+                                        [size * 0.50, size * 0.30], [size * 0.35, size * 0.72], [size * 0.65, size * 0.72]
+                                    ];
+                                    let rSum = 0, gSum = 0, bSum = 0, count = 0;
+                                    pts.forEach(function (pt) {
+                                        const data = ctx.getImageData(Math.floor(pt[0]) - 6, Math.floor(pt[1]) - 6, 12, 12).data;
+                                        for (let k = 0; k < data.length; k += 4) {
+                                            rSum += data[k]; gSum += data[k + 1]; bSum += data[k + 2]; count++;
+                                        }
+                                    });
+                                    if (count > 0 && st.skinMat) {
+                                        const avgColor = new THREE.Color((rSum / count) / 255, (gSum / count) / 255, (bSum / count) / 255);
+                                        st.skinMat.color.setHex(st.defaultSkinColor).lerp(avgColor, 0.75);
+                                        st.skinMat.needsUpdate = true;
+                                    }
+                                } catch (e) {}
+
+                                ctx.globalCompositeOperation = 'destination-in';
+                                ctx.save();
+                                ctx.translate(size / 2, size / 2);
+                                ctx.scale(0.84, 0.98);
+                                const grad = ctx.createRadialGradient(0, 0, size * 0.31, 0, 0, size * 0.49);
+                                grad.addColorStop(0.0, 'rgba(0,0,0,1)');
+                                grad.addColorStop(0.72, 'rgba(0,0,0,0.96)');
+                                grad.addColorStop(1.0, 'rgba(0,0,0,0)');
+                                ctx.fillStyle = grad;
+                                ctx.beginPath(); ctx.arc(0, 0, size * 0.5, 0, Math.PI * 2); ctx.fill();
+                                ctx.restore();
+                                ctx.globalCompositeOperation = 'source-over';
+
+                                const tex = new THREE.CanvasTexture(canvas);
+                                tex.encoding = THREE.sRGBEncoding;
+                                if (renderer.capabilities) tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+                                tex.needsUpdate = true;
+
+                                const overlayMat = st.facePhotoMesh.material;
+                                if (overlayMat.map) overlayMat.map.dispose();
+                                overlayMat.map = tex;
+                                overlayMat.needsUpdate = true;
+
+                                st.defaultFaceFeatures.visible = false;
+                                st.frontHairMeshes.forEach(function (m) { m.visible = false; });
+                                if (!st.hairShifted) {
+                                    st.backHairGroup.position.z += 0.052;
+                                    st.backHairGroup.scale.set(1.02, 1.0, 0.90);
+                                    st.hairShifted = true;
+                                }
+                                st.facePhotoMesh.visible = true;
+                            } catch (e) {}
+                        };
+                        img.src = url;
+                    }
+
+                    // ==========================================
+                    // 15 SINGLE-SEATER DESKS & REALISTIC STUDENTS
+                    // ==========================================
+
+                    const SHIRT_COLORS = [
+                        0xf8fafc, 0x2563eb, 0xdc2626, 0x10b981, 0xeab308,
+                        0xa78bfa, 0x14b8a6, 0x1e3a8a, 0x881337, 0xf97316,
+                        0x38bdf8, 0xec4899, 0x34d399, 0x334155, 0xd97706
+                    ];
+                    const SKIN_TONES = [0xfcd5b5, 0xe8b48a, 0xd49a6a, 0xb87a4e, 0xf3c6a5, 0xc68652];
+                    const HAIR_COLORS = [0x1c1917, 0x3b2314, 0x5c3a21, 0x1e293b, 0x713f12, 0x292524];
+                    const PANTS_COLORS = [0x1e293b, 0x334155, 0x1e3a5f, 0x3f3f46, 0x27272a];
+                    const IRIS_COLORS = [0x1c1917, 0x451a03, 0x1e3a8a, 0x14532d];
+
+                    function createSeatAndStudent(x, z, seatIndex, rowIdx, colIdx) {
+                        const unit = new THREE.Group();
+                        unit.position.set(x, 0, z);
+
+                        // Desk & Chair (always visible)
+                        const deskTop = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.055, 0.62), oakMat);
+                        deskTop.position.set(0, 0.74, -0.18);
+                        deskTop.castShadow = true; deskTop.receiveShadow = true;
+                        unit.add(deskTop);
+
+                        const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.03, 0.44), darkOakMat);
+                        shelf.position.set(0, 0.56, -0.18);
+                        unit.add(shelf);
+
+                        [[-0.46, -0.44], [0.46, -0.44], [-0.46, 0.08], [0.46, 0.08]].forEach(function (p) {
+                            const leg = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.72, 0.04), steelMat);
+                            leg.position.set(p[0], 0.36, p[1]); leg.castShadow = true;
+                            unit.add(leg);
+                        });
+
+                        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.045, 0.46), oakMat);
+                        seat.position.set(0, 0.44, 0.36); seat.castShadow = true; seat.receiveShadow = true;
+                        unit.add(seat);
+
+                        const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.24, 0.04), oakMat);
+                        backrest.position.set(0, 0.76, 0.58); backrest.castShadow = true;
+                        unit.add(backrest);
+
+                        [[-0.24, 0.16], [0.24, 0.16], [-0.24, 0.56], [0.24, 0.56]].forEach(function (p) {
+                            const cLeg = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.43, 0.032), steelMat);
+                            cLeg.position.set(p[0], 0.215, p[1]);
+                            unit.add(cLeg);
+                        });
+                        [-0.22, 0.22].forEach(function (bx) {
+                            const post = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.42, 0.03), steelMat);
+                            post.position.set(bx, 0.65, 0.57);
+                            unit.add(post);
+                        });
+
+                        // Open Notebook
+                        const nbColors = [0x2563eb, 0xdc2626, 0x059669, 0xd97706, 0x7c3aed, 0x0891b2];
+                        const nbGrp = new THREE.Group();
+                        nbGrp.position.set(-0.04, 0.775, -0.14);
+                        nbGrp.rotation.y = ((seatIndex % 3) - 1) * 0.06;
+                        nbGrp.add(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.012, 0.25), new THREE.MeshStandardMaterial({ color: nbColors[seatIndex % nbColors.length], roughness: 0.7 })));
+                        const pL = new THREE.Mesh(new THREE.BoxGeometry(0.165, 0.014, 0.23), new THREE.MeshStandardMaterial({ color: 0xfefefe, roughness: 0.9 }));
+                        pL.position.set(-0.088, 0.004, 0);
+                        const pR = new THREE.Mesh(new THREE.BoxGeometry(0.165, 0.014, 0.23), new THREE.MeshStandardMaterial({ color: 0xfefefe, roughness: 0.9 }));
+                        pR.position.set(0.088, 0.004, 0);
+                        nbGrp.add(pL, pR);
+                        unit.add(nbGrp);
+
+                        // Desk live status LED lamp dot (right corner of desk)
+                        const statusDotMat = new THREE.MeshBasicMaterial({ color: 0x64748b });
+                        const statusDot = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 10), statusDotMat);
+                        statusDot.position.set(0.42, 0.79, -0.38);
+                        statusDot.visible = false;
+                        unit.add(statusDot);
+
+                        // --- Student Body Container (hidden if seat is unassigned) ---
+                        const bodyGroup = new THREE.Group();
+                        bodyGroup.visible = false;
+
+                        const defaultSkinColor = SKIN_TONES[seatIndex % SKIN_TONES.length];
+                        const skinMat = new THREE.MeshStandardMaterial({ color: defaultSkinColor, roughness: 0.72 });
+                        const shirtColor = SHIRT_COLORS[seatIndex % SHIRT_COLORS.length];
+                        const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.65 });
+                        const collarMat = new THREE.MeshStandardMaterial({ color: shirtColor === 0xf8fafc ? 0x1e3a8a : 0xffffff, roughness: 0.6 });
+                        const pantsMat = new THREE.MeshStandardMaterial({ color: PANTS_COLORS[seatIndex % PANTS_COLORS.length], roughness: 0.8 });
+                        const hairMat = new THREE.MeshStandardMaterial({ color: HAIR_COLORS[seatIndex % HAIR_COLORS.length], roughness: 0.78 });
+                        const shoeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 });
+
+                        const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 0.24), pantsMat);
+                        pelvis.position.set(0, 0.52, 0.34);
+                        bodyGroup.add(pelvis);
+
+                        [-0.09, 0.09].forEach(function (lx) {
+                            const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.056, 0.34, 10), pantsMat);
+                            thigh.rotation.x = Math.PI / 2; thigh.position.set(lx, 0.51, 0.16);
+                            const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.044, 0.42, 10), pantsMat);
+                            shin.position.set(lx, 0.26, 0.01);
+                            const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.065, 0.17), shoeMat);
+                            shoe.position.set(lx, 0.035, -0.04);
+                            bodyGroup.add(thigh, shin, shoe);
+                        });
+
+                        const torso = new THREE.Group();
+                        torso.position.set(0, 0.58, 0.34);
+
+                        const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.145, 0.42, 12), shirtMat);
+                        chest.scale.set(1.12, 1.0, 0.78); chest.position.y = 0.21; chest.castShadow = true;
+                        torso.add(chest);
+
+                        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.022, 8, 16), collarMat);
+                        collar.rotation.x = Math.PI / 2; collar.position.set(0, 0.42, 0);
+                        torso.add(collar);
+
+                        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.054, 0.09, 10), skinMat);
+                        neck.position.set(0, 0.46, 0);
+                        torso.add(neck);
+
+                        // Left Arm
+                        const lArm = new THREE.Group();
+                        lArm.position.set(-0.20, 0.35, -0.02);
+                        const lUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.038, 0.24, 8), shirtMat);
+                        lUpper.position.set(0, -0.10, -0.08); lUpper.rotation.x = 0.65;
+                        const lFore = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.032, 0.26, 8), skinMat);
+                        lFore.position.set(0.04, -0.16, -0.26); lFore.rotation.x = 1.42; lFore.rotation.z = -0.25;
+                        const lHand = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), skinMat);
+                        lHand.position.set(0.08, -0.15, -0.39);
+                        lArm.add(lUpper, lFore, lHand);
+                        torso.add(lArm);
+
+                        // Right Arm with Pen
+                        const rArm = new THREE.Group();
+                        rArm.position.set(0.20, 0.35, -0.02);
+                        const rUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.038, 0.24, 8), shirtMat);
+                        rUpper.position.set(0, -0.10, -0.08); rUpper.rotation.x = 0.65;
+                        const rFore = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.032, 0.26, 8), skinMat);
+                        rFore.position.set(-0.04, -0.16, -0.26); rFore.rotation.x = 1.42; rFore.rotation.z = 0.25;
+                        const rHand = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), skinMat);
+                        rHand.position.set(-0.08, -0.15, -0.39);
+                        const handPen = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.14, 6), new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.4 }));
+                        handPen.position.set(-0.10, -0.13, -0.42); handPen.rotation.x = 0.7; handPen.rotation.z = 0.35;
+                        rArm.add(rUpper, rFore, rHand, handPen);
+                        torso.add(rArm);
+
+                        // Head Group (faces -Z)
+                        const headGrp = new THREE.Group();
+                        headGrp.position.set(0, 0.60, -0.01);
+
+                        const head = new THREE.Mesh(new THREE.SphereGeometry(0.135, 18, 16), skinMat);
+                        head.scale.set(0.92, 1.08, 0.96); head.castShadow = true;
+                        headGrp.add(head);
+
+                        [-0.124, 0.124].forEach(function (ex) {
+                            const ear = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), skinMat);
+                            ear.scale.set(0.55, 1.15, 0.8); ear.position.set(ex, 0.0, 0.01);
+                            headGrp.add(ear);
+                        });
+
+                        const defaultFaceFeatures = new THREE.Group();
+                        const scleraMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+                        const irisMat = new THREE.MeshBasicMaterial({ color: IRIS_COLORS[seatIndex % IRIS_COLORS.length] });
+                        const pupilMat = new THREE.MeshBasicMaterial({ color: 0x050505 });
+
+                        [-0.045, 0.045].forEach(function (ex) {
+                            const sc = new THREE.Mesh(new THREE.SphereGeometry(0.021, 8, 8), scleraMat);
+                            sc.scale.set(1.12, 0.85, 0.5); sc.position.set(ex, 0.018, -0.122);
+                            const ir = new THREE.Mesh(new THREE.SphereGeometry(0.013, 8, 8), irisMat);
+                            ir.scale.set(1, 1, 0.5); ir.position.set(ex, 0.018, -0.130);
+                            const pu = new THREE.Mesh(new THREE.SphereGeometry(0.007, 8, 8), pupilMat);
+                            pu.position.set(ex, 0.018, -0.134);
+                            const brow = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.008, 0.008), hairMat);
+                            brow.position.set(ex, 0.048, -0.125); brow.rotation.z = ex < 0 ? 0.08 : -0.08;
+                            defaultFaceFeatures.add(sc, ir, pu, brow);
+                        });
+
+                        const nose = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.038, 6), skinMat);
+                        nose.rotation.x = -Math.PI / 2.2; nose.position.set(0, -0.008, -0.136);
+                        defaultFaceFeatures.add(nose);
+
+                        const smile = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.005, 6, 12, Math.PI), new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.7 }));
+                        smile.rotation.z = Math.PI; smile.position.set(0, -0.048, -0.122);
+                        defaultFaceFeatures.add(smile);
+                        headGrp.add(defaultFaceFeatures);
+
+                        const facePhotoMesh = createCurvedFaceOverlay();
+                        headGrp.add(facePhotoMesh);
+
+                        const backHairGroup = new THREE.Group();
+                        const frontHairMeshes = [];
+                        const style = seatIndex % 6;
+
+                        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.143, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.6), hairMat);
+                        cap.scale.set(0.95, 1.08, 1.0); cap.rotation.x = 0.24;
+                        backHairGroup.add(cap);
+
+                        if (style === 1) {
+                            for (let s = -2; s <= 2; s++) {
+                                const sp = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.075, 6), hairMat);
+                                sp.position.set(s * 0.035, 0.145, -0.03 - Math.abs(s) * 0.01); sp.rotation.x = -0.35;
+                                headGrp.add(sp); frontHairMeshes.push(sp);
+                            }
+                        } else if (style === 2) {
+                            const sL = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.18, 0.16), hairMat); sL.position.set(-0.125, -0.02, 0.02);
+                            const sR = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.18, 0.16), hairMat); sR.position.set(0.125, -0.02, 0.02);
+                            const bk = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, 0.06), hairMat); bk.position.set(0, -0.03, 0.12);
+                            backHairGroup.add(sL, sR, bk);
+                        } else if (style === 3) {
+                            const pony = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.048, 0.18, 8), hairMat);
+                            pony.position.set(0, 0.02, 0.15); pony.rotation.x = 0.45;
+                            backHairGroup.add(pony);
+                        } else if (style === 4) {
+                            [[-0.08, 0.12, -0.04], [0, 0.145, -0.04], [0.08, 0.12, -0.04], [-0.11, 0.08, 0.04], [0.11, 0.08, 0.04], [0, 0.13, 0.06]].forEach(function (c) {
+                                const puff = new THREE.Mesh(new THREE.SphereGeometry(0.052, 8, 8), hairMat);
+                                puff.position.set(c[0], c[1], c[2]);
+                                if (c[2] < 0) { headGrp.add(puff); frontHairMeshes.push(puff); }
+                                else backHairGroup.add(puff);
+                            });
+                        } else if (style === 5) {
+                            const bang = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 0.06), hairMat);
+                            bang.position.set(0.02, 0.10, -0.11); bang.rotation.z = -0.22;
+                            headGrp.add(bang); frontHairMeshes.push(bang);
+                        }
+                        headGrp.add(backHairGroup);
+
+                        torso.add(headGrp);
+                        bodyGroup.add(torso);
+                        unit.add(bodyGroup);
+
+                        // Floating 3D Nameplate Sprite
+                        const nameSprite = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false }));
+                        nameSprite.scale.set(0.76, 0.20, 1);
+                        nameSprite.position.set(0, 1.56, 0.28);
+                        nameSprite.visible = false;
+                        unit.add(nameSprite);
+
+                        // Generous hit-box for clicking/tapping
+                        const hitBox = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.45, 1.2), new THREE.MeshBasicMaterial({ visible: false }));
+                        hitBox.position.set(0, 0.72, 0.08);
+                        hitBox.userData = { seatIndex: seatIndex };
+                        unit.add(hitBox);
+
+                        scene.add(unit);
+                        seatPickables.push(hitBox);
+                        zoomTargets.push(deskTop);
+
+                        students.push({
+                            seatIndex: seatIndex,
+                            row: rowIdx + 1,
+                            col: colIdx + 1,
+                            x: x, z: z,
+                            group: unit,
+                            bodyGroup: bodyGroup,
+                            torso: torso,
+                            head: headGrp,
+                            rightArm: rArm,
+                            statusDot: statusDot,
+                            nameSprite: nameSprite,
+                            defaultFaceFeatures: defaultFaceFeatures,
+                            frontHairMeshes: frontHairMeshes,
+                            backHairGroup: backHairGroup,
+                            skinMat: skinMat,
+                            defaultSkinColor: defaultSkinColor,
+                            facePhotoMesh: facePhotoMesh,
+                            hairShifted: false,
+                            appliedPhotoUrl: '',
+                            appliedLabelKey: '',
+                            occupied: false,
+                            isStudying: false,
+                            data: null,
+                            phase: seatIndex * 0.72
+                        });
+                    }
+
+                    function buildSeatingGrid() {
+                        const cols = [-2.8, 0.0, 2.8];
+                        const rows = [-3.4, -1.3, 0.8, 2.9, 5.0];
+                        let idx = 0;
+                        rows.forEach(function (rz, rIdx) {
+                            cols.forEach(function (cx, cIdx) {
+                                createSeatAndStudent(cx, rz, idx, rIdx, cIdx);
+                                idx++;
+                            });
+                        });
+                    }
+
+                    // ==========================================
+                    // LIVE DATA APPLICATION (FROM APP / ADMIN)
+                    // ==========================================
+
+                    function fmtMins(m) {
+                        m = Math.max(0, Math.round(Number(m) || 0));
+                        const h = Math.floor(m / 60), r = m % 60;
+                        return h ? (r ? h + 'h ' + r + 'm' : h + 'h') : r + 'm';
+                    }
+
+                    function updateSeatCard() {
+                        const idx = camState.selectedSeatIndex;
+                        if (idx < 0 || !students[idx] || !students[idx].occupied) {
+                            seatCard.classList.remove('visible');
+                            return;
+                        }
+                        const st = students[idx];
+                        const d = st.data || {};
+                        scName.innerHTML = '';
+                        scName.appendChild(document.createTextNode(d.name || 'Student'));
+                        if (d.isMe) {
+                            const sp = document.createElement('span');
+                            sp.className = 'sc-you';
+                            sp.textContent = 'You';
+                            scName.appendChild(sp);
+                        }
+                        scPos.textContent = 'Row ' + st.row + ' • Seat ' + st.col;
+
+                        if (st.isStudying) {
+                            scStatus.className = 'sc-status up';
+                            let runTxt = '';
+                            if (d.timerStart) {
+                                const rm = Math.max(0, Math.floor((Date.now() - Number(d.timerStart)) / 60000));
+                                runTxt = ' • ' + (rm < 1 ? '<1m' : fmtMins(rm)) + ' running';
+                            }
+                            scStatus.textContent = '🟢 Head Up • Studying' + (d.timerMode ? ' (' + d.timerMode + ')' : '') + runTxt;
+                        } else {
+                            scStatus.className = 'sc-status down';
+                            scStatus.textContent = '😴 Head Down • Not studying';
+                        }
+
+                        const td = Number(d.todayMins || 0);
+                        scMeta.textContent = td > 0 ? ('Today\'s study time: ' + fmtMins(td)) : 'No study time logged yet today';
+                        seatCard.classList.add('visible');
+                    }
+
+                    function applyClassroomPayload(msg) {
+                        if (!msg) return;
+                        activeClassLabel = msg.className || 'Classroom 1';
+                        brandTitle.textContent = activeClassLabel;
+
+                        // Class switcher pills
+                        if (Array.isArray(msg.classrooms) && msg.classrooms.length > 0) {
+                            classSwitcher.innerHTML = '';
+                            msg.classrooms.forEach(function (c) {
+                                const btn = document.createElement('button');
+                                btn.type = 'button';
+                                btn.className = 'cls-pill' + (c.id === msg.classId ? ' active' : '');
+                                btn.textContent = c.name + (c.isMine ? ' ★' : '');
+                                btn.addEventListener('click', function () {
+                                    if (c.id !== msg.classId) {
+                                        postParent({ type: 'classroom_action', action: 'switch_class', classId: c.id });
+                                    }
+                                });
+                                classSwitcher.appendChild(btn);
+                            });
+                        }
+
+                        // Start studying CTA (only for students who aren't studying)
+                        if (msg.isStudentView && !msg.myStudying) {
+                            btnStartStudy.classList.add('visible');
+                        } else {
+                            btnStartStudy.classList.remove('visible');
+                        }
+
+                        const bySeat = {};
+                        const seatsArr = Array.isArray(msg.seats) ? msg.seats : [];
+                        seatsArr.forEach(function (s, i) {
+                            const idx = typeof s.seatIndex === 'number' ? s.seatIndex : i;
+                            if (idx >= 0 && idx < students.length) bySeat[idx] = s;
+                        });
+
+                        let studyingCnt = 0;
+                        let occupiedCnt = 0;
+
+                        for (let i = 0; i < students.length; i++) {
+                            const st = students[i];
+                            const d = bySeat[i] || null;
+                            if (!d) {
+                                st.occupied = false;
+                                st.isStudying = false;
+                                st.data = null;
+                                st.bodyGroup.visible = false;
+                                st.statusDot.visible = false;
+                                st.nameSprite.visible = false;
+                                continue;
+                            }
+
+                            occupiedCnt++;
+                            st.occupied = true;
+                            st.isStudying = !!d.studying;
+                            st.data = d;
+                            if (st.isStudying) studyingCnt++;
+
+                            st.bodyGroup.visible = true;
+                            st.statusDot.visible = true;
+                            st.statusDot.material.color.setHex(st.isStudying ? 0x22c55e : 0x64748b);
+
+                            applyPhotoUrlToStudent(st, d.photo || '');
+
+                            const lKey = (d.name || '') + '|' + (st.isStudying ? '1' : '0') + '|' + (d.isMe ? '1' : '0');
+                            if (st.appliedLabelKey !== lKey) {
+                                st.appliedLabelKey = lKey;
+                                const oldMap = st.nameSprite.material.map;
+                                st.nameSprite.material.map = createNameplateTexture(d.name || 'Student', st.isStudying, !!d.isMe);
+                                st.nameSprite.material.needsUpdate = true;
+                                if (oldMap) oldMap.dispose();
+                            }
+                            st.nameSprite.visible = true;
+                        }
+
+                        activeClassStudyingCount = studyingCnt;
+                        activeClassTotalCount = occupiedCnt;
+                        studyingChip.textContent = studyingCnt + '/' + (occupiedCnt || 15) + ' Studying';
+                        updateChalkboard(activeClassLabel, studyingCnt + ' of ' + (occupiedCnt || 0) + ' Studying Right Now');
+                        updateSeatCard();
+                    }
+
+                    window.addEventListener('message', function (ev) {
+                        const d = ev && ev.data;
+                        if (d && d.type === 'classroom_data') {
+                            applyClassroomPayload(d);
+                        }
+                    });
+
+                    // ==========================================
+                    // SEAT INSPECTION & OVERVIEW NAVIGATION
+                    // ==========================================
+
+                    function focusSeat(index) {
+                        if (index < 0 || index >= students.length) return;
+                        const st = students[index];
+                        camState.autoRotate = false;
+                        document.getElementById('btn-autorotate').classList.remove('active');
+                        camState.selectedSeatIndex = index;
+
+                        camState.desiredTarget.set(st.x, 1.12, st.z + 0.18);
+                        clampTarget(camState.desiredTarget);
+                        camState.targetTheta = Math.PI - st.x * 0.055;
+                        camState.targetPhi = 1.32;
+                        camState.targetRadius = 2.15;
+
+                        selectionFloorRing.position.set(st.x, 0.015, st.z + 0.08);
+                        selectionFloorRing.visible = true;
+                        updateSeatCard();
+                    }
+
+                    function applyOverviewPreset(presetIdx) {
+                        const p = OVERVIEW_PRESETS[presetIdx];
+                        camState.autoRotate = false;
+                        document.getElementById('btn-autorotate').classList.remove('active');
+                        camState.selectedSeatIndex = -1;
+                        camState.overviewIndex = presetIdx;
+
+                        camState.desiredTarget.copy(p.target);
+                        camState.targetTheta = p.theta;
+                        camState.targetPhi = p.phi;
+                        camState.targetRadius = p.radius;
+
+                        selectionFloorRing.visible = false;
+                        updateSeatCard();
+                    }
+
+                    // ==========================================
+                    // STRICT INTERIOR RAY-BOX CLAMPING & CONTROLS
+                    // ==========================================
+
+                    function clampTarget(v) {
+                        v.x = Math.max(TARGET_BOUNDS.minX, Math.min(TARGET_BOUNDS.maxX, v.x));
+                        v.y = Math.max(TARGET_BOUNDS.minY, Math.min(TARGET_BOUNDS.maxY, v.y));
+                        v.z = Math.max(TARGET_BOUNDS.minZ, Math.min(TARGET_BOUNDS.maxZ, v.z));
+                    }
+
+                    function clampCameraToInterior(target, desiredPos) {
+                        const dx = desiredPos.x - target.x;
+                        const dy = desiredPos.y - target.y;
+                        const dz = desiredPos.z - target.z;
+                        let tMax = 1.0;
+
+                        if (dx > 1e-5) tMax = Math.min(tMax, (CAM_BOUNDS.maxX - target.x) / dx);
+                        else if (dx < -1e-5) tMax = Math.min(tMax, (CAM_BOUNDS.minX - target.x) / dx);
+                        if (dy > 1e-5) tMax = Math.min(tMax, (CAM_BOUNDS.maxY - target.y) / dy);
+                        else if (dy < -1e-5) tMax = Math.min(tMax, (CAM_BOUNDS.minY - target.y) / dy);
+                        if (dz > 1e-5) tMax = Math.min(tMax, (CAM_BOUNDS.maxZ - target.z) / dz);
+                        else if (dz < -1e-5) tMax = Math.min(tMax, (CAM_BOUNDS.minZ - target.z) / dz);
+
+                        tMax = Math.max(0.05, Math.min(1.0, tMax));
+                        return new THREE.Vector3(
+                            Math.max(CAM_BOUNDS.minX, Math.min(CAM_BOUNDS.maxX, target.x + dx * tMax)),
+                            Math.max(CAM_BOUNDS.minY, Math.min(CAM_BOUNDS.maxY, target.y + dy * tMax)),
+                            Math.max(CAM_BOUNDS.minZ, Math.min(CAM_BOUNDS.maxZ, target.z + dz * tMax))
+                        );
+                    }
+
+                    const raycaster = new THREE.Raycaster();
+                    const pointerNDC = new THREE.Vector2();
+                    const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.8);
+
+                    function setPointerNDC(clientX, clientY) {
+                        const rect = renderer.domElement.getBoundingClientRect();
+                        pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+                        pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+                    }
+
+                    function getWorldPointUnderClient(clientX, clientY) {
+                        setPointerNDC(clientX, clientY);
+                        raycaster.setFromCamera(pointerNDC, camera);
+                        const hits = raycaster.intersectObjects(zoomTargets, false);
+                        if (hits.length > 0) return hits[0].point.clone();
+                        const fallback = new THREE.Vector3();
+                        if (raycaster.ray.intersectPlane(floorPlane, fallback)) return fallback;
+                        return null;
+                    }
+
+                    function tryPickSeat(clientX, clientY) {
+                        setPointerNDC(clientX, clientY);
+                        raycaster.setFromCamera(pointerNDC, camera);
+                        const hits = raycaster.intersectObjects(seatPickables, false);
+                        if (hits.length > 0) {
+                            const idx = hits[0].object.userData.seatIndex;
+                            if (typeof idx === 'number' && students[idx] && students[idx].occupied) {
+                                focusSeat(idx);
+                            }
+                        }
+                    }
+
+                    function zoomTowardPoint(scaleFactor, clientX, clientY) {
+                        const oldR = camState.targetRadius;
+                        const newR = Math.max(1.5, Math.min(11.5, oldR * scaleFactor));
+                        const ratio = newR / oldR;
+                        camState.targetRadius = newR;
+
+                        const hitPt = getWorldPointUnderClient(clientX, clientY);
+                        if (hitPt && scaleFactor < 1.0) {
+                            const pull = Math.min(0.42, (1 - ratio) * 1.4);
+                            camState.desiredTarget.lerp(hitPt, pull);
+                            clampTarget(camState.desiredTarget);
+                        }
+                    }
+
+                    function panCamera(dx, dy) {
+                        const panSpeed = camState.targetRadius * 0.0018;
+                        const right = new THREE.Vector3();
+                        const forward = new THREE.Vector3();
+                        camera.getWorldDirection(forward);
+                        forward.y = 0; forward.normalize();
+                        right.crossVectors(forward, camera.up).normalize();
+                        camState.desiredTarget.addScaledVector(right, -dx * panSpeed);
+                        camState.desiredTarget.addScaledVector(forward, dy * panSpeed);
+                        clampTarget(camState.desiredTarget);
+                    }
+
+                    const domEl = renderer.domElement;
+                    domEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+                    domEl.addEventListener('mousedown', function (e) {
+                        camState.autoRotate = false;
+                        document.getElementById('btn-autorotate').classList.remove('active');
+                        camState.dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+                        camState.downX = e.clientX; camState.downY = e.clientY;
+                        camState.lastX = e.clientX; camState.lastY = e.clientY;
+                        camState.movedDist = 0;
+                    });
+
+                    window.addEventListener('mousemove', function (e) {
+                        if (camState.dragMode === 'none') return;
+                        const dx = e.clientX - camState.lastX;
+                        const dy = e.clientY - camState.lastY;
+                        camState.movedDist += Math.hypot(dx, dy);
+                        camState.lastX = e.clientX; camState.lastY = e.clientY;
+                        if (camState.dragMode === 'orbit') {
+                            camState.targetTheta -= dx * 0.0065;
+                            camState.targetPhi = Math.max(0.32, Math.min(1.48, camState.targetPhi - dy * 0.0055));
+                        } else if (camState.dragMode === 'pan') {
+                            panCamera(dx, dy);
+                        }
+                    });
+
+                    window.addEventListener('mouseup', function (e) {
+                        if (camState.dragMode === 'orbit' && camState.movedDist < 6) {
+                            tryPickSeat(e.clientX, e.clientY);
+                        }
+                        camState.dragMode = 'none';
+                    });
+
+                    domEl.addEventListener('wheel', function (e) {
+                        e.preventDefault();
+                        zoomTowardPoint(e.deltaY > 0 ? 1.12 : 0.89, e.clientX, e.clientY);
+                    }, { passive: false });
+
+                    domEl.addEventListener('touchstart', function (e) {
+                        camState.autoRotate = false;
+                        document.getElementById('btn-autorotate').classList.remove('active');
+                        if (e.touches.length === 1) {
+                            camState.dragMode = 'orbit';
+                            camState.downX = e.touches[0].clientX; camState.downY = e.touches[0].clientY;
+                            camState.lastX = e.touches[0].clientX; camState.lastY = e.touches[0].clientY;
+                            camState.movedDist = 0;
+                        } else if (e.touches.length === 2) {
+                            camState.dragMode = 'pinch';
+                            camState.movedDist = 20;
+                            const dx = e.touches[0].clientX - e.touches[1].clientX;
+                            const dy = e.touches[0].clientY - e.touches[1].clientY;
+                            camState.pinchDist = Math.hypot(dx, dy);
+                            camState.lastMidX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+                            camState.lastMidY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+                        }
+                    }, { passive: false });
+
+                    domEl.addEventListener('touchmove', function (e) {
+                        e.preventDefault();
+                        if (e.touches.length === 1 && camState.dragMode === 'orbit') {
+                            const dx = e.touches[0].clientX - camState.lastX;
+                            const dy = e.touches[0].clientY - camState.lastY;
+                            camState.movedDist += Math.hypot(dx, dy);
+                            camState.lastX = e.touches[0].clientX; camState.lastY = e.touches[0].clientY;
+                            camState.targetTheta -= dx * 0.0075;
+                            camState.targetPhi = Math.max(0.32, Math.min(1.48, camState.targetPhi - dy * 0.0065));
+                        } else if (e.touches.length === 2 && camState.dragMode === 'pinch') {
+                            const dx = e.touches[0].clientX - e.touches[1].clientX;
+                            const dy = e.touches[0].clientY - e.touches[1].clientY;
+                            const dist = Math.hypot(dx, dy);
+                            const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+                            const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+                            if (camState.pinchDist > 10 && dist > 10) zoomTowardPoint(camState.pinchDist / dist, midX, midY);
+                            panCamera(midX - camState.lastMidX, midY - camState.lastMidY);
+                            camState.pinchDist = dist; camState.lastMidX = midX; camState.lastMidY = midY;
+                        }
+                    }, { passive: false });
+
+                    domEl.addEventListener('touchend', function (e) {
+                        if (camState.dragMode === 'orbit' && camState.movedDist < 6 && e.changedTouches.length === 1) {
+                            tryPickSeat(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+                        }
+                        camState.dragMode = 'none';
+                    });
+
+                    window.addEventListener('keydown', function (e) { keysPressed[e.key.toLowerCase()] = true; });
+                    window.addEventListener('keyup', function (e) { keysPressed[e.key.toLowerCase()] = false; });
+
+                    // ==========================================
+                    // BOTTOM PILL BAR BUTTONS
+                    // ==========================================
+
+                    const btnPrev = document.getElementById('btn-prev');
+                    const btnOverview = document.getElementById('btn-overview');
+                    const btnAuto = document.getElementById('btn-autorotate');
+                    const btnNext = document.getElementById('btn-next');
+
+                    btnOverview.addEventListener('click', function () { applyOverviewPreset(1); });
+
+                    function nextOccupiedSeat(fromIdx, step) {
+                        const occupied = students.filter(function (s) { return s.occupied; });
+                        if (!occupied.length) return -1;
+                        const curPos = occupied.findIndex(function (s) { return s.seatIndex === fromIdx; });
+                        const nxt = curPos < 0 ? 0 : (curPos + step + occupied.length) % occupied.length;
+                        return occupied[nxt].seatIndex;
+                    }
+
+                    btnPrev.addEventListener('click', function () {
+                        if (camState.selectedSeatIndex >= 0) {
+                            const prevSeat = nextOccupiedSeat(camState.selectedSeatIndex, -1);
+                            if (prevSeat >= 0) focusSeat(prevSeat);
+                        } else {
+                            const nextPreset = (camState.overviewIndex + 2) % 3;
+                            applyOverviewPreset(nextPreset);
+                            showToast(OVERVIEW_PRESETS[nextPreset].label);
+                        }
+                    });
+
+                    btnNext.addEventListener('click', function () {
+                        if (camState.selectedSeatIndex >= 0) {
+                            const nextSeat = nextOccupiedSeat(camState.selectedSeatIndex, 1);
+                            if (nextSeat >= 0) focusSeat(nextSeat);
+                        } else {
+                            const nextPreset = (camState.overviewIndex + 1) % 3;
+                            applyOverviewPreset(nextPreset);
+                            showToast(OVERVIEW_PRESETS[nextPreset].label);
+                        }
+                    });
+
+                    btnAuto.addEventListener('click', function () {
+                        camState.autoRotate = !camState.autoRotate;
+                        btnAuto.classList.toggle('active', camState.autoRotate);
+                        if (camState.autoRotate) {
+                            const offset = camState.targetTheta - Math.PI;
+                            camState.autoPhase = Math.asin(Math.max(-1, Math.min(1, offset / 0.85)));
+                        }
+                    });
+
+                    // ==========================================
+                    // BUILD SCENE & ANIMATION LOOP
+                    // ==========================================
+
+                    buildRoom();
+                    buildSeatingGrid();
+
+                    function handleKeyboardMove(delta) {
+                        const speed = 4.2 * delta;
+                        const forward = new THREE.Vector3();
+                        camera.getWorldDirection(forward);
+                        forward.y = 0; forward.normalize();
+                        const right = new THREE.Vector3().crossVectors(forward, camera.up).normalize();
+                        let moved = false;
+                        if (keysPressed['w'] || keysPressed['arrowup']) { camState.desiredTarget.addScaledVector(forward, speed); moved = true; }
+                        if (keysPressed['s'] || keysPressed['arrowdown']) { camState.desiredTarget.addScaledVector(forward, -speed); moved = true; }
+                        if (keysPressed['a'] || keysPressed['arrowleft']) { camState.desiredTarget.addScaledVector(right, -speed); moved = true; }
+                        if (keysPressed['d'] || keysPressed['arrowright']) { camState.desiredTarget.addScaledVector(right, speed); moved = true; }
+                        if (moved) {
+                            camState.autoRotate = false;
+                            btnAuto.classList.remove('active');
+                            clampTarget(camState.desiredTarget);
+                        }
+                    }
+
+                    function updateCamera(delta) {
+                        handleKeyboardMove(delta);
+                        if (camState.autoRotate && camState.dragMode === 'none') {
+                            camState.autoPhase += delta * 0.32;
+                            camState.targetTheta = Math.PI + Math.sin(camState.autoPhase) * 0.85;
+                        }
+                        const damp = Math.min(1, delta * 7.5);
+                        camState.theta += (camState.targetTheta - camState.theta) * damp;
+                        camState.phi += (camState.targetPhi - camState.phi) * damp;
+                        camState.radius += (camState.targetRadius - camState.radius) * damp;
+                        camState.target.lerp(camState.desiredTarget, damp);
+
+                        const sinPhi = Math.sin(camState.phi);
+                        const desiredPos = new THREE.Vector3(
+                            camState.target.x + camState.radius * sinPhi * Math.sin(camState.theta),
+                            camState.target.y + camState.radius * Math.cos(camState.phi),
+                            camState.target.z + camState.radius * sinPhi * Math.cos(camState.theta)
+                        );
+                        camera.position.copy(clampCameraToInterior(camState.target, desiredPos));
+                        camera.lookAt(camState.target);
+                    }
+
+                    updateCamera(1.0);
+
+                    window.addEventListener('resize', function () {
+                        camera.aspect = window.innerWidth / window.innerHeight;
+                        camera.updateProjectionMatrix();
+                        renderer.setSize(window.innerWidth, window.innerHeight);
+                    });
+
+                    // Refresh live running timer badge inside seat card every 15s
+                    setInterval(updateSeatCard, 15000);
+
+                    let firstFrameRendered = false;
+
+                    function animate() {
+                        requestAnimationFrame(animate);
+                        const delta = Math.min(clock.getDelta(), 0.05);
+                        const elapsed = clock.elapsedTime;
+                        const poseLerp = Math.min(1, delta * 5.0);
+
+                        for (let i = 0; i < fans.length; i++) {
+                            fans[i].rotation.y += delta * 2.4;
+                        }
+
+                        // Live Head-Up (Studying) vs Head-Down (Not Studying) posture animation
+                        for (let i = 0; i < students.length; i++) {
+                            const s = students[i];
+                            if (!s.occupied) continue;
+                            const t = elapsed + s.phase;
+
+                            if (s.isStudying) {
+                                // HEAD UP — upright, attentive, writing
+                                s.torso.scale.y = 1 + Math.sin(t * 2.1) * 0.012;
+                                s.torso.rotation.x += (0.0 - s.torso.rotation.x) * poseLerp;
+                                const targetHeadX = 0.05 + Math.sin(t * 0.9) * 0.04;
+                                const targetHeadY = Math.sin(t * 0.65) * 0.08;
+                                s.head.rotation.x += (targetHeadX - s.head.rotation.x) * poseLerp;
+                                s.head.rotation.y += (targetHeadY - s.head.rotation.y) * poseLerp;
+                                s.rightArm.rotation.y = Math.sin(t * 3.2) * 0.035;
+                                s.nameSprite.position.y += (1.58 - s.nameSprite.position.y) * poseLerp;
+                            } else {
+                                // HEAD DOWN — leaning forward resting head toward desk
+                                s.torso.scale.y = 1 + Math.sin(t * 1.1) * 0.008;
+                                s.torso.rotation.x += (-0.34 - s.torso.rotation.x) * poseLerp;
+                                s.head.rotation.x += (-0.66 - s.head.rotation.x) * poseLerp;
+                                s.head.rotation.y += (0.0 - s.head.rotation.y) * poseLerp;
+                                s.rightArm.rotation.y += (0.0 - s.rightArm.rotation.y) * poseLerp;
+                                s.nameSprite.position.y += (1.42 - s.nameSprite.position.y) * poseLerp;
+                            }
+                        }
+
+                        if (selectionFloorRing && selectionFloorRing.visible) {
+                            const pulse = 1 + Math.sin(elapsed * 4.0) * 0.04;
+                            selectionFloorRing.scale.set(pulse, pulse, 1);
+                        }
+
+                        const now = new Date();
+                        if (clockHands.hour) {
+                            const sec = now.getSeconds();
+                            const min = now.getMinutes() + sec / 60;
+                            const hr = (now.getHours() % 12) + min / 60;
+                            clockHands.second.rotation.z = -(sec / 60) * Math.PI * 2;
+                            clockHands.minute.rotation.z = -(min / 60) * Math.PI * 2;
+                            clockHands.hour.rotation.z = -(hr / 12) * Math.PI * 2;
+                        }
+
+                        updateCamera(delta);
+                        renderer.render(scene, camera);
+
+                        if (!firstFrameRendered) {
+                            firstFrameRendered = true;
+                            if (loaderOverlay) {
+                                loaderOverlay.style.opacity = '0';
+                                setTimeout(function () { loaderOverlay.style.display = 'none'; }, 300);
+                            }
+                            postParent({ type: 'classroom_ready' });
+                        }
+                    }
+
+                    animate();
+                } catch (err) {
+                    showError('WebGL rendering failed: ' + (err && err.message ? err.message : 'Please ensure WebGL is enabled.'));
+                }
+            }
+        })();
+    </script>
+</body>
+</html>

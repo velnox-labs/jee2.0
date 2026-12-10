@@ -1823,6 +1823,7 @@ html[data-theme="dark"] .swa-pill input,html[data-theme="black"] .swa-pill input
 
 .ch-lec-pill{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(124,58,237,.14);color:#8B5CF6;border:1px solid rgba(124,58,237,.28);white-space:nowrap}
 .ch-lec-g{display:inline-block;margin-top:4px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:rgba(124,58,237,.16);color:#8B5CF6}
+
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -1915,6 +1916,7 @@ body:has(#view-home.active) .topbar{padding-top:calc(12px + env(safe-area-inset-
     <div class="topbar">
       <div class="tb-left"><button class="avatar-btn" id="moreMenuBtn" aria-label="Profile"></button><h1 id="viewTitle">Home</h1></div>
       <div class="tb-right">
+        <button class="tb-ic" id="tbClassroom" aria-label="3D Classroom" title="3D Classroom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l10-4 10 4-10 4-10-4z"/><path d="M6 9v6c0 1.7 2.7 3 6 3s6-1.3 6-3V9"/><path d="M22 10v6"/></svg></button>
         <button class="tb-ic" id="tbBell" aria-label="Deadlines"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></svg><span class="tb-dot" id="tbDot" hidden></span></button>
         <button class="tb-ic" id="tbGear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       </div>
@@ -2641,7 +2643,7 @@ async function logout(){
     while(FLUSHING && Date.now()-t0 < 2000) await wait(100);
     if(LOCAL_DIRTY && fbReady && !FLUSHING){ fbSave._pending = true; await Promise.race([fbFlush(), wait(2000)]); }
   }catch(e){}
-  try{ if(fbDb&&fbUid) await Promise.race([fbDb.collection('presence').doc(fbUid).set({online:false,lastPing:Date.now()},{merge:true}), wait(600)]); }catch(e){}
+  try{ if(fbDb&&fbUid) await Promise.race([fbDb.collection('presence').doc(fbUid).set({online:false,studying:false,timerStart:0,timerMode:'',lastPing:Date.now()},{merge:true}), wait(600)]); }catch(e){}
   const done = ()=>location.reload();
   fbAuth.signOut().then(done, done);
 }
@@ -3975,7 +3977,7 @@ let MODAL_TM = null, MODAL_Y = 0, MODAL_V = null;
 function openModal(html){
   const w = document.createElement('div'); w.innerHTML = html;
   const h = w.querySelector('.modal-head'), t = h && h.querySelector('h3');
-  const small = !!t && (/\?\s*$/.test(t.textContent) || /reschedule/i.test(t.textContent));
+  const small = (!!t && (/\?\s*$/.test(t.textContent) || /reschedule|welcome back/i.test(t.textContent))) || !!w.querySelector('[data-pop="1"]');
   const bd = $('#modalBackdrop'); clearTimeout(MODAL_TM);
   if(!bd.classList.contains('open')){ const se = document.scrollingElement||document.documentElement; MODAL_Y = se.scrollTop; MODAL_V = CURRENT_VIEW; }
   bd.classList.remove('closing');
@@ -4071,6 +4073,7 @@ async function startSession(user){
   $('#fabBtn').addEventListener('click', openQuickAddMenu);
   $('#deadlineFabBtn').addEventListener('click', openDeadlinePanel);
   $('#moreMenuBtn').addEventListener('click', ()=>{ if(CURRENT_VIEW==='home') switchView('profile'); else goBack(); });
+  $('#tbClassroom').addEventListener('click', ()=>openClassroomPicker());
   $('#tbGear').addEventListener('click', ()=>switchView('settings'));
   $('#tbBell').addEventListener('click', ()=>switchView('notifications'));
   if(fastStart) cloudP.then(()=>{ if(fbReady){ jee27Run(); lbPush(); startReqListener(); startRefBoardListener(); claimPendingReferral(); syncInstallStatus(); startPresence(); autoArmPush(); applyTheme(); renderAll(); updateNotifDot(); } });
@@ -4427,23 +4430,56 @@ window.addEventListener('appinstalled', ()=>{
   try{ syncInstallStatus(true); toast('JEE Tracker installed'); renderAll(); }catch(e){}
 });
 /* ---------- Live online presence (tiny doc in presence/{uid}, visible only to admin) ---------- */
-let _presIv=null, _presLast=0, _presStarted=false;
+let _presIv=null, _presLast=0, _presStarted=false, _presUnsub=null;
 function pingPresence(isOnline, force){
   if(!fbDb||!fbUid||!fbReady) return;
   const now=Date.now();
   if(!force && isOnline && (now-_presLast)<12000) return;
   _presLast=now;
+  const studying=liveNow();
+  const timerStart=studying?(TimerState.startedAtMs?Math.max(1,TimerState.startedAtMs-Math.round((TimerState.baseSec||0)*1000)):Math.max(1,now-Math.round((TimerState.elapsedSec||0)*1000))):0;
   fbDb.collection('presence').doc(fbUid).set({
     uid:fbUid,
     name:lbMyName(),
     online:!!isOnline,
     view:CURRENT_VIEW||'home',
-    studying:liveNow(),
-    timerMode:liveNow()?(TimerState.mode==='pomodoro'?'Pomodoro':TimerState.mode==='custom'?'Custom':'Stopwatch'):'',
+    studying:studying,
+    timerStart:timerStart,
+    timerMode:studying?(TimerState.mode==='pomodoro'?'Pomodoro':TimerState.mode==='custom'?'Custom':'Stopwatch'):'',
     device:detectDeviceType(),
     mode:isStandalone()?'PWA':'Browser',
     lastPing:now
-  }).catch(()=>{});
+  },{merge:true}).catch(()=>{});
+  try{ syncMyClassroomMember(false); }catch(e){}
+}
+function handleAdminCancelTimer(d){
+  if(!d) return;
+  const cAt = Number(d.cancelTimerAt) || 0;
+  if(!cAt) return;
+  const lastHandled = Number(lsGet('jt_last_adm_cancel') || 0);
+  if(cAt <= lastHandled) return;
+  lsSet('jt_last_adm_cancel', String(cAt));
+  const hasActive = !!(typeof TimerState!=='undefined' && TimerState && (TimerState.running || TimerState.elapsedSec > 0));
+  if(hasActive){
+    try{ clearInterval(TimerState.intervalId); }catch(e){}
+    TimerState.running = false;
+    TimerState.elapsedSec = 0;
+    TimerState.baseSec = 0;
+    TimerState.startedAtMs = null;
+    TimerState.phase = 'study';
+    TimerState.pomoCount = 0;
+    try{
+      if(TimerState.saved){
+        Object.keys(TimerState.saved).forEach(k=>{ TimerState.saved[k]={elapsedSec:0,phase:'study',pomoCount:0}; });
+      }
+    }catch(e){}
+    try{ localStorage.removeItem(timerKey()); }catch(e){}
+    try{ _liveSent = false; }catch(e){}
+    try{ pingPresence(!document.hidden, true); }catch(e){}
+    try{ if(fbDb&&fbUid&&DATA&&DATA.settings&&(DATA.settings.lbOn||grpState())) lbPush(); }catch(e){}
+    try{ renderTimer(); renderAll(); }catch(e){}
+    try{ toast('⏱ Your running study timer was cancelled by Admin'); }catch(e){}
+  }
 }
 
 /* ---------- Web Push Notifications (free VAPID, works when app is closed) ---------- */
@@ -4526,7 +4562,14 @@ function pushHomeCardHtml(){
 function startPresence(){
   if(_presStarted||!fbDb||!fbUid||!fbReady) return;
   _presStarted=true;
+  try{
+    if(_presUnsub){ _presUnsub(); _presUnsub=null; }
+    _presUnsub = fbDb.collection('presence').doc(fbUid).onSnapshot(snap=>{
+      if(snap.exists) handleAdminCancelTimer(snap.data());
+    }, ()=>{});
+  }catch(e){}
   pingPresence(true, true);
+  try{ initMyClassroom(); }catch(e){}
   _presIv=setInterval(()=>{ if(!document.hidden) pingPresence(true, true); }, 20000);
   document.addEventListener('visibilitychange', ()=>{ pingPresence(!document.hidden, true); });
   window.addEventListener('focus', ()=>{ pingPresence(true, true); });
@@ -9594,6 +9637,232 @@ async function renderReferrals(){
   };
 }
 
+</script>
+
+<!-- 3D Classroom Full-Screen Overlay -->
+<div id="classroomOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:#1a1f2c;">
+  <iframe id="classroomFrame" src="about:blank" style="width:100%;height:100%;border:none;display:block;" allow="fullscreen"></iframe>
+</div>
+<script>
+/* ---------- 3D Classroom (Live Head-Up / Head-Down Sync) ---------- */
+let MY_CLASSROOM_ID = null;
+let _clsListCache = [];
+let _clsUnsubDoc = null, _clsUnsubMem = null;
+let _clsActiveId = null, _clsDocData = null, _clsMemMap = {};
+let _clsPhotoHashSent = '';
+
+function clsTodayMins(){
+  try{
+    const td = todayStr();
+    return Math.round((DATA && DATA.studySessions || []).filter(s=>s && s.date===td).reduce((a,s)=>a+Number(s.minutes||0), 0));
+  }catch(e){ return 0; }
+}
+
+function clsShrinkPhoto(sv){
+  return new Promise(res=>{
+    try{
+      const u = photoDataUrl(sv);
+      if(!u || !/^data:image\//i.test(u)) return res('');
+      const im = new Image();
+      im.onload = ()=>{
+        const c = document.createElement('canvas'); c.width = c.height = 160;
+        const iw = im.naturalWidth||im.width, ih = im.naturalHeight||im.height, side = Math.min(iw,ih);
+        c.getContext('2d').drawImage(im, (iw-side)/2, (ih-side)/2, side, side, 0, 0, 160, 160);
+        res(c.toDataURL('image/jpeg', 0.78));
+      };
+      im.onerror = ()=>res('');
+      im.src = u;
+    }catch(e){ res(''); }
+  });
+}
+
+async function fetchClassroomsList(){
+  if(!fbDb || !fbUid) return [];
+  try{
+    const sn = await fbDb.collection('groups').where('isClassroom','==',true).get();
+    const list = sn.docs.map(d=>({id:d.id, ...d.data()})).sort((a,b)=>(Number(a.order)||99)-(Number(b.order)||99));
+    _clsListCache = list;
+    const mine = list.find(c=>Array.isArray(c.seats) && c.seats.some(s=>s && s.uid===fbUid));
+    MY_CLASSROOM_ID = mine ? mine.id : null;
+    return list;
+  }catch(e){ return _clsListCache; }
+}
+
+async function initMyClassroom(){
+  await fetchClassroomsList();
+  if(MY_CLASSROOM_ID) syncMyClassroomMember(true);
+}
+
+let _clsSyncLast = 0;
+async function syncMyClassroomMember(includePhoto){
+  if(!fbDb || !fbUid || !fbReady || !MY_CLASSROOM_ID) return;
+  const now = Date.now();
+  if(!includePhoto && (now - _clsSyncLast) < 10000) return;
+  _clsSyncLast = now;
+  const studying = liveNow();
+  const timerStart = studying ? (TimerState.startedAtMs ? Math.max(1, TimerState.startedAtMs - Math.round((TimerState.baseSec||0)*1000)) : Math.max(1, now - Math.round((TimerState.elapsedSec||0)*1000))) : 0;
+  const payload = {
+    uid: fbUid,
+    name: lbMyName(),
+    studying: studying,
+    timerStart: timerStart,
+    timerMode: studying ? (TimerState.mode==='pomodoro'?'Pomodoro':TimerState.mode==='custom'?'Custom':'Stopwatch') : '',
+    todayMins: clsTodayMins(),
+    live: studying ? now : 0,
+    updated: now
+  };
+  if(includePhoto && DATA && DATA.settings && DATA.settings.photoSvg){
+    const h = String(DATA.settings.photoSvg).length + '_' + String(DATA.settings.photoSvg).slice(-24);
+    if(h !== _clsPhotoHashSent){
+      const p = await clsShrinkPhoto(DATA.settings.photoSvg);
+      if(p){ payload.photo = p; _clsPhotoHashSent = h; }
+    }
+  }
+  fbDb.collection('groups').doc(MY_CLASSROOM_ID).collection('members').doc(fbUid).set(payload, {merge:true}).catch(()=>{});
+}
+
+function clsMemberIsStudying(m){
+  if(!m) return false;
+  if(m.studying === true){
+    const ref = Number(m.timerStart || m.updated || 0);
+    if(ref && (Date.now() - ref) < 12*3600*1000) return true;
+  }
+  if((Number(m.live)||0) > Date.now() - 240000) return true;
+  return false;
+}
+
+async function openClassroomPicker(){
+  if(!fbDb || !fbUid){ toast('Sign in to enter 3D Classroom'); return; }
+  openModal(`<div class="modal-head"><h3>🏫 3D Classroom</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <p class="muted" style="margin-bottom:14px">Loading classrooms…</p>`);
+  const list = await fetchClassroomsList();
+  const classes = list.length ? list : [
+    {id:'CLASSROOM_1', name:'Classroom 1', order:1, capacity:15, seats:[]},
+    {id:'CLASSROOM_2', name:'Classroom 2', order:2, capacity:15, seats:[]}
+  ];
+  const counts = {};
+  await Promise.all(classes.map(async c=>{
+    try{
+      const ms = await fbDb.collection('groups').doc(c.id).collection('members').get();
+      let st = 0;
+      ms.forEach(d=>{ if(clsMemberIsStudying(d.data())) st++; });
+      counts[c.id] = st;
+    }catch(e){ counts[c.id] = 0; }
+  }));
+  const cards = classes.map(c=>{
+    const total = Array.isArray(c.seats) ? c.seats.length : 0;
+    const st = counts[c.id] || 0;
+    const isMine = Array.isArray(c.seats) && c.seats.some(s=>s && s.uid===fbUid);
+    return `<button type="button" class="lb-card" style="width:100%;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;border:1.5px solid ${isMine?'var(--accent)':'var(--line)'}" onclick="closeModal();openClassroom3D('${c.id}')">
+      <div>
+        <div style="font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px">${esc(c.name||c.id)}${isMine?'<span style="font-size:11px;padding:2px 8px;border-radius:999px;background:var(--accent-tint);color:var(--accent-ink);font-weight:700">Your Class</span>':''}</div>
+        <div class="muted" style="font-size:13px;margin-top:3px">${total} / ${c.capacity||15} students • <b style="color:${st?'#16a34a':'inherit'}">${st} studying now</b></div>
+      </div>
+      <span style="font-size:20px;color:var(--accent-ink)">→</span>
+    </button>`;
+  }).join('');
+  openModal(`<div class="modal-head"><h3>🏫 3D Classroom</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <p class="muted" style="margin-bottom:14px">Students with their Study Timer running sit <b>Head Up</b>; others sit <b>Head Down</b>. Choose a classroom to enter:</p>
+    ${cards}`);
+}
+
+function pushClassroomFrameData(){
+  const fr = document.getElementById('classroomFrame');
+  if(!fr || !fr.contentWindow || !_clsActiveId) return;
+  const clsDoc = _clsDocData || _clsListCache.find(c=>c.id===_clsActiveId) || {id:_clsActiveId, name:_clsActiveId==='CLASSROOM_2'?'Classroom 2':'Classroom 1', seats:[]};
+  const seatsRaw = Array.isArray(clsDoc.seats) ? clsDoc.seats : [];
+  const seats = seatsRaw.map((s, idx)=>{
+    const m = _clsMemMap[s.uid] || {};
+    const isMe = s.uid === fbUid;
+    let studying = isMe ? liveNow() : clsMemberIsStudying(m);
+    let timerStart = isMe ? (studying && TimerState.startedAtMs ? Math.max(1, TimerState.startedAtMs - Math.round((TimerState.baseSec||0)*1000)) : 0) : (Number(m.timerStart)||0);
+    let timerMode = isMe ? (studying ? (TimerState.mode==='pomodoro'?'Pomodoro':TimerState.mode==='custom'?'Custom':'Stopwatch') : '') : (m.timerMode||'');
+    let todayMins = isMe ? clsTodayMins() : Number(m.todayMins||0);
+    let photo = m.photo || s.photo || AV_CACHE[s.uid] || '';
+    if(isMe && !photo && DATA && DATA.settings && DATA.settings.photoSvg){
+      try{ photo = photoDataUrl(DATA.settings.photoSvg) || ''; }catch(e){}
+    }
+    return {
+      seatIndex: typeof s.seat==='number' ? s.seat : idx,
+      uid: s.uid,
+      name: m.name || s.name || 'Student',
+      photo: photo,
+      studying: studying,
+      timerStart: timerStart,
+      timerMode: timerMode,
+      todayMins: todayMins,
+      isMe: isMe
+    };
+  });
+  const classes = (_clsListCache.length ? _clsListCache : [{id:'CLASSROOM_1',name:'Classroom 1'},{id:'CLASSROOM_2',name:'Classroom 2'}]).map(c=>({
+    id: c.id,
+    name: c.name || c.id,
+    isMine: Array.isArray(c.seats) && c.seats.some(x=>x && x.uid===fbUid)
+  }));
+  fr.contentWindow.postMessage({
+    type: 'classroom_data',
+    classId: _clsActiveId,
+    className: clsDoc.name || _clsActiveId,
+    classrooms: classes,
+    myUid: fbUid,
+    myStudying: liveNow(),
+    isStudentView: true,
+    seats: seats
+  }, '*');
+}
+
+function subscribeClassroom3D(classId){
+  if(_clsUnsubDoc){ _clsUnsubDoc(); _clsUnsubDoc=null; }
+  if(_clsUnsubMem){ _clsUnsubMem(); _clsUnsubMem=null; }
+  _clsActiveId = classId;
+  _clsDocData = _clsListCache.find(c=>c.id===classId) || null;
+  _clsMemMap = {};
+  if(!fbDb) return;
+  _clsUnsubDoc = fbDb.collection('groups').doc(classId).onSnapshot(snap=>{
+    _clsDocData = snap.exists ? {id:snap.id, ...snap.data()} : {id:classId, name:classId==='CLASSROOM_2'?'Classroom 2':'Classroom 1', seats:[]};
+    pushClassroomFrameData();
+  }, ()=>{});
+  _clsUnsubMem = fbDb.collection('groups').doc(classId).collection('members').onSnapshot(snap=>{
+    const m = {};
+    snap.forEach(d=>{ m[d.id] = d.data(); });
+    _clsMemMap = m;
+    pushClassroomFrameData();
+  }, ()=>{});
+}
+
+function openClassroom3D(classId){
+  const ov = document.getElementById('classroomOverlay');
+  const fr = document.getElementById('classroomFrame');
+  if(!ov || !fr) return;
+  ov.style.display = 'block';
+  subscribeClassroom3D(classId || 'CLASSROOM_1');
+  if(!fr.dataset.loaded){
+    fr.src = 'classroom.html';
+    fr.dataset.loaded = '1';
+  } else {
+    pushClassroomFrameData();
+  }
+}
+
+function closeClassroom3D(){
+  const ov = document.getElementById('classroomOverlay');
+  if(ov) ov.style.display = 'none';
+  if(_clsUnsubDoc){ _clsUnsubDoc(); _clsUnsubDoc=null; }
+  if(_clsUnsubMem){ _clsUnsubMem(); _clsUnsubMem=null; }
+  _clsActiveId = null;
+}
+
+window.addEventListener('message', ev=>{
+  const d = ev && ev.data;
+  if(!d) return;
+  if(d.type === 'classroom_ready'){
+    pushClassroomFrameData();
+  } else if(d.type === 'classroom_action'){
+    if(d.action === 'close') closeClassroom3D();
+    else if(d.action === 'start_timer'){ closeClassroom3D(); switchView('timer'); }
+    else if(d.action === 'switch_class' && d.classId){ subscribeClassroom3D(d.classId); }
+  }
+});
 </script>
 </body>
 </html>
